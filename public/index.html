@@ -5029,7 +5029,7 @@
                 <!-- Right Column (Directorate, Registration, OPVI) - First child in RTL = RIGHT SIDE -->
                 <div style="text-align: center; width: 32%; font-size: 13pt; font-weight: 700; line-height: 1.45; color: #000; padding-top: 4px;">
                     <div id="pDocDirectorate" style="font-size: 13pt; font-weight: 800;">بەڕێوەبەرایەتی هاتووچۆی پارێزگای سلێمانی</div>
-                    <div style="font-size: 13.5pt; font-weight: 900; margin-top: 3px;">بەڕێوەبەریتی بەشی تۆمار</div>
+                    <div style="font-size: 13.5pt; font-weight: 900; margin-top: 3px;">بەڕێوەبەرێتی بەشی تۆمار</div>
                     <div style="font-size: 14pt; font-weight: 900; margin-top: 3px; letter-spacing: 0.5px;">هۆبەی &nbsp;OPVI</div>
                 </div>
 
@@ -5162,11 +5162,13 @@
                 <!-- 2. Inspector 1 -->
                 <div style="text-align: center; width: 22%;">
                     <div>بەرادى پشکنەر</div>
+                    <div style="margin-top: 18px; font-size: 11.5pt; font-weight: 800; color: #000;" id="pDocBarad1"></div>
                 </div>
 
                 <!-- 3. Inspector 2 -->
                 <div style="text-align: center; width: 22%;">
                     <div>بەرادى پشکنەر</div>
+                    <div style="margin-top: 18px; font-size: 11.5pt; font-weight: 800; color: #000;" id="pDocBarad2"></div>
                 </div>
 
                 <!-- 4. Inspection Officer (Left) -->
@@ -11032,7 +11034,7 @@ function syncRapDateToKu(val) {
 
 function onRapDirectorateChange(val) {
     const el = document.getElementById('pDocDirectorate');
-    if (el) el.textContent = val || 'سلێمانی';
+    if (el) el.textContent = 'بەڕێوەبەرایەتی هاتووچۆی پارێزگای سلێمانی';
 }
 
 async function initRaportForm(id) {
@@ -11425,6 +11427,8 @@ async function saveRaportRecord() {
         place: (document.getElementById('rapPlace')?.value || '').trim() || getActivePlace(),
         Q: document.getElementById('rapQ')?.value || '',
         R: document.getElementById('rapR')?.value || '',
+        barad1: document.getElementById('rapQ')?.value || '',
+        barad2: document.getElementById('rapR')?.value || '',
         S: sVal,
         UUser: (currentUser && (currentUser.name || currentUser.username)) || (window.currentUser && (window.currentUser.name || window.currentUser.username)) || ''
     };
@@ -11509,6 +11513,55 @@ async function updateT1FromRaport() {
     }
 }
 
+// ─── ROBUST RESOLVERS FOR INSPECTION PLACE & BARADS (USER REQUEST 1 & 2) ──
+function getRapPlaceValue(record) {
+    const inputPlace = (document.getElementById('rapPlace')?.value || '').trim();
+    if (inputPlace && inputPlace !== '*' && inputPlace !== '-') return inputPlace;
+
+    if (!record) return getActivePlace() || 'سلێمانی';
+    if (record.place && record.place !== '*' && record.place !== '-') return record.place.trim();
+
+    const isPersonName = (val) => {
+        if (!val || val === '*' || val === '-') return false;
+        const words = String(val).trim().split(/\s+/);
+        return words.length >= 2 && !val.includes('تاقیگە') && !val.includes('پارێزگا') && !val.includes('تاسڵوجە') && !val.includes('بێستون');
+    };
+
+    if (record.P && record.P !== '*' && record.P !== '-' && !isPersonName(record.P) && !record.P.includes('بەڕێوەبەرایەتی')) {
+        return record.P.trim();
+    }
+    if (record.Q && record.Q !== '*' && record.Q !== '-' && !isPersonName(record.Q)) {
+        return record.Q.trim();
+    }
+
+    return getActivePlace() || 'سلێمانی';
+}
+
+function getRapBaradValues(record) {
+    let b1 = (document.getElementById('rapQ')?.value || '').trim();
+    let b2 = (document.getElementById('rapR')?.value || '').trim();
+    if (!record) return { b1: b1 === '*' ? '' : b1, b2: b2 === '*' ? '' : b2 };
+
+    if (!b1 || b1 === '*') {
+        if (record.barad1) b1 = record.barad1;
+        else if (record.Q && record.Q !== '*' && record.Q !== '-') {
+            const words = String(record.Q).trim().split(/\s+/);
+            if (words.length >= 2 || (record.P && record.P !== record.Q)) {
+                b1 = record.Q.trim();
+            }
+        }
+    }
+
+    if (!b2 || b2 === '*') {
+        if (record.barad2) b2 = record.barad2;
+        else if (record.R && record.R !== '*' && record.R !== '-') {
+            b2 = record.R.trim();
+        }
+    }
+
+    return { b1: b1 === '*' ? '' : b1, b2: b2 === '*' ? '' : b2 };
+}
+
 async function printRaportLetter(targetId) {
     const rawPlate = (document.getElementById('rapA')?.value || '').trim();
     const tablo    = (document.getElementById('rapB')?.value || '').trim();
@@ -11579,13 +11632,22 @@ async function printRaportLetter(targetId) {
         if (db.O) {
             document.getElementById('rapDate').value = String(db.O).slice(0, 10);
         }
-        if (db.Q) document.getElementById('rapPlace').value = db.Q;
+        if (db.P && document.getElementById('rapPlace') && !document.getElementById('rapPlace').value) {
+            const isPers = String(db.P).trim().split(/\s+/).length >= 2;
+            if (!isPers) document.getElementById('rapPlace').value = db.P;
+        }
+        if (db.Q && document.getElementById('rapQ')) {
+            document.getElementById('rapQ').value = db.Q;
+        }
+        if (db.R && document.getElementById('rapR')) {
+            document.getElementById('rapR').value = db.R;
+        }
 
         // Synchronize all printable document elements (A - S) strictly with the database fields:
         const sVal      = db.S || document.getElementById('rapOutS')?.value || '3405';
         const dateStr   = db.O ? String(db.O).slice(0, 10) : (document.getElementById('rapDate')?.value || new Date().toISOString().split('T')[0]);
-        const place     = db.Q || (document.getElementById('rapPlace')?.value || '').trim() || getActivePlace();
-        const directorate = db.P || db.B || 'سلێمانی';
+        const place     = getRapPlaceValue(db);
+        const barads    = getRapBaradValues(db);
         const plate     = db.A || rawPlate;
         const tabloVal  = db.B || tablo;
         const bashVal   = db.C || bash;
@@ -11600,14 +11662,22 @@ async function printRaportLetter(targetId) {
         const a2Ch      = db.K || '*';
         const a2Cl      = (db.L && db.L !== '*') ? db.L : '';
         const reasonVal = db.N || reason;
-        const registrar = db.R || (currentUser && (currentUser.name || currentUser.username)) || 'سیستەم';
+        const registrar = (currentUser && (currentUser.name || currentUser.username)) || db.UUser || 'سیستەم';
 
         if (document.getElementById('pDocS')) document.getElementById('pDocS').textContent = sVal;
         if (document.getElementById('pDocS_en')) document.getElementById('pDocS_en').textContent = sVal;
         if (document.getElementById('pDocDate')) document.getElementById('pDocDate').textContent = dateStr;
         if (document.getElementById('pDocDate_en')) document.getElementById('pDocDate_en').textContent = dateStr;
-        if (document.getElementById('pDocPlace')) document.getElementById('pDocPlace').textContent = (place === '*' || !place) ? getActivePlace() : place;
-        if (document.getElementById('pDocDirectorate')) document.getElementById('pDocDirectorate').textContent = directorate;
+
+        // 1- Header cell above بەڕێوەبەرێتی بەشی تۆمار is ALWAYS بەڕێوەبەرایەتی هاتووچۆی پارێزگای سلێمانی
+        if (document.getElementById('pDocDirectorate')) document.getElementById('pDocDirectorate').textContent = 'بەڕێوەبەرایەتی هاتووچۆی پارێزگای سلێمانی';
+
+        // 2- Inspection place (شوێنی پشکنین) - Never let barad name go here
+        if (document.getElementById('pDocPlace')) document.getElementById('pDocPlace').textContent = place;
+
+        // 3- Barad names go to Inspector signatures (بەرادى پشکنەر)
+        if (document.getElementById('pDocBarad1')) document.getElementById('pDocBarad1').textContent = barads.b1 || '';
+        if (document.getElementById('pDocBarad2')) document.getElementById('pDocBarad2').textContent = barads.b2 || '';
 
         if (document.getElementById('pDocPlateNo')) document.getElementById('pDocPlateNo').textContent = plate;
         if (document.getElementById('pDocBash')) document.getElementById('pDocBash').textContent = bashVal;
@@ -12125,8 +12195,11 @@ async function openRaportPrintDirect(id) {
         setVal('pDocS_en', sVal);
         setVal('pDocDate', dateStr);
         setVal('pDocDate_en', dateStr);
-        setVal('pDocDirectorate', d.P || 'سلێمانی');
-        setVal('pDocPlace', d.Q || 'بێستون');
+        setVal('pDocDirectorate', 'بەڕێوەبەرایەتی هاتووچۆی پارێزگای سلێمانی');
+        setVal('pDocPlace', getRapPlaceValue(d));
+        const dirBarads = getRapBaradValues(d);
+        setVal('pDocBarad1', dirBarads.b1 || '');
+        setVal('pDocBarad2', dirBarads.b2 || '');
         setVal('pDocPlateNo', d.A || '-');
         setVal('pDocTablo', d.B || '');
         setVal('pDocBash', d.C || '');

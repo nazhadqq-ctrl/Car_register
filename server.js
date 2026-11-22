@@ -1516,13 +1516,13 @@ app.post('/api/raport', requireAuth, async (req, res) => {
 
         const dateVal = b.O ? new Date(b.O) : new Date();
         const dateStr = b.O ? String(b.O).slice(0, 10) : new Date().toISOString().slice(0, 10);
-        const userName = String(b.R || req.session?.user?.name || req.session?.user?.username || 'سیستەم').trim();
-        const placeVal = String(b.Q || b.place || req.session?.user?.place || 'بێستون').trim();
+        const userName = String(req.session?.user?.name || req.session?.user?.username || b.UUser || 'سیستەم').trim();
+        const placeVal = String(b.place || b.P || req.session?.user?.place || 'بێستون').trim();
         const tabloVal = String(b.B || '').trim();
         const bashVal  = String(b.C || '').trim();
-        const directorateVal = String(b.P || b.directorate || tabloVal || 'سلێمانی').trim();
-        const barad1   = String(b.barad1 || placeVal).trim();
-        const barad2   = String(b.barad2 || userName).trim();
+        const barad1   = String(b.barad1 || b.Q || '').trim();
+        const barad2   = String(b.barad2 || b.R || '').trim();
+        const directorateVal = 'بەڕێوەبەرایەتی هاتووچۆی پارێزگای سلێمانی';
 
         // 1. INSERT INTO RAP table
         const insertRapReq = pool.request()
@@ -1541,9 +1541,9 @@ app.post('/api/raport', requireAuth, async (req, res) => {
             .input('M', sql.NVarChar, String(b.M || '').trim())
             .input('N', sql.NVarChar, String(b.N || '').trim())
             .input('O', sql.Date, dateVal)
-            .input('P', sql.NVarChar, directorateVal)
-            .input('Q', sql.NVarChar, placeVal)
-            .input('R', sql.NVarChar, userName)
+            .input('P', sql.NVarChar, placeVal)
+            .input('Q', sql.NVarChar, barad1 || placeVal)
+            .input('R', sql.NVarChar, barad2 || userName)
             .input('S', sql.Int, sVal);
 
         const qRap = `
