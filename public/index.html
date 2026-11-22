@@ -2916,6 +2916,9 @@
                 position: static !important;
                 width: 100% !important;
                 max-width: 194mm !important;
+                height: 280mm !important;
+                min-height: 280mm !important;
+                max-height: 282mm !important;
                 margin: 0 auto !important;
                 padding: 2mm 4mm !important;
                 box-shadow: none !important;
@@ -2928,6 +2931,9 @@
                 break-inside: avoid !important;
                 page-break-after: avoid !important;
                 break-after: avoid !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
             }
             body.printing-raport #raportPrintableDoc * {
                 page-break-inside: avoid !important;
@@ -5022,7 +5028,7 @@
         </div>
 
         <!-- Printable Document Area (100% Exact Replica of Official Kurdistan Traffic Report23.rdlc Standard - Fitted strictly to A4) -->
-        <div id="raportPrintableDoc" style="padding: 16px 28px; overflow-y: auto; flex: 1; background: #fff; color: #000; direction: rtl; font-family: 'NRT Reg', 'Speda', Tahoma, Arial, sans-serif; font-size: 12.5pt; max-width: 194mm; margin: 0 auto; box-sizing: border-box;">
+        <div id="raportPrintableDoc" style="padding: 16px 28px; overflow-y: auto; flex: 1; background: #fff; color: #000; direction: rtl; font-family: 'NRT Reg', 'Speda', Tahoma, Arial, sans-serif; font-size: 12.5pt; max-width: 194mm; min-height: 275mm; display: flex; flex-direction: column; justify-content: space-between; margin: 0 auto; box-sizing: border-box;">
 
             <!-- 1. Header (PageHeader strictly matching Report23.rdlc standard & official KRG template) -->
             <div style="display: flex; justify-content: space-between; align-items: flex-start; direction: rtl; margin-bottom: 4px; padding-bottom: 2px;">
@@ -5078,12 +5084,18 @@
                 </div>
             </div>
 
-            <!-- Hidden elements for JS compatibility & print validation -->
-            <div style="display:none;" aria-hidden="true">
-                <span id="pDocPlateNo"></span>
-                <span id="pDocBash"></span>
-                <span id="pDocTablo"></span>
-                <span id="pDocModel"></span>
+            <!-- 3.1 Vehicle Header Bar (Strictly matching Report23.rdlc Tablix2 & Tablix4: A, C, B and D) -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px 0; font-size: 12pt; font-weight: 700; color: #000; border: 1.5px solid #000; padding: 5px 12px; background: #fff;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-weight: 800;">دواى پشکنینى ئوتومبیلی ژمارە :</span>
+                    <span id="pDocPlateNo" style="font-weight: 900; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13.5pt; color: #000;"></span>
+                    <span id="pDocBash" style="font-weight: 800; color: #000;"></span>
+                    <span id="pDocTablo" style="font-weight: 800; color: #000;"></span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="font-weight: 800;">جۆرى ئوتومبێل :</span>
+                    <span id="pDocModel" style="font-weight: 800; color: #000;"></span>
+                </div>
             </div>
 
             <!-- 4. Unified Specifications Table (Exact 6-Row Grid strictly fitted for A4) -->
@@ -5142,38 +5154,41 @@
                 </div>
             </div>
 
-            <!-- 6. Purpose Content Area -->
-            <div style="min-height: 55px; max-height: 110px; padding: 6px 12px; font-size: 12pt; font-weight: 600; line-height: 1.5; text-align: right; color: #000; margin-bottom: 16px;" id="pDocReason">
+            <!-- 6. Purpose Content Area (Spacious vertical growth to naturally fill page) -->
+            <div style="flex: 1; min-height: 140px; padding: 8px 12px; font-size: 13pt; font-weight: 600; line-height: 1.85; text-align: right; color: #000; box-sizing: border-box;" id="pDocReason">
             </div>
 
-            <!-- 7. Formal Closing -->
-            <div style="text-align: center; font-size: 13pt; font-weight: 700; color: #000; margin-bottom: 24px;">
-                فەرمانتان لەگەڵ ڕێزدا
-            </div>
-
-            <!-- 8. Signatures (4 Columns: Registrar, 2 Inspectors, Inspection Officer) -->
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 0 8px; font-size: 12pt; font-weight: 700; color: #000;">
-                <!-- 1. Registrar (Right) -->
-                <div style="text-align: center; width: 22%;">
-                    <div>ڕێکخەر</div>
-                    <div style="margin-top: 18px; font-size: 11.5pt; font-weight: 800; color: #000;" id="pDocRegistrar"></div>
+            <!-- Bottom Content Group (Pinned strictly to bottom of page) -->
+            <div style="display: flex; flex-direction: column; flex-shrink: 0; margin-top: auto;">
+                <!-- 7. Formal Closing -->
+                <div style="text-align: center; font-size: 13pt; font-weight: 700; color: #000; margin-bottom: 24px;">
+                    فەرمانتان لەگەڵ ڕێزدا
                 </div>
 
-                <!-- 2. Inspector 1 -->
-                <div style="text-align: center; width: 22%;">
-                    <div>بەرادى پشکنەر</div>
-                    <div style="margin-top: 18px; font-size: 11.5pt; font-weight: 800; color: #000;" id="pDocBarad1"></div>
-                </div>
+                <!-- 8. Signatures (4 Columns: Registrar, 2 Inspectors, Inspection Officer) -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 0 8px; font-size: 12pt; font-weight: 700; color: #000; margin-bottom: 8px;">
+                    <!-- 1. Registrar (Right) -->
+                    <div style="text-align: center; width: 22%;">
+                        <div style="font-size: 12.5pt; font-weight: 800;">ڕێکخەر</div>
+                        <div style="margin-top: 24px; font-size: 11.5pt; font-weight: 800; color: #000;" id="pDocRegistrar"></div>
+                    </div>
 
-                <!-- 3. Inspector 2 -->
-                <div style="text-align: center; width: 22%;">
-                    <div>بەرادى پشکنەر</div>
-                    <div style="margin-top: 18px; font-size: 11.5pt; font-weight: 800; color: #000;" id="pDocBarad2"></div>
-                </div>
+                    <!-- 2. Inspector 1 -->
+                    <div style="text-align: center; width: 22%;">
+                        <div style="font-size: 12.5pt; font-weight: 800;">بەرادى پشکنەر</div>
+                        <div style="margin-top: 24px; font-size: 11.5pt; font-weight: 800; color: #000;" id="pDocBarad1"></div>
+                    </div>
 
-                <!-- 4. Inspection Officer (Left) -->
-                <div style="text-align: center; width: 22%;">
-                    <div>ئه‌فسه‌ری پشكنین</div>
+                    <!-- 3. Inspector 2 -->
+                    <div style="text-align: center; width: 22%;">
+                        <div style="font-size: 12.5pt; font-weight: 800;">بەرادى پشکنەر</div>
+                        <div style="margin-top: 24px; font-size: 11.5pt; font-weight: 800; color: #000;" id="pDocBarad2"></div>
+                    </div>
+
+                    <!-- 4. Inspection Officer (Left) -->
+                    <div style="text-align: center; width: 22%;">
+                        <div style="font-size: 12.5pt; font-weight: 800;">ئه‌فسه‌ری پشكنین</div>
+                    </div>
                 </div>
             </div>
 
@@ -10494,12 +10509,6 @@ async function loadStaffList() {
     } catch(e) {
         wrap.innerHTML = '<div class="empty-box"><div class="eicon">⚠️</div><p>کێشەی پەیوەندی</p></div>';
     }
-}
-
-// ─── 8. MODULE: DUPLICATES & ERRORS ────────────────────────────────────
-function openDuplicatesModal() {
-    openOverlay('modalDuplicates');
-    loadDuplicates();
 }
 
 async function loadDuplicates() {
