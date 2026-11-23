@@ -3817,7 +3817,7 @@
                         </button>
                     </div>
                     <div id="rapBarcodeVASpinner" style="display:none; font-size:12.5px; font-weight:800; color:#38bdf8;">
-                        ⏳ لە وەرگرتنی داتادایە لە تەیبڵی تاقیگە (VA)...
+                        ⏳ لە وەرگرتنی داتادایە لە تاقیگە...
                     </div>
                 </div>
 
@@ -3851,7 +3851,7 @@
                     </div>
 
                     <div id="rapSearchSpinner" style="display: none; font-size: 12.5px; font-weight: 800; color: #38bdf8;">
-                        ⏳ لە گەڕاندایە لە تەیبڵی تاقیگە (VA)...
+                        ⏳ لە گەڕاندایە لە تاقیگە...
                     </div>
                 </div>
 
@@ -4110,14 +4110,14 @@
                         </button>
                     </div>
                     <div id="dfBarcodeVASpinner" style="display:none; font-size:12.5px; font-weight:800; color:#2563eb;">
-                        ⏳ لە وەرگرتنی داتادایە لە تەیبڵی تاقیگە (VA)...
+                        ⏳ لە وەرگرتنی داتادایە لە تاقیگە...
                     </div>
                 </div>
 
                 <!-- ROW 1 (Plate, Tablo/Province, Dept, Search, To Combobox, Date) -->
                 <div class="df-row">
                     <span class="df-label">ژمارەی ئوتومبێل</span>
-                    <input type="text" id="dfA" class="df-input df-plate auto-en-upper df-vin-font" style="width:175px;font-size:16px;" placeholder="" title="تەنها ژمارە و پیتی ئینگلیزی کەپیتال">
+                    <input type="text" id="dfA" name="car_number_field_no_remember" class="df-input df-plate auto-en-upper df-vin-font" style="width:175px;font-size:16px;" placeholder="" title="تەنها ژمارە و پیتی ئینگلیزی کەپیتال" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none">
                     
                     <span class="df-label">تابلۆی</span>
                     <div class="df-combobox" id="dfBWrapper" style="width:220px;">
@@ -4429,7 +4429,7 @@
                         </button>
                     </div>
                     <div id="gomrgBarcodeVASpinner" style="display:none; font-size:13px; font-weight:900; color:#2563eb;">
-                        ⏳ لە وەرگرتنی داتادایە لە تەیبڵی تاقیگە (VA)...
+                        ⏳ لە وەرگرتنی داتادایە لە تاقیگە...
                     </div>
                 </div>
 
@@ -4727,7 +4727,7 @@
 <div class="overlay" id="modalPersonal">
     <div class="modal modal-lg">
         <div class="modal-head">
-            <div class="modal-title">👤 تۆماری کەسی – ئوتومبێلە پشکنراوەکانی بەکارهێنەر</div>
+            <div class="modal-title">👤 تۆماری کەسی – ئوتومبێلە پشکنراوەکانی ئەمڕۆ</div>
             <button class="modal-close" onclick="closeOverlay('modalPersonal')">✕</button>
         </div>
         <div class="modal-body">
@@ -7495,14 +7495,20 @@ function sanitizeEnglishBarcode(str) {
     s = s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
          .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 
-    // 2. Map Kurdish / Arabic keyboard layout keys to English QWERTY
+    // 2. Map Kurdish Central & Arabic keyboard layout keys to English QWERTY
     const keyMap = {
-        'ض': 'Q', 'ص': 'W', 'ث': 'E', 'ق': 'R', 'ف': 'T', 'غ': 'Y', 'ع': 'U', 'ه': 'I', 'خ': 'O', 'ح': 'P', 'ج': 'P', 'چ': 'C',
-        'ڕ': 'R', 'ێ': 'E', 'ڵ': 'L', 'ۆ': 'O', 'وو': 'W', 'ڤ': 'V',
-        'ش': 'A', 'س': 'S', 'ی': 'D', 'ب': 'F', 'ل': 'G', 'ا': 'H', 'ت': 'J', 'ن': 'K', 'م': 'L', 'ک': 'K', 'ك': 'K', 'گ': 'G',
-        'ئ': 'Z', 'ء': 'X', 'ؤ': 'W', 'ر': 'V', 'لا': 'B', 'ى': 'N', 'ة': 'M', 'و': 'U', 'ز': 'Z', 'ژ': 'D', 'پ': 'P', 'د': 'D'
+        // Central Kurdish Windows layout
+        'ب': 'B', 'ن': 'N', 'ل': 'L', 'ڵ': 'L', 'م': 'M', 'ت': 'T', 'د': 'D',
+        'ه': 'H', 'ف': 'F', 'ک': 'K', 'ك': 'K', 'گ': 'G', 'ژ': 'J', 'چ': 'C',
+        'پ': 'P', 'ڤ': 'V', 'ۆ': 'O', 'ە': 'E', 'ێ': 'E', 'ڕ': 'R', 'ر': 'R',
+        'و': 'W', 'ق': 'Q', 'خ': 'X', 'ز': 'Z', 'س': 'S', 'ا': 'A', 'آ': 'A',
+        'ی': 'Y', 'ي': 'Y',
+        // Additional Arabic / Shift variants
+        'ش': 'A', 'ث': 'E', 'ع': 'U', 'ص': 'S', 'ض': 'D', 'ط': 'T', 'ظ': 'Z',
+        'غ': 'G', 'ح': 'H', 'ج': 'P', 'ة': 'M', 'ء': 'X', 'ئ': 'Z', 'ؤ': 'W',
+        'ى': 'Y', 'لا': 'LA'
     };
-    s = s.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g, ch => keyMap[ch] || ch);
+    s = s.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g, ch => keyMap[ch] !== undefined ? keyMap[ch] : ch);
     return s.trim().toUpperCase();
 }
 
@@ -7553,7 +7559,7 @@ async function onBarcodeVAChange() {
                     <div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:6px;font-weight:900;font-size:16px;background:#fef2f2;border:2px solid #ef4444;color:#991b1b;box-shadow:0 2px 4px rgba(0,0,0,0.06);margin-bottom:12px;">
                         <div style="display:flex;align-items:center;gap:10px;">
                             <span style="font-size:24px;line-height:1;">❌</span>
-                            <span>تۆمار نەکراوە (ئەم بارکۆدە لە تەیبڵی تاقیگە VA بوونی نییە)</span>
+                            <span>ئەم باركۆدە تۆمار نیه زانیاریهكانی تكایه خۆت پڕی بكهرهوه</span>
                         </div>
                         <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#991b1b;font-size:20px;font-weight:900;cursor:pointer;padding:2px 8px;border-radius:4px;line-height:1;" title="داخستن">✕</button>
                     </div>
@@ -7694,9 +7700,9 @@ async function onBarcodeVAChange() {
         closeRegAlert();
         clearHijzAlert();
         if (d.resulat) {
-            showToast(`✅ داتای ئوتومبێل بە سەرکەوتوویی لە تەیبڵی VA دۆزرایەوە (${d.resulat})`);
+            showToast(`✅ داتای ئوتومبێل بە سەرکەوتوویی دۆزرایەوە (${d.resulat})`);
         } else {
-            showToast('✅ داتای ئوتومبێل بە سەرکەوتوویی لە تەیبڵی VA دۆزرایەوە');
+            showToast('✅ داتای ئوتومبێل بە سەرکەوتوویی دۆزرایەوە');
         }
         input.select();
     } catch (err) {
@@ -7981,7 +7987,7 @@ async function dfSearchCar() {
             setUpdateBtnState(false);
             loadedVehicleId = null;
         } else {
-            setSaveButtonState(false, 'ئەم ئۆتۆمبێلە پێشتر لە T1 تۆمارکراوە (دووبارەیە)');
+            setSaveButtonState(false, 'ئەم ئۆتۆمبێلە پێشتر تۆمارکراوە (دووبارەیە)');
         }
 
         if (r.resulat) {
@@ -8293,14 +8299,14 @@ async function dfSearchT1() {
     closeRegAlert();
 
     if (!plate && !chassis && !barcode) {
-        showToast('⚠️ تکایە ژمارەی تابلۆ یان شاسی بنووسە بۆ گەڕان لە T1', true);
+        showToast('⚠️ تکایە ژمارەی تابلۆ یان شاسی بنووسە بۆ گەڕان', true);
         const regAlert = document.getElementById('regAlert');
         if (regAlert) {
             regAlert.innerHTML = `
                 <div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-radius:6px;font-weight:700;font-size:13px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:6px;">
                     <div style="display:flex;align-items:center;gap:6px;">
                         <span style="font-size:18px;">⚠️</span>
-                        <span>تکایە سەرەتا ژمارەی ئۆتۆمبێل (ژمارە + تابلۆ + بەش) یان ژمارەی شاسی بنووسە بۆ گەڕان لە تەیبڵی T1.</span>
+                        <span>تکایە سەرەتا ژمارەی ئۆتۆمبێل (ژمارە + تابلۆ + بەش) یان ژمارەی شاسی بنووسە بۆ گەڕان.</span>
                     </div>
                     <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#92400e;font-size:16px;font-weight:900;cursor:pointer;">✕</button>
                 </div>
@@ -8354,14 +8360,14 @@ async function dfSearchT1() {
             setUpdateBtnState(false);
             setPrintButtonState(false);
 
-            showToast('⚠️ ئەم ئۆتۆمبێلە لە تەیبڵی T1 تۆمار نەکراوە!', true);
+            showToast('⚠️ ئەم ئۆتۆمبێلە تۆمار نەکراوە!', true);
             const regAlert = document.getElementById('regAlert');
             if (regAlert) {
                 regAlert.innerHTML = `
                     <div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-radius:6px;font-weight:700;font-size:13px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:6px;">
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span style="font-size:18px;">ℹ️</span>
-                            <span>هیچ تۆمارێک بۆ ئەم ئۆتۆمبێلە لە تەیبڵی T1 نەدۆزرایەوە. دەتوانیت بە دوگمەی گەڕانی ئاسایی لە تاقیگە بگەڕێیت.</span>
+                            <span>هیچ تۆمارێک بۆ ئەم ئۆتۆمبێلە نەدۆزرایەوە. دەتوانیت بە دوگمەی گەڕانی ئاسایی بگەڕێیت.</span>
                         </div>
                         <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#92400e;font-size:16px;font-weight:900;cursor:pointer;">✕</button>
                     </div>
@@ -8387,14 +8393,14 @@ async function dfSearchT1() {
             setSaveButtonState(false, 'ئەم ئۆتۆمبێلە ئەمڕۆ تۆمارکراوە - بۆ نوێکردنەوە دوگمەی ڕاستکردنەوە بەکاربهێنە');
             setUpdateBtnState(true, true);
 
-            showToast(`✅ داتای تۆمارکراوی ئەمڕۆ (${regDate}) لە T1 هێنرایەوە`);
+            showToast(`✅ داتای تۆمارکراوی ئەمڕۆ (${regDate}) هێنرایەوە`);
             const regAlert = document.getElementById('regAlert');
             if (regAlert) {
                 regAlert.innerHTML = `
                     <div class="alert-box alert-success" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-radius:6px;font-weight:700;font-size:13px;background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:6px;">
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span style="font-size:18px;">✏️</span>
-                            <span>داتای ئۆتۆمبێل (ID: ${record.id}) بۆ ئەمڕۆ (${regDate}) لە تەیبڵی T1 هێنرایەوە — دەتوانیت دەستکاری بکەیت و دوگمەی (ڕاست کردنەوەی زانیاری) دابگریت.</span>
+                            <span>داتای ئۆتۆمبێل (ID: ${record.id}) بۆ ئەمڕۆ (${regDate}) هێنرایەوە — دەتوانیت دەستکاری بکەیت و دوگمەی (ڕاست کردنەوەی زانیاری) دابگریت.</span>
                         </div>
                         <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#065f46;font-size:16px;font-weight:900;cursor:pointer;">✕</button>
                     </div>
@@ -8505,7 +8511,7 @@ async function dfUpdateVehicle() {
                     <div class="alert-box alert-success" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-radius:6px;font-weight:700;font-size:13px;background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:6px;">
                         <div style="display:flex;align-items:center;gap:6px;">
                             <span style="font-size:18px;">✅</span>
-                            <span>زانیارییەکانی ئۆتۆمبێل بە سەرکەوتوویی لە تەیبڵی T1 ڕاستکرانەوە. دەتوانیت فۆڕمەکە چاپ بکەیتەوە.</span>
+                            <span>زانیارییەکانی ئۆتۆمبێل بە سەرکەوتوویی ڕاستکرانەوە. دەتوانیت فۆڕمەکە چاپ بکەیتەوە.</span>
                         </div>
                         <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#065f46;font-size:16px;font-weight:900;cursor:pointer;">✕</button>
                     </div>
@@ -9532,7 +9538,7 @@ async function onGomrgBarcodeVAChange() {
             if (alertBox) {
                 alertBox.innerHTML = `
                     <div style="background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;padding:8px 14px;border-radius:4px;margin-bottom:10px;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;">
-                        <span>❌ تۆمار نەکراوە (ئەم بارکۆدە لە تەیبڵی تاقیگە VA بوونی نییە)</span>
+                        <span>❌ ئەم باركۆدە تۆمار نیه زانیاریهكانی تكایه خۆت پڕی بكهرهوه</span>
                         <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:16px;">✕</button>
                     </div>
                 `;
@@ -10197,7 +10203,7 @@ async function triggerHijzAutoFill() {
     }
 
     if (statusEl) {
-        statusEl.innerHTML = '<span style="color:#0284c7;font-weight:700;">🔄 گەڕان لە خشتەی تاقیگە (VA)...</span>';
+        statusEl.innerHTML = '<span style="color:#0284c7;font-weight:700;">🔄 گەڕان لە تاقیگە...</span>';
     }
 
     try {
@@ -10208,7 +10214,7 @@ async function triggerHijzAutoFill() {
         const car = data.car || data.data;
         if (data.found && car) {
             if (statusEl) {
-                statusEl.innerHTML = '<span style="color:#15803d;font-weight:800;background:#dcfce7;padding:2px 8px;border-radius:4px;border:1px solid #86efac;">✅ زانیاری ئۆتۆمبێل لە خشتەی تاقیگە (VA) دۆزرایەوە و خۆکارانە پڕکرایەوە</span>';
+                statusEl.innerHTML = '<span style="color:#15803d;font-weight:800;background:#dcfce7;padding:2px 8px;border-radius:4px;border:1px solid #86efac;">✅ زانیاری ئۆتۆمبێل لە تاقیگە دۆزرایەوە و خۆکارانە پڕکرایەوە</span>';
             }
 
             // Fill Chassis (shassy)
@@ -10248,7 +10254,7 @@ async function triggerHijzAutoFill() {
             }
         } else {
             if (statusEl) {
-                statusEl.innerHTML = '<span style="color:#b45309;font-weight:700;background:#fef3c7;padding:2px 8px;border-radius:4px;border:1px solid #fde68a;">ℹ️ داتای ئەم ئۆتۆمبێلە لە خشتەی تاقیگە (VA) نەبوو، تکایە خۆت بە دەستی پڕی بکەرەوە</span>';
+                statusEl.innerHTML = '<span style="color:#b45309;font-weight:700;background:#fef3c7;padding:2px 8px;border-radius:4px;border:1px solid #fde68a;">ℹ️ داتای ئەم ئۆتۆمبێلە بەردەست نەبوو، تکایە خۆت بە دەستی پڕی بکەرەوە</span>';
             }
         }
     } catch(err) {
@@ -10445,19 +10451,33 @@ async function loadPersonalRecords() {
     const wrap = document.getElementById('personalTableWrap');
     wrap.innerHTML = '<div class="spin-box"><div class="spinner"></div></div>';
     try {
-        const d = await fetch('/api/personal-records').then(r=>r.json());
+        const resp = await fetch('/api/personal-records');
+        if (resp.status === 401) {
+            wrap.innerHTML = '<div class="empty-box"><div class="eicon">🔒</div><p>ماوەی چوونەژوورەوە بەسەرچووە، تکایە سەرلەنوێ بچۆ ژوورەوە</p></div>';
+            return;
+        }
+        const d = await resp.json();
         document.getElementById('myToday').textContent = d.stats?.todayEntered || 0;
         document.getElementById('myTotal').textContent = d.stats?.totalEntered || 0;
 
         if (!d.records || !d.records.length) {
-            wrap.innerHTML = '<div class="empty-box"><div class="eicon">👤</div><p>هیچ تۆمارێک بۆ ئەم بەکارهێنەرە نییە</p></div>';
+            wrap.innerHTML = '<div class="empty-box"><div class="eicon">👤</div><p>هیچ تۆمارێکی ئەمڕۆ بۆ ئەم بەکارهێنەرە نییە</p></div>';
             return;
         }
         const head = `<thead><tr>
-            <th>تابلۆ</th><th>پارێزگا</th><th>جۆر</th><th>مۆدێل</th><th>ڕەنگ</th><th>شاسی</th><th>خاوەن</th><th>بەروار</th>
+            <th>تابلۆ</th><th>پارێزگا</th><th>جۆر</th><th>مۆدێل</th><th>ڕەنگ</th><th>شاسی</th><th>خاوەن</th><th>کات</th>
         </tr></thead>`;
         const body = d.records.map(r => {
-            const date = r.date ? new Date(r.date).toLocaleDateString('ar-IQ') : '-';
+            let timeStr = '-';
+            if (r.time) {
+                try {
+                    timeStr = new Date(r.time).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit', hour12: true });
+                } catch(e) {
+                    timeStr = r.date ? new Date(r.date).toLocaleDateString('ar-IQ') : '-';
+                }
+            } else if (r.date) {
+                timeStr = new Date(r.date).toLocaleDateString('ar-IQ');
+            }
             const safeId = Number(r.id) || 0;
             return `<tr onclick="showDetail(${safeId})">
                 <td><strong>${escapeHtml(r.plateNo||'-')}</strong></td>
@@ -10467,12 +10487,12 @@ async function loadPersonalRecords() {
                 <td>${escapeHtml(r.color||'-')}</td>
                 <td><strong>${escapeHtml(r.chassis||'-')}</strong></td>
                 <td>${escapeHtml(r.owner||'-')}</td>
-                <td>${escapeHtml(date)}</td>
+                <td>${escapeHtml(timeStr)}</td>
             </tr>`;
         }).join('');
         wrap.innerHTML = `<table>${head}<tbody>${body}</tbody></table>`;
     } catch(e) {
-        wrap.innerHTML = '<div class="empty-box"><div class="eicon">⚠️</div><p>کێشەی پەیوەندی</p></div>';
+        wrap.innerHTML = '<div class="empty-box"><div class="eicon">⚠️</div><p>کێشەی پەیوەندی بە سێرڤەر</p></div>';
     }
 }
 
@@ -11225,7 +11245,7 @@ async function onRaportBarcodeVAChange() {
                     <div style="background:#fef2f2; border:2px solid #ef4444; color:#991b1b; padding:10px 14px; border-radius:6px; margin-bottom:12px; font-weight:900; font-size:15px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 4px rgba(0,0,0,0.06);">
                         <div style="display:flex; align-items:center; gap:10px;">
                             <span style="font-size:22px; line-height:1;">❌</span>
-                            <span>تۆمار نەکراوە (ئەم بارکۆدە لە تەیبڵی تاقیگە VA بوونی نییە)</span>
+                            <span>ئەم باركۆدە تۆمار نیه زانیاریهكانی تكایه خۆت پڕی بكهرهوه</span>
                         </div>
                         <button type="button" onclick="this.parentElement.remove()" style="background:transparent; border:none; color:#991b1b; font-size:20px; font-weight:900; cursor:pointer;" title="داخستن">✕</button>
                     </div>
@@ -11288,11 +11308,11 @@ async function onRaportBarcodeVAChange() {
         }
 
         // No duplicate / hijz check needed for Raport form — populate normally
-        showToast('✅ داتای ئۆتۆمبێل لە تەیبڵی تاقیگە (VA) وەرگیرا');
+        showToast('✅ داتای ئۆتۆمبێل لە تاقیگە وەرگیرا');
         if (alertBox) {
             alertBox.innerHTML = `
                 <div style="background:#ecfdf5; border:1.5px solid #a7f3d0; color:#065f46; padding:8px 14px; border-radius:4px; margin-bottom:10px; font-weight:800; font-size:13.5px; display:flex; align-items:center; justify-content:space-between;">
-                    <span>✅ داتاکان بە سەرکەوتوویی لە تەیبڵی تاقیگە (VA) وەرگیران بۆ ڕاپۆرت (ژمارە: ${d.A || ''} - بارکۆد: ${d.Barcod || barcode})</span>
+                    <span>✅ داتاکان بە سەرکەوتوویی لە تاقیگە وەرگیران بۆ ڕاپۆرت (ژمارە: ${d.A || ''} - بارکۆد: ${d.Barcod || barcode})</span>
                     <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-size:16px;">✕</button>
                 </div>
             `;
@@ -11348,7 +11368,7 @@ async function doRaportSearch() {
             if (row.place && row.place !== '*') document.getElementById('rapPlace').value = row.place;
 
             if (alertBox) {
-                const srcText = d.source === 'VA' ? 'تەیبڵی تاقیگە (VA)' : 'تۆماری ئۆتۆمبێل (T1)';
+                const srcText = 'زانیاری تاقیگە';
                 alertBox.innerHTML = `
                     <div style="background:#ecfdf5; border:1.5px solid #a7f3d0; color:#065f46; padding:8px 14px; border-radius:4px; margin-bottom:10px; font-weight:800; font-size:13.5px; display:flex; align-items:center; justify-content:space-between;">
                         <span>✅ داتاکان لە ${srcText} بە سەرکەوتوویی هێنرانەوە و پڕکرانەوە</span>
@@ -11368,7 +11388,7 @@ async function doRaportSearch() {
             if (alertBox) {
                 alertBox.innerHTML = `
                     <div style="background:#fffbeb; border:1.5px solid #fde68a; color:#92400e; padding:8px 14px; border-radius:4px; margin-bottom:10px; font-weight:800; font-size:13.5px; display:flex; align-items:center; justify-content:space-between;">
-                        <span>⚠️ هیچ ئۆتۆمبێلێک لە تاقیگە (VA) نەدۆزرایەوە بەم زانیارییانەوە، دەتوانیت بە دەست زانیارییەکان بنووسیت.</span>
+                        <span>⚠️ هیچ ئۆتۆمبێلێک لە تاقیگە نەدۆزرایەوە بەم زانیارییانەوە، دەتوانیت بە دەست زانیارییەکان بنووسیت.</span>
                         <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-size:16px;">✕</button>
                     </div>
                 `;
@@ -11454,7 +11474,7 @@ async function saveRaportRecord() {
         const d = await res.json();
         if (d.success) {
             _raportCurrentId = d.id;
-            alert(d.message || 'ڕاپۆرت بە سەرکەوتوویی لە هەردوو تەیبڵی (RAP) و (حیجز) تۆمارکرا');
+            alert(d.message || 'ڕاپۆرت بە سەرکەوتوویی لە سیستمدا تۆمارکرا');
             if (d.nextS) {
                 document.getElementById('rapOutS').value = d.nextS;
             }
@@ -11462,7 +11482,7 @@ async function saveRaportRecord() {
             if (typeof loadSuspicious === 'function') loadSuspicious();
 
             // Ask to print
-            if (confirm('زانیارییەکان بە سەرکەوتوویی لە هەردوو تەیبڵدا تۆمارکران. ئایا دەتەوێت نوسراوی ڕاپۆرتەکە چاپ بکەیت؟')) {
+            if (confirm('زانیارییەکان بە سەرکەوتوویی تۆمارکران. ئایا دەتەوێت نوسراوی ڕاپۆرتەکە چاپ بکەیت؟')) {
                 printRaportLetter(d.id);
             }
         } else {
@@ -11483,7 +11503,7 @@ async function updateT1FromRaport() {
         return;
     }
 
-    if (!confirm(`ئایا دڵنیایت لە ڕاستکردنەوە و نوێکردنەوەی زانیارییەکانی ئەم ئۆتۆمبێلە (${a}) لە تەیبڵی سەرەکی T1 دا؟`)) {
+    if (!confirm(`ئایا دڵنیایت لە ڕاستکردنەوە و نوێکردنەوەی زانیارییەکانی ئەم ئۆتۆمبێلە (${a})؟`)) {
         return;
     }
 
@@ -11516,7 +11536,7 @@ async function updateT1FromRaport() {
         alert(d.message || 'نوێکردنەوەکە ئەنجامدرا');
     } catch (err) {
         console.error('Update T1 error:', err);
-        alert('هەڵە لە نوێکردنەوەی T1: ' + err.message);
+        alert('هەڵەی نوێکردنەوە: ' + err.message);
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'ڕاست کردنەوەی زانیاری لە کاتی ڕاکێشان'; }
     }
@@ -11614,7 +11634,7 @@ async function printRaportLetter(targetId) {
         const checkResult = await res.json();
 
         if (!checkResult || !checkResult.registered || !checkResult.data) {
-            alert(`⚠️ بە هیچ شێوەیەک ڕاپۆرت پرنت ناکرێت چونكە هێشتا تۆمار نەکراوە!\n\nئەم ئۆتۆمبێلە بە ژمارەی (${rawPlate}) و تابلۆی (${tablo}) و بەشی (${bash}) لە داتابەیسدا تۆمار نەکراوە.\n\nتکایە سەرەتا کلیک لە دوگمەی سەوزی (💾 تۆمار کردنی زانیاری) بکە تا لە تەیبڵی RAP تۆمار بکرێت، پاشان دەتوانیت چاپی بکەیت.`);
+            alert(`⚠️ بە هیچ شێوەیەک ڕاپۆرت پرنت ناکرێت چونكە هێشتا تۆمار نەکراوە!\n\nئەم ئۆتۆمبێلە بە ژمارەی (${rawPlate}) و تابلۆی (${tablo}) و بەشی (${bash}) لە داتابەیسدا تۆمار نەکراوە.\n\nتکایە سەرەتا کلیک لە دوگمەی سەوزی (💾 تۆمار کردنی زانیاری) بکە تا تۆمار بکرێت، پاشان دەتوانیت چاپی بکەیت.`);
             return;
         }
 
@@ -12649,6 +12669,29 @@ async function performSystemUpdate(isForce = false) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ force: isForce })
         });
+
+        if (res.status === 401) {
+            if (feedbackBox) {
+                feedbackBox.style.display = 'block';
+                feedbackBox.style.background = '#fee2e2';
+                feedbackBox.style.border = '1.5px solid #f87171';
+                feedbackBox.style.color = '#991b1b';
+                feedbackBox.innerHTML = `
+                    <div style="font-size:14px; font-weight:800; margin-bottom:4px; color:#b91c1c;">
+                        ⚠️ ماوەی چوونەژوورەوەت بەسەرچووە
+                    </div>
+                    <div style="font-size:12.5px; color:#7f1d1d; margin-bottom:8px;">
+                        تکایە سەرلەنوێ بچۆ ژوورەوە (Login) بۆ ئەوەی بتوانیت نوێکاری ئەنجام بدەیت.
+                    </div>
+                    <button type="button" onclick="window.location.href='/login.html'" style="background:#dc2626; color:#fff; border:none; border-radius:6px; padding:6px 14px; font-weight:800; cursor:pointer;">
+                        🔑 چوونەژوورەوە (Login)
+                    </button>
+                `;
+            }
+            if (btnStart) btnStart.disabled = false;
+            if (btnForce) btnForce.disabled = false;
+            return;
+        }
 
         const data = await res.json();
 

@@ -217,6 +217,24 @@ const usersListLimiter = createRateLimiter({
 
 app.use('/api/', apiFloodLimiter.middleware);
 
+// ─── KURDISH / ARABIC BARCODE KEYBOARD DECODER ─────────────────────────
+const kurdishBarcodeKeyMap = {
+    'ب': 'B', 'ن': 'N', 'ل': 'L', 'ڵ': 'L', 'م': 'M', 'ت': 'T', 'د': 'D',
+    'ه': 'H', 'ف': 'F', 'ک': 'K', 'ك': 'K', 'گ': 'G', 'ژ': 'J', 'چ': 'C',
+    'پ': 'P', 'ڤ': 'V', 'ۆ': 'O', 'ە': 'E', 'ێ': 'E', 'ڕ': 'R', 'ر': 'R',
+    'و': 'W', 'ق': 'Q', 'خ': 'X', 'ز': 'Z', 'س': 'S', 'ا': 'A', 'آ': 'A',
+    'ی': 'Y', 'ي': 'Y', 'ش': 'A', 'ث': 'E', 'ع': 'U', 'ص': 'S', 'ض': 'D',
+    'ط': 'T', 'ظ': 'Z', 'غ': 'G', 'ح': 'H', 'ج': 'P', 'ة': 'M', 'ء': 'X',
+    'ئ': 'Z', 'ؤ': 'W', 'ى': 'Y'
+};
+function decodeKurdishBarcode(str) {
+    if (!str) return '';
+    let s = String(str).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                       .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    s = s.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g, ch => kurdishBarcodeKeyMap[ch] !== undefined ? kurdishBarcodeKeyMap[ch] : ch);
+    return s.replace(/\s+/g, '').toUpperCase();
+}
+
 // Route / to login.html by default
 app.get('/', (req, res) => {
     res.redirect('/login.html');
@@ -236,7 +254,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 // ─── AUTH MIDDLEWARE ────────────────────────────────────────────────
 function requireAuth(req, res, next) {
     if (req.session && req.session.user) return next();
-    res.status(401).json({ success: false, message: 'غیرمجاز' });
+    res.status(401).json({ success: false, message: 'ماوەی چوونەژوورەوەت بەسەرچووە، تکایە سەرلەنوێ بچۆ ژوورەوە' });
 }
 
 // ─── LOGIN API (HARDENED WITH BRUTE-FORCE PROTECTION & SESSION REGEN) ─
@@ -2716,23 +2734,45 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                 });
             } else {
                 // Fallback: Query [Taqega].[dbo].[VA] by barcode
+                const cleanBcFallback = cleanBarcode.replace(/\s+/g, '').toUpperCase();
+                const decodedBcFallback = decodeKurdishBarcode(cleanBarcode);
                 const vaBcReq = pool.request()
                     .input('bc', sql.NVarChar, cleanBarcode)
-                    .input('bcClean', cleanBarcode.replace(/\s+/g, '').toUpperCase())
-                    .input('bcLike', '%' + cleanBarcode.replace(/\s+/g, '').toUpperCase() + '%');
+                    .input('bcClean', sql.NVarChar, cleanBcFallback)
+                    .input('bcDecoded', sql.NVarChar, decodedBcFallback)
+                    .input('bcLike', '%' + cleanBcFallback + '%')
+                    .input('decLike', '%' + decodedBcFallback + '%');
                 const vaBcRes = await vaBcReq.query(`
                     SELECT TOP 1 * FROM [Taqega].[dbo].[VA]
                     WHERE (
                         Barcod = @bc
                         OR REPLACE(Barcod, ' ', '') = @bcClean
-                        OR UPPER(LTRIM(RTRIM(Barcod))) = @bcClean
+                        OR UPPER(Barcod) = @bcClean
+                        OR UPPER(REPLACE(Barcod, ' ', '')) = @bcClean
+                        OR REPLACE(Barcod, ' ', '') = @bcDecoded
+                        OR UPPER(REPLACE(Barcod, ' ', '')) = @bcDecoded
                         OR NN = @bc
                         OR REPLACE(NN, ' ', '') = @bcClean
-                        OR UPPER(LTRIM(RTRIM(NN))) = @bcClean
+                        OR UPPER(NN) = @bcClean
+                        OR UPPER(REPLACE(NN, ' ', '')) = @bcClean
+                        OR REPLACE(NN, ' ', '') = @bcDecoded
+                        OR CAST(Psulla AS nvarchar(50)) = @bc
+                        OR CAST(Psulla AS nvarchar(50)) = @bcClean
+                        OR CAST(Psulla AS nvarchar(50)) = @bcDecoded
                         OR auto_no = @bc
+                        OR auto_no = @bcClean
+                        OR auto_no = @bcDecoded
+                        OR REPLACE(auto_no, ' ', '') = @bcClean
+                        OR REPLACE(auto_no, ' ', '') = @bcDecoded
                         OR shassy = @bc
+                        OR shassy = @bcClean
+                        OR shassy = @bcDecoded
+                        OR REPLACE(shassy, ' ', '') = @bcClean
+                        OR REPLACE(shassy, ' ', '') = @bcDecoded
                         OR Barcod LIKE @bcLike
+                        OR Barcod LIKE @decLike
                         OR NN LIKE @bcLike
+                        OR NN LIKE @decLike
                     )
                     ORDER BY id DESC
                 `);
@@ -3155,13 +3195,17 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
 
         const pool = await getPool();
         const cleanBc = rawBarcode.replace(/\s+/g, '').toUpperCase();
+        const decodedBc = decodeKurdishBarcode(rawBarcode);
         const bcLike = '%' + cleanBc + '%';
+        const decLike = '%' + decodedBc + '%';
 
         // 1. Query [Taqega].[dbo].[VA] by Barcod, NN, Psulla, auto_no, or shassy
         const reqVA = pool.request()
             .input('bc', sql.NVarChar, rawBarcode)
             .input('bcClean', sql.NVarChar, cleanBc)
-            .input('bcLike', sql.NVarChar, bcLike);
+            .input('bcDecoded', sql.NVarChar, decodedBc)
+            .input('bcLike', sql.NVarChar, bcLike)
+            .input('decLike', sql.NVarChar, decLike);
 
         const qVA = `
             SELECT TOP 1 * FROM [Taqega].[dbo].[VA]
@@ -3169,18 +3213,31 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
                 Barcod = @bc
                 OR REPLACE(Barcod, ' ', '') = @bcClean
                 OR UPPER(Barcod) = @bcClean
-                OR UPPER(LTRIM(RTRIM(Barcod))) = @bcClean
+                OR UPPER(REPLACE(Barcod, ' ', '')) = @bcClean
+                OR REPLACE(Barcod, ' ', '') = @bcDecoded
+                OR UPPER(REPLACE(Barcod, ' ', '')) = @bcDecoded
                 OR NN = @bc
                 OR REPLACE(NN, ' ', '') = @bcClean
                 OR UPPER(NN) = @bcClean
-                OR UPPER(LTRIM(RTRIM(NN))) = @bcClean
+                OR UPPER(REPLACE(NN, ' ', '')) = @bcClean
+                OR REPLACE(NN, ' ', '') = @bcDecoded
                 OR CAST(Psulla AS nvarchar(50)) = @bc
+                OR CAST(Psulla AS nvarchar(50)) = @bcClean
+                OR CAST(Psulla AS nvarchar(50)) = @bcDecoded
                 OR auto_no = @bc
+                OR auto_no = @bcClean
+                OR auto_no = @bcDecoded
                 OR REPLACE(auto_no, ' ', '') = @bcClean
+                OR REPLACE(auto_no, ' ', '') = @bcDecoded
                 OR shassy = @bc
+                OR shassy = @bcClean
+                OR shassy = @bcDecoded
                 OR REPLACE(shassy, ' ', '') = @bcClean
+                OR REPLACE(shassy, ' ', '') = @bcDecoded
                 OR Barcod LIKE @bcLike
+                OR Barcod LIKE @decLike
                 OR NN LIKE @bcLike
+                OR NN LIKE @decLike
             )
             ORDER BY id DESC
         `;
@@ -3197,7 +3254,9 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
             const reqT1 = pool.request()
                 .input('bc', sql.NVarChar, rawBarcode)
                 .input('bcClean', sql.NVarChar, cleanBc)
-                .input('bcLike', sql.NVarChar, bcLike);
+                .input('bcDecoded', sql.NVarChar, decodedBc)
+                .input('bcLike', sql.NVarChar, bcLike)
+                .input('decLike', sql.NVarChar, decLike);
 
             const qT1 = `
                 SELECT TOP 1 * FROM T1
@@ -3205,15 +3264,21 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
                     HH = @bc
                     OR REPLACE(HH, ' ', '') = @bcClean
                     OR UPPER(HH) = @bcClean
+                    OR REPLACE(HH, ' ', '') = @bcDecoded
                     OR KK = @bc
                     OR REPLACE(KK, ' ', '') = @bcClean
                     OR UPPER(KK) = @bcClean
+                    OR REPLACE(KK, ' ', '') = @bcDecoded
                     OR R = @bc
                     OR REPLACE(R, ' ', '') = @bcClean
+                    OR REPLACE(R, ' ', '') = @bcDecoded
                     OR A = @bc
                     OR REPLACE(A, ' ', '') = @bcClean
+                    OR REPLACE(A, ' ', '') = @bcDecoded
                     OR HH LIKE @bcLike
+                    OR HH LIKE @decLike
                     OR KK LIKE @bcLike
+                    OR KK LIKE @decLike
                 )
                 ORDER BY id DESC
             `;
@@ -3248,7 +3313,7 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
             C: row.bash || 'تایبەت',
             D: row.CC || '',
             E: '',
-            F: '*',
+            F: (row.FC && String(row.FC).trim() !== '' && String(row.FC).trim() !== '*') ? String(row.FC).trim() : '*',
             G: (row.Name_ || '').trim(),
             H: '',
             I: (row.car_type || '').trim(),
@@ -4024,34 +4089,66 @@ app.get('/api/duplicates', requireAuth, requireManager, async (req, res) => {
     }
 });
 
-// ─── PERSONAL USER RECORDS ───────────────────────────────────────────
+// ─── PERSONAL USER RECORDS (LOGGED-IN USER ONLY, TODAY'S RECORDS) ────
 app.get('/api/personal-records', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
-        const user = req.session.user.name || req.session.user.username;
-        const uid = req.session.user.username;
-        const result = await pool.request()
-            .input('u1', sql.NVarChar, user)
-            .input('u2', sql.NVarChar, uid)
-            .query(`
-                SELECT TOP 100 id, A as plateNo, B as province, C as type, I as model, L as color, R as chassis, G as owner, DD as date
-                FROM T1 
-                WHERE GG = @u1 OR GG = @u2 OR FF = @u1 OR FF = @u2
-                ORDER BY DD DESC
-            `);
-        const stats = await pool.request()
-            .input('u1', sql.NVarChar, user)
-            .input('u2', sql.NVarChar, uid)
-            .query(`
-                SELECT 
-                    COUNT(*) as totalEntered,
-                    SUM(CASE WHEN CAST(DD as date) = CAST(GETDATE() as date) THEN 1 ELSE 0 END) as todayEntered
-                FROM T1 
-                WHERE GG = @u1 OR GG = @u2 OR FF = @u1 OR FF = @u2
-            `);
+        const user = String(req.session.user.name || '').trim();
+        const uid = String(req.session.user.username || '').trim();
+
+        if (!user && !uid) {
+            return res.json({
+                records: [],
+                stats: { totalEntered: 0, todayEntered: 0 }
+            });
+        }
+
+        const reqDate = (req.query.date && typeof req.query.date === 'string') ? req.query.date.trim() : null;
+
+        const recordsQuery = `
+            DECLARE @targetDate DATE;
+            IF (@reqDate IS NOT NULL AND @reqDate <> '')
+                SET @targetDate = TRY_CAST(@reqDate AS DATE);
+            IF (@targetDate IS NULL)
+                SET @targetDate = CAST(GETDATE() AS DATE);
+
+            SELECT id, A as plateNo, B as province, C as type, I as model, L as color, R as chassis, G as owner, DD as date, EE as time
+            FROM T1 
+            WHERE (LTRIM(RTRIM(GG)) = @u1 OR LTRIM(RTRIM(GG)) = @u2)
+              AND (CAST(DD AS DATE) = @targetDate OR CAST(EE AS DATE) = @targetDate)
+            ORDER BY id DESC;
+        `;
+
+        const statsQuery = `
+            DECLARE @targetDate DATE;
+            IF (@reqDate IS NOT NULL AND @reqDate <> '')
+                SET @targetDate = TRY_CAST(@reqDate AS DATE);
+            IF (@targetDate IS NULL)
+                SET @targetDate = CAST(GETDATE() AS DATE);
+
+            SELECT 
+                COUNT(*) as totalEntered,
+                SUM(CASE WHEN (CAST(DD as date) = @targetDate OR CAST(EE as date) = @targetDate) THEN 1 ELSE 0 END) as todayEntered
+            FROM T1 
+            WHERE (LTRIM(RTRIM(GG)) = @u1 OR LTRIM(RTRIM(GG)) = @u2);
+        `;
+
+        const [recordsRes, statsRes] = await Promise.all([
+            pool.request()
+                .input('u1', sql.NVarChar, user || uid)
+                .input('u2', sql.NVarChar, uid || user)
+                .input('reqDate', sql.NVarChar, reqDate)
+                .query(recordsQuery),
+            pool.request()
+                .input('u1', sql.NVarChar, user || uid)
+                .input('u2', sql.NVarChar, uid || user)
+                .input('reqDate', sql.NVarChar, reqDate)
+                .query(statsQuery)
+        ]);
+
         res.json({
-            records: result.recordset,
-            stats: stats.recordset[0] || { totalEntered: 0, todayEntered: 0 }
+            records: recordsRes.recordset,
+            stats: statsRes.recordset[0] || { totalEntered: 0, todayEntered: 0 }
         });
     } catch (err) {
         console.error('Personal records error:', err);
@@ -4252,14 +4349,15 @@ function restartServerProcess() {
     }
 }
 
-app.post('/api/system/check-update', requireAuth, async (req, res) => {
+app.post('/api/system/check-update', async (req, res) => {
     try {
         const isForce = req.body && !!req.body.force;
-        if (isForce && !isManagerUser(req.session.user)) {
-            auditLog('RBAC_DENIED_FORCE_UPDATE', { user: req.session.user.username, ip: req.ip });
+        const currentUser = req.session?.user;
+        if (isForce && currentUser && !isManagerUser(currentUser)) {
+            auditLog('RBAC_DENIED_FORCE_UPDATE', { user: currentUser.username, ip: req.ip });
             return res.status(403).json({ success: false, message: 'تەنها بەڕێوەبەر دەتوانێت نوێکردنەوەی زۆرەملێ بکات' });
         }
-        auditLog('SYSTEM_UPDATE_CHECK', { user: req.session.user.username, force: isForce, ip: req.ip });
+        auditLog('SYSTEM_UPDATE_CHECK', { user: currentUser?.username || 'client_update', force: isForce, ip: req.ip });
         let updater;
         const updaterPath = path.join(__dirname, 'auto-updater.js');
 
@@ -4346,6 +4444,7 @@ httpServer = app.listen(PORT, HOST, () => {
                 restartServerProcess();
             }
         } catch(e) {}
+
     }, 30 * 60 * 1000);
 });
 
