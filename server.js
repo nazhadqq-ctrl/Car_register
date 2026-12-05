@@ -4181,7 +4181,8 @@ app.get('/api/personal-records', requireAuth, async (req, res) => {
 app.get('/api/staff-list', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
-        const isMgr = isManagerUser(req.session.user);
+        const perm = String((req.session.user && req.session.user.permission) || '').toUpperCase();
+        const isMgr = isManagerUser(req.session.user) || perm === 'CC';
         const [users, places] = await Promise.all([
             isMgr
                 ? pool.request().query(`SELECT id, User_id, User_Name, Place_, Permission, AA FROM Tbl_User ORDER BY User_id`)
@@ -4194,6 +4195,30 @@ app.get('/api/staff-list', requireAuth, async (req, res) => {
         });
     } catch (err) {
         return sendSafeError(res, err, 'کێشە لە هێنانی لیستی کارمەندان');
+    }
+});
+
+// ─── UPDATE STAFF WORKPLACE (Tbl_User.Place_) ────────────────────────
+app.post('/api/staff/update-place', requireAuth, async (req, res) => {
+    try {
+        const user = req.session.user || {};
+        const perm = String(user.permission || '').toUpperCase();
+        if (!isManagerUser(user) && perm !== 'CC') {
+            return res.status(403).json({ success: false, message: 'دەسەڵاتت نییە بۆ گۆڕینی شوێنی کارکردن!' });
+        }
+        const userId = String((req.body && req.body.userId) || '').trim();
+        const place = String((req.body && req.body.place) || '').trim();
+        if (!userId || !place) {
+            return res.status(400).json({ success: false, message: 'تکایە ناوی کارمەند و شوێنی کارکردن هەڵبژێرە' });
+        }
+        const pool = await getPool();
+        await pool.request()
+            .input('userId', sql.NVarChar, userId)
+            .input('place', sql.NVarChar, place)
+            .query(`UPDATE Tbl_User SET Place_ = @place WHERE User_id = @userId`);
+        res.json({ success: true, message: 'شوێنی کارکردن بە سەرکەوتوویی نوێکرایەوە' });
+    } catch (err) {
+        return sendSafeError(res, err, 'کێشە لە نوێکردنەوەی شوێنی کارکردن');
     }
 });
 

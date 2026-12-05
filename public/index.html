@@ -4802,8 +4802,52 @@
             <div class="modal-title">👥 کارمەندان و بەشەکانی هاتووچۆ</div>
             <button class="modal-close" onclick="closeOverlay('modalStaff')">✕</button>
         </div>
-        <div class="modal-body">
-            <div class="table-wrap" id="staffTableWrap">
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;background:#f8fafc;padding:14px;border-radius:10px;border:1px solid #cbd5e1;">
+                <div>
+                    <label for="staffUserSelect" style="display:block;font-weight:800;font-size:13px;color:#1e293b;margin-bottom:6px;">ناوی کارمەند</label>
+                    <select id="staffUserSelect" class="df-input c4-kurd" style="width:100%;height:40px;padding:0 10px;">
+                        <option value="">-- کارمەند هەڵبژێرە --</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="staffPlaceSelect" style="display:block;font-weight:800;font-size:13px;color:#1e293b;margin-bottom:6px;">شوێنی کارکردن</label>
+                    <select id="staffPlaceSelect" class="df-input c4-kurd" style="width:100%;height:40px;padding:0 10px;">
+                        <option value="">-- شوێنی کارکردن هەڵبژێرە --</option>
+                        <option value="لێدراوەکان">لێدراوەکان</option>
+                        <option value="کۆمپانیا و پێشانگاکان">کۆمپانیا و پێشانگاکان</option>
+                        <option value="ســارا">ســارا</option>
+                        <option value="مۆدێرن">مۆدێرن</option>
+                        <option value="عمر عوسمان">عمر عوسمان</option>
+                        <option value="ئاسۆ">ئاسۆ</option>
+                        <option value="بازیان">بازیان</option>
+                        <option value="عصام">عصام</option>
+                        <option value="شادی">شادی</option>
+                        <option value="پێشەنگ">پێشەنگ</option>
+                        <option value="کاروان">کاروان</option>
+                        <option value="هیمەت">هیمەت</option>
+                        <option value="دیاکۆ">دیاکۆ</option>
+                        <option value="بێستون">بێستون</option>
+                        <option value="عه‌ربه‌ت">عه‌ربه‌ت</option>
+                        <option value="چەمچەماڵ">چەمچەماڵ</option>
+                        <option value="دڵسۆز">دڵسۆز</option>
+                        <option value="دەروازە">دەروازە</option>
+                        <option value="عصام2">عصام2</option>
+                        <option value="چەرموو">چەرموو</option>
+                        <option value="گۆره‌پانی گشتی پشكنین">گۆره‌پانی گشتی پشكنین</option>
+                        <option value="كۆچه‌ر">كۆچه‌ر</option>
+                        <option value="به‌رگه‌چ">به‌رگه‌چ</option>
+                        <option value="كه‌لار">كه‌لار</option>
+                        <option value="شاره‌زور">شاره‌زور</option>
+                    </select>
+                </div>
+                <div>
+                    <button type="button" id="btnUpdateStaffPlace" onclick="updateStaffWorkplace()" class="df-btn-primary" style="height:40px;padding:0 20px;white-space:nowrap;font-weight:800;">
+                        💾 نوێکردنەوە
+                    </button>
+                </div>
+            </div>
+            <div class="table-wrap" id="staffTableWrap" style="max-height:420px;overflow:auto;">
                 <div class="spin-box"><div class="spinner"></div></div>
             </div>
         </div>
@@ -5535,18 +5579,28 @@ init();
 // ─── PERMISSIONS UI ─────────────────────────────────────────────────
 function applyPermissionsUI() {
     if (!currentUser) return;
+    const perm = String(currentUser.permission || '').toUpperCase();
+    const isCC = perm === 'CC';
     const isManager = Boolean(
-        currentUser.permission === 'MANAGER' || currentUser.place === '*' ||
+        perm === 'MANAGER' || currentUser.place === '*' ||
         currentUser.username === '9' ||
-        String(currentUser.permission || '').toUpperCase() === 'ADMIN'
+        perm === 'ADMIN'
     );
     const adminGroup = document.getElementById('suiteAdminGroup');
     if (adminGroup) {
-        adminGroup.style.display = isManager ? '' : 'none';
+        adminGroup.style.display = (isManager || isCC) ? '' : 'none';
     }
     const cardHijz = document.getElementById('cardStatHijz');
     if (cardHijz) {
-        cardHijz.style.display = isManager ? '' : 'none';
+        cardHijz.style.display = (isManager || isCC) ? '' : 'none';
+    }
+
+    if (isCC && !isManager) {
+        const ccAllowed = new Set(['hijz_add', 'registration', 'duplicates', 'staff', 'stats']);
+        document.querySelectorAll('.suite-card[data-permission]').forEach(card => {
+            const p = card.getAttribute('data-permission');
+            card.style.display = ccAllowed.has(p) ? '' : 'none';
+        });
     }
 }
 
@@ -6947,14 +7001,7 @@ function initSingleBaradCombobox(inputId, btnId, menuId, wrapperId, nextFocusId)
         if (showAll || !query) {
             matches = BARADS_ITEMS;
         } else {
-            const startsWith = [];
-            const contains = [];
-            BARADS_ITEMS.forEach(item => {
-                const n = normKu(item);
-                if (n.startsWith(query)) startsWith.push(item);
-                else if (n.includes(query)) contains.push(item);
-            });
-            matches = [...startsWith, ...contains];
+            matches = BARADS_ITEMS.filter(item => normKu(item).startsWith(query));
         }
 
         if (matches.length === 0) {
@@ -10099,98 +10146,6 @@ function gomrgPrintForm(customData) {
     <!DOCTYPE html>
     <html lang="ckb" dir="rtl">
     <head>
-        <meta charset="UTF-8">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; script-src 'none';">
-        <title>ڕاپۆرتی گومرگ - ${escapeHtml(d.IDD || '')}</title>
-        <style>
-            @font-face {
-                font-family: 'Speda';
-                src: local('Speda'), local('Speda Bold'), url('/fonts/Speda.ttf') format('truetype');
-                font-weight: normal;
-                font-style: normal;
-            }
-            @font-face {
-                font-family: 'Speda';
-                src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype');
-                font-weight: bold;
-                font-style: normal;
-            }
-            @font-face {
-                font-family: 'Speda-Bold';
-                src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype');
-                font-weight: bold;
-                font-style: normal;
-            }
-            @page {
-                size: A4 portrait;
-                margin: 0;
-            }
-            @media print {
-                html, body {
-                    width: 100% !important;
-                    height: 100% !important;
-                    max-height: 100vh !important;
-                    margin: 0 !important;
-                    padding: 0 !important;
-                    overflow: hidden !important;
-                    -webkit-print-color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                }
-                .page-container {
-                    width: 190mm !important;
-                    max-width: 190mm !important;
-                    margin: 3mm auto 0 auto !important;
-                    padding: 0 !important;
-                    box-sizing: border-box !important;
-                    page-break-inside: avoid !important;
-                    break-inside: avoid !important;
-                    zoom: 0.94;
-                }
-            }
-            * {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-            }
-            html, body {
-                margin: 0;
-                padding: 0;
-                background: #ffffff;
-                font-family: 'Speda', 'Speda-Bold', Arial, sans-serif !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-                overflow: hidden;
-            }
-            .page-container {
-                width: 190mm;
-                max-width: 190mm;
-                margin: 3mm auto 0 auto;
-                display: flex;
-                flex-direction: column;
-                justify-content: flex-start;
-                page-break-inside: avoid;
-                break-inside: avoid;
-                zoom: 0.94;
-            }
-            .page-break {
-                display: none !important;
-            }
-            @media screen {
-                body {
-                    background: #64748b;
-                    padding: 20px;
-                }
-                .page-container {
-                    background: #ffffff;
-                    width: 210mm;
-                    min-height: 297mm;
-                    margin: 0 auto 20px auto;
-                    padding: 10mm 12mm;
-                    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-                }
-            }
-            </style>
-    </head>
     <body><div class="page-container">${singleDoc}</div></body></html>
     `;
 
@@ -10615,30 +10570,89 @@ function openStaffModal() {
 
 async function loadStaffList() {
     const wrap = document.getElementById('staffTableWrap');
+    const userSel = document.getElementById('staffUserSelect');
     wrap.innerHTML = '<div class="spin-box"><div class="spinner"></div></div>';
     try {
         const d = await fetch('/api/staff-list').then(r=>r.json());
         const users = d.users || [];
+        if (userSel) {
+            const prevVal = userSel.value;
+            userSel.innerHTML = '<option value="">-- کارمەند هەڵبژێرە --</option>' +
+                users.map(u => {
+                    const uid = u.User_id || '';
+                    const uname = u.User_Name && u.User_Name !== uid ? ` (${u.User_Name})` : '';
+                    return `<option value="${escapeHtml(uid)}">${escapeHtml(uid + uname)}</option>`;
+                }).join('');
+            if (prevVal) userSel.value = prevVal;
+        }
         if (!users.length) {
             wrap.innerHTML = '<div class="empty-box"><div class="eicon">👥</div><p>هیچ کارمەندێک نەدۆزرایەوە</p></div>';
             return;
         }
         const head = `<thead><tr>
-            <th>#</th><th>ناوی بەکارهێنەر / ئەفسەر</th><th>مۆبایل / ناو</th><th>شوێن / مەکتەب</th><th>دەسەڵات</th><th>دۆخ</th>
+            <th style="width:60px;text-align:center;">#</th>
+            <th>ناو</th>
+            <th>شوێنی کار</th>
         </tr></thead>`;
         const body = users.map((u, i) => {
-            return `<tr>
-                <td>${i + 1}</td>
-                <td><strong style="color:var(--primary);">${escapeHtml(u.User_id||'-')}</strong></td>
-                <td>${escapeHtml(u.User_Name||'-')}</td>
-                <td>${escapeHtml(u.Place_||'-')}</td>
-                <td><span class="badge badge-cargo">${escapeHtml(u.Permission||'-')}</span></td>
-                <td><span class="badge ${u.AA==='Yes'?'badge-private':'badge-danger'}">${u.AA==='Yes'?'چالاک':'ناچالاک'}</span></td>
+            const uid = u.User_id || '-';
+            const place = u.Place_ || '-';
+            return `<tr style="cursor:pointer;" onclick="selectStaffRow('${escapeHtml(uid).replace(/'/g, "\\'")}', '${escapeHtml(place).replace(/'/g, "\\'")}')">
+                <td style="text-align:center;font-weight:800;">${i + 1}</td>
+                <td><strong style="color:var(--primary);">${escapeHtml(uid)}</strong></td>
+                <td>${escapeHtml(place)}</td>
             </tr>`;
         }).join('');
-        wrap.innerHTML = `<table>${head}<tbody>${body}</tbody></table>`;
+        wrap.innerHTML = `<table class="dup-datagrid-table">${head}<tbody>${body}</tbody></table>`;
     } catch(e) {
         wrap.innerHTML = '<div class="empty-box"><div class="eicon">⚠️</div><p>کێشەی پەیوەندی</p></div>';
+    }
+}
+
+function selectStaffRow(userId, place) {
+    const userSel = document.getElementById('staffUserSelect');
+    const placeSel = document.getElementById('staffPlaceSelect');
+    if (userSel && userId && userId !== '-') userSel.value = userId;
+    if (placeSel && place && place !== '-') placeSel.value = place;
+}
+
+async function updateStaffWorkplace() {
+    const userSel = document.getElementById('staffUserSelect');
+    const placeSel = document.getElementById('staffPlaceSelect');
+    const btn = document.getElementById('btnUpdateStaffPlace');
+    const userId = userSel ? userSel.value.trim() : '';
+    const place = placeSel ? placeSel.value.trim() : '';
+
+    if (!userId) {
+        showToast('⚠️ تکایە ناوی کارمەند هەڵبژێرە', true);
+        if (userSel) userSel.focus();
+        return;
+    }
+    if (!place) {
+        showToast('⚠️ تکایە شوێنی کارکردن هەڵبژێرە', true);
+        if (placeSel) placeSel.focus();
+        return;
+    }
+
+    if (btn) btn.disabled = true;
+    try {
+        const res = await fetch('/api/staff/update-place', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, place })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            showToast(`⚠️ ${data.message || data.error || 'هەڵە لە نوێکردنەوە'}`, true);
+            return;
+        }
+        showToast(`✅ شوێنی کارکردنی (${userId}) نوێکرایەوە بۆ (${place})`);
+        await loadStaffList();
+    } catch (err) {
+        console.error('updateStaffWorkplace error:', err);
+        showToast('⚠️ کێشە لە پەیوەندی بە سێرڤەر', true);
+    } finally {
+        if (btn) btn.disabled = false;
     }
 }
 
@@ -10736,11 +10750,84 @@ function formatDupGridCell(key, val) {
     return String(val);
 }
 
-function selectDupGridRow(trEl) {
+function showYesNoMessageBox(message, title = 'دڵنیابوونەوە') {
+    return new Promise((resolve) => {
+        let overlay = document.getElementById('customYesNoOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'customYesNoOverlay';
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;';
+            overlay.innerHTML = `
+                <div style="background:#ffffff;border-radius:12px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.35);overflow:hidden;border:1px solid #cbd5e1;font-family:inherit;">
+                    <div style="background:#1e293b;color:#ffffff;padding:12px 16px;font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px;">
+                        <span>⚠️</span>
+                        <span id="customYesNoTitle"></span>
+                    </div>
+                    <div id="customYesNoMsg" style="padding:20px 18px;font-size:14px;font-weight:700;color:#1e293b;line-height:1.7;white-space:pre-line;"></div>
+                    <div style="padding:12px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px;">
+                        <button type="button" id="customYesNoBtnNo" style="padding:8px 22px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:800;font-size:13.5px;cursor:pointer;">نەخێر</button>
+                        <button type="button" id="customYesNoBtnYes" style="padding:8px 24px;border-radius:8px;border:none;background:#dc2626;color:#ffffff;font-weight:800;font-size:13.5px;cursor:pointer;">بەڵێ</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        document.getElementById('customYesNoTitle').textContent = title;
+        document.getElementById('customYesNoMsg').textContent = message;
+        overlay.style.display = 'flex';
+
+        const btnYes = document.getElementById('customYesNoBtnYes');
+        const btnNo = document.getElementById('customYesNoBtnNo');
+
+        const cleanup = (result) => {
+            overlay.style.display = 'none';
+            btnYes.onclick = null;
+            btnNo.onclick = null;
+            resolve(result);
+        };
+
+        btnYes.onclick = () => cleanup(true);
+        btnNo.onclick = () => cleanup(false);
+        btnNo.focus();
+    });
+}
+
+async function selectDupGridRow(trEl, idx) {
     const table = trEl && trEl.closest('table');
     if (!table) return;
     table.querySelectorAll('tbody tr.dup-row-selected').forEach(el => el.classList.remove('dup-row-selected'));
     trEl.classList.add('dup-row-selected');
+
+    const record = _dupGridRecords[idx];
+    if (!record || !record.id) return;
+
+    const plate = record.A || '';
+    const chassis = record.R || '';
+    const confirmed = await showYesNoMessageBox(
+        `ئایا دڵنیایت لە سڕینەوەی ئەم تۆمارە؟\nژمارەی ئۆتۆمبێل: ${plate}\nژمارەی شاسی: ${chassis}`,
+        'سڕینەوەی تۆمار'
+    );
+    if (!confirmed) return;
+
+    try {
+        const res = await fetch(`/api/register/${encodeURIComponent(record.id)}`, {
+            method: 'DELETE'
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            showToast(`⚠️ ${data.message || data.error || 'هەڵە لە سڕینەوەی تۆمارەکە'}`, true);
+            return;
+        }
+        showToast('✅ تۆمارەکە بە سەرکەوتوویی سڕایەوە');
+        const remaining = _dupGridRecords.filter(r => r.id !== record.id);
+        const inp = document.getElementById('dupPlateInput');
+        const searchedPlate = inp ? inp.value.trim() : plate;
+        renderDuplicatesDataGrid(remaining, searchedPlate);
+    } catch (err) {
+        console.error('Delete duplicate row error:', err);
+        showToast('⚠️ کێشە لە پەیوەندی بە سێرڤەر لە کاتی سڕینەوە', true);
+    }
 }
 
 function renderDuplicatesDataGrid(records, searchedPlate) {
@@ -10792,7 +10879,7 @@ function renderDuplicatesDataGrid(records, searchedPlate) {
             return `<td style="${dirStyle}${highlightStyle}">${escapeHtml(formatted)}</td>`;
         }).join('');
 
-        return `<tr onclick="selectDupGridRow(this)">
+        return `<tr onclick="selectDupGridRow(this, ${idx})">
             <td style="text-align:center;font-weight:900;color:#64748b;background:#f1f5f9;">${idx + 1}</td>
             ${cells}
         </tr>`;
