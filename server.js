@@ -2270,7 +2270,7 @@ app.delete('/api/register/:id', requireAuth, async (req, res) => {
     try {
         const user = req.session.user;
         const perm = (user.permission || '').toUpperCase();
-        if (perm !== 'ADMIN' && perm !== 'MANAGER' && user.username !== '9') {
+        if (perm !== 'ADMIN' && perm !== 'MANAGER' && perm !== 'CC' && user.username !== '9') {
             return res.status(403).json({ success: false, message: 'تەنها ئەدمین بۆی هەیە تۆمارەکان بسڕێتەوە!' });
         }
 
