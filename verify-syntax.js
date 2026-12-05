@@ -26,6 +26,7 @@ const REQUIRED_INDEX_FUNCTIONS = [
     'openGomrgModal',
     'openRaportPage',
     'openHijzAddModal',
+    'openDuplicatesModal',
     'openAdvSearchModal',
     'openSystemUpdateModal',
     'openOverlay',

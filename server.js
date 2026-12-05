@@ -4057,6 +4057,27 @@ app.put('/api/register/:id', requireAuth, async (req, res) => {
     }
 });
 
+// ─── DUPLICATES & ERRORS: SEARCH T1 BY VEHICLE PLATE (A) ORDERED BY DD ───
+app.get('/api/duplicates/search-plate', requireAuth, async (req, res) => {
+    try {
+        const rawPlate = String(req.query.plate || '').trim().toUpperCase();
+        if (!rawPlate) {
+            return res.json({ records: [], count: 0 });
+        }
+        const pool = await getPool();
+        const result = await pool.request()
+            .input('plate', sql.NVarChar, rawPlate)
+            .query(`SELECT * FROM T1 WHERE A = @plate ORDER BY DD`);
+        res.json({
+            records: result.recordset || [],
+            count: (result.recordset || []).length
+        });
+    } catch (err) {
+        console.error('Duplicates plate search error:', err);
+        return sendSafeError(res, err, 'کێشە لە گەڕانی تۆمارەکانی T1');
+    }
+});
+
 // ─── DUPLICATES & ERRORS (MANAGER ONLY) ──────────────────────────────
 app.get('/api/duplicates', requireAuth, requireManager, async (req, res) => {
     try {
