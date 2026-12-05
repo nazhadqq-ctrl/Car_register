@@ -1616,7 +1616,7 @@ app.post('/api/raport', requireAuth, async (req, res) => {
                 server190: hijzRes.r190,
                 server90: hijzRes.r90
             },
-            message: `ڕاپۆرت بە سەرکەوتوویی لە تەیبڵی (RAP) تۆمارکرا بە ژمارەی ڕۆشتوو (${sVal})، وە ${hijzMsg}`
+            message: `ڕاپۆرت بە سەرکەوتوویی تۆمارکرا بە ژمارەی ڕۆشتوو (${sVal})، وە ${hijzMsg}`
         });
     } catch (err) {
         console.error('Save Raport error:', err);
@@ -1679,9 +1679,9 @@ app.post('/api/raport/update-t1', requireAuth, async (req, res) => {
             plate: String(b.A).trim(),
             rowsAffected: updRes.rowsAffected?.[0] || 0
         });
-        res.json({ success: true, message: 'زانیارییەکان لە تەیبڵی T1 نوێکرانەوە' });
+        res.json({ success: true, message: 'زانیارییەکان بە سەرکەوتوویی نوێکرانەوە' });
     } catch (err) {
-        return sendSafeError(res, err, 'کێشە لە نوێکردنەوەی زانیارییەکانی T1');
+        return sendSafeError(res, err, 'کێشە لە نوێکردنەوەی زانیارییەکان');
     }
 });
 
@@ -1793,7 +1793,7 @@ app.get('/api/gomrg/search-va', requireAuth, async (req, res) => {
 
         return res.json({ 
             success: false, 
-            message: `هیچ داتایەک نەدۆزرایەوە بۆ ژمارەی (${cleanCarN}) - تابلۆی (${cleanPlet}) - بەشی (${cleanBash}) لە خشتەی تاقیگە (VA)` 
+            message: `هیچ داتایەک نەدۆزرایەوە بۆ ژمارەی (${cleanCarN}) - تابلۆی (${cleanPlet}) - بەشی (${cleanBash}) لە بەشی تاقیگە` 
         });
     } catch (err) {
         console.error('Search VA error:', err);
@@ -1883,7 +1883,7 @@ app.post('/api/gomrg', requireAuth, async (req, res) => {
 
         res.json({
             success: true,
-            message: 'زانیارییەکان بە سەرکەوتوویی لە خشتەی گومرگ (Gomrg) تۆمار کران',
+            message: 'زانیارییەکانی گومرگ بە سەرکەوتوویی تۆمار کران',
             savedIDD: targetIDD,
             nextIDD: targetIDD + 1
         });
@@ -2020,7 +2020,7 @@ app.get('/api/hijz/search-va', requireAuth, async (req, res) => {
         return res.json({
             success: true,
             found: false,
-            message: 'ئەم ئۆتۆمبێلە لە خشتەی تاقیگە (VA) نەدۆزرایەوە، تکایە خۆت بە دەستی پڕی بکەرەوە.'
+            message: 'ئەم ئۆتۆمبێلە لە زانیارییەکانی تاقیگە نەدۆزرایەوە، تکایە خۆت بە دەستی پڕی بکەرەوە.'
         });
     } catch (err) {
         console.error('Hijz search VA error:', err);
@@ -2290,7 +2290,7 @@ app.get('/api/register/find-t1', requireAuth, async (req, res) => {
     try {
         const { plate, tablo, bash, chassis, barcode } = req.query;
         if (!plate && !chassis && !barcode) {
-            return res.status(400).json({ success: false, message: 'تکایە ژمارەی تابلۆ یان شاسی بنووسە بۆ گەڕان لە T1.' });
+            return res.status(400).json({ success: false, message: 'تکایە ژمارەی تابلۆ یان شاسی بنووسە بۆ گەڕان.' });
         }
 
         const pool = await getPool();
@@ -2348,7 +2348,7 @@ app.get('/api/register/find-t1', requireAuth, async (req, res) => {
         if (result.recordset.length === 0) {
             return res.json({
                 found: false,
-                message: 'هیچ ئۆتۆمبێلێک لە تەیبڵی T1 نەدۆزرایەوە بەم زانیارییانە!'
+                message: 'هیچ ئۆتۆمبێلێک لە تۆمارکراوەکاندا نەدۆزرایەوە بەم زانیارییانە!'
             });
         }
 
@@ -2442,7 +2442,7 @@ app.get('/api/register/find-t1', requireAuth, async (req, res) => {
         });
     } catch (err) {
         console.error('Find T1 error:', err);
-        res.status(500).json({ success: false, message: 'کێشەی سێرڤەر لە گەڕانی T1: ' + err.message });
+        return sendSafeError(res, err, 'کێشەی سێرڤەر لە کاتی گەڕان');
     }
 });
 
@@ -3818,7 +3818,7 @@ app.put('/api/register/:id', requireAuth, async (req, res) => {
             `);
 
         if (existingCheck.recordset.length === 0) {
-            return res.status(404).json({ success: false, message: 'ئەم ئۆتۆمبێلە لە تەیبڵی T1 نەدۆزرایەوە!' });
+            return res.status(404).json({ success: false, message: 'ئەم ئۆتۆمبێلە لە تۆمارکراوەکاندا نەدۆزرایەوە!' });
         }
 
         const curRec = existingCheck.recordset[0];
@@ -4074,7 +4074,7 @@ app.get('/api/duplicates/search-plate', requireAuth, async (req, res) => {
         });
     } catch (err) {
         console.error('Duplicates plate search error:', err);
-        return sendSafeError(res, err, 'کێشە لە گەڕانی تۆمارەکانی T1');
+        return sendSafeError(res, err, 'کێشە لە گەڕانی تۆمارەکان');
     }
 });
 

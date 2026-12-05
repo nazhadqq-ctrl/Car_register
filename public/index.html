@@ -4174,7 +4174,7 @@
                     
                     <span class="df-label">تابلۆی</span>
                     <div class="df-combobox" id="dfBWrapper" style="width:220px;">
-                        <input type="text" id="dfB" class="df-input c4-kurd df-combo-input" autocomplete="off" value="" placeholder="تابلۆ..." title="تەنها لە لیستی فەرمی (parz) قبوڵ دەکرێت">
+                        <input type="text" id="dfB" class="df-input c4-kurd df-combo-input" autocomplete="off" value="" placeholder="تابلۆ..." title="تەنها لە لیستی فەرمی تابلۆکان قبوڵ دەکرێت">
                         <button type="button" class="df-combo-btn" id="dfBBtn" tabindex="-1" title="بینینی هەموو تابلۆکان">▼</button>
                         <div class="df-combo-menu" id="dfBMenu"></div>
                     </div>
@@ -4186,7 +4186,7 @@
                         <div class="df-combo-menu" id="dfCMenu"></div>
                     </div>
                     
-                    <button type="button" class="df-btn-search" id="dfBtnSearch" onclick="dfSearchCar()" title="گەڕان لە تاقیگە (Taqega / VA)">
+                    <button type="button" class="df-btn-search" id="dfBtnSearch" onclick="dfSearchCar()" title="گەڕان لە زانیارییەکانی تاقیگە">
                         <span>🔍 گەڕان</span>
                     </button>
                     
@@ -4819,7 +4819,7 @@
                 <div style="width:38px;height:38px;border-radius:10px;background:rgba(245,158,11,0.18);border:1.5px solid #fbbf24;display:flex;align-items:center;justify-content:center;font-size:20px;">🚫</div>
                 <div>
                     <div style="font-size:16px;font-weight:900;color:#ffffff;">فۆرمی هەڵەکان و دووبارە</div>
-                    <div style="font-size:11.5px;color:#bae6fd;font-weight:600;">گەڕان لە هەموو تۆمارکراوەکانی (T1) بەپێی ژمارەی ئۆتۆمبێل — ڕیزکراو بەپێی بەروار (DD)</div>
+                    <div style="font-size:11.5px;color:#bae6fd;font-weight:600;">گەڕان لە هەموو تۆمارکراوەکان بەپێی ژمارەی ئۆتۆمبێل</div>
                 </div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
@@ -4870,21 +4870,20 @@
             </div>
         </div>
 
-        <!-- DataGridView Body (dataGridView3) -->
+        <!-- DataGridView Body -->
         <div style="flex:1;padding:12px 16px;display:flex;flex-direction:column;overflow:hidden;min-height:0;">
             <div class="dup-datagrid-wrap" id="dupDataGridWrap">
                 <div class="empty-box" style="padding:70px 20px;background:#ffffff;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
                     <div class="eicon" style="font-size:46px;margin-bottom:10px;">🔎</div>
                     <div style="font-size:15px;font-weight:900;color:#1e293b;">ژمارەی ئۆتۆمبێل بنووسە و کرتە لە دوگمەی (گەڕان) بکە</div>
-                    <div style="font-size:12.5px;color:#64748b;margin-top:6px;">هەموو تۆمارکراوەکانی خشتەی T1 بە مەرجی ژمارەی ئۆتۆمبێل بە ڕیزبەندیی بەروار (DD) دەهێنرێنەوە</div>
+                    <div style="font-size:12.5px;color:#64748b;margin-top:6px;">هەموو تۆمارکراوەکان بە مەرجی ژمارەی ئۆتۆمبێل دەهێنرێنەوە</div>
                 </div>
             </div>
         </div>
 
         <!-- Status Footer -->
         <div style="background:#ffffff;border-top:1.5px solid #cbd5e1;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#475569;flex-shrink:0;">
-            <span id="dupStatusText">ئامادەیە بۆ گەڕان لە خشتەی T1</span>
-            <span style="direction:ltr;font-family:monospace;color:#64748b;">SELECT * FROM T1 WHERE A = @plate ORDER BY DD</span>
+            <span id="dupStatusText">ئامادەیە بۆ گەڕان</span>
         </div>
     </div>
 </div>
@@ -4914,7 +4913,7 @@
         </div>
         <!-- Tabs -->
         <div style="display:flex;background:#0a0f1a;border-bottom:2px solid #1e293b;flex-shrink:0;">
-            <button id="stab-t1" onclick="switchStatsTab('t1')" style="padding:9px 22px;border:none;background:transparent;color:#38bdf8;font-size:13px;font-weight:800;cursor:pointer;border-bottom:2px solid #38bdf8;margin-bottom:-2px;font-family:inherit;">📋 ئامارەکانی پشکنین (T1)</button>
+            <button id="stab-t1" onclick="switchStatsTab('t1')" style="padding:9px 22px;border:none;background:transparent;color:#38bdf8;font-size:13px;font-weight:800;cursor:pointer;border-bottom:2px solid #38bdf8;margin-bottom:-2px;font-family:inherit;">📋 ئامارەکانی پشکنین</button>
             <button id="stab-gomrg" onclick="switchStatsTab('gomrg')" style="padding:9px 22px;border:none;background:transparent;color:#64748b;font-size:13px;font-weight:800;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit;">🛃 ئامارەکانی گومرگ</button>
         </div>
         <!-- Tab Content (fills all remaining height) -->
@@ -5081,7 +5080,7 @@
                             <span class="about-skill-icon">🖥️</span>
                             <div>
                                 <div class="about-skill-title">داتابەیس و سێرڤەر</div>
-                                <div class="about-skill-desc">دیزاین و سەرپەرشتیاری تەواوی بنکەدراوەی SQL Server، گونجاندن لەگەڵ دوو سێرڤەری سەرەکی و یەدەگ.</div>
+                                <div class="about-skill-desc">دیزاین و سەرپەرشتیاری تەواوی بنکەدراوەی ناوەندی، گونجاندن لەگەڵ دوو سێرڤەری سەرەکی و یەدەگ.</div>
                             </div>
                         </div>
                         <div class="about-skill-item">
@@ -5357,7 +5356,7 @@
             <div class="today-modal-title-box">
                 <div class="today-modal-main-title">
                     <span id="todayModalHeaderIcon" style="font-size:22px;">📝</span>
-                    <span id="todayModalHeaderTitle">داتا گرایدی تۆمارکردنەکانی ئەمڕۆ (T1)</span>
+                    <span id="todayModalHeaderTitle">داتا گرایدی تۆمارکردنەکانی ئەمڕۆ</span>
                 </div>
                 <span class="today-modal-badge" id="todayModalBadgeCount">0 تۆمارکراو</span>
                 <span id="todayModalScopePill" style="background:rgba(255,255,255,0.12);color:#e2e8f0;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;">👤 تایبەت بە خۆت</span>
@@ -5367,7 +5366,7 @@
             <div class="today-modal-tabs">
                 <button type="button" class="today-modal-tab-btn active" id="modalTabReg" onclick="switchTodayModalTab('registration')">
                     <span>📝</span>
-                    <span>تۆمارکردن (T1)</span>
+                    <span>تۆمارکردن</span>
                 </button>
                 <button type="button" class="today-modal-tab-btn" id="modalTabGomrg" onclick="switchTodayModalTab('gomrg')">
                     <span>🛃</span>
@@ -6053,7 +6052,7 @@ function initTabloCombobox(items) {
         }
 
         if (matches.length === 0) {
-            menu.innerHTML = `<div class="df-combo-empty">⚠️ هیچ تابلۆیەک بەم پیتانە لە (parz) نەدۆزرایەوە</div>`;
+            menu.innerHTML = `<div class="df-combo-empty">⚠️ هیچ تابلۆیەک بەم پیتانە لە لیستی فەرمی نەدۆزرایەوە</div>`;
             activeComboIndex = -1;
         } else {
             menu.innerHTML = matches.map((item, idx) => {
@@ -6959,7 +6958,7 @@ function initSingleBaradCombobox(inputId, btnId, menuId, wrapperId, nextFocusId)
         }
 
         if (matches.length === 0) {
-            menu.innerHTML = `<div class="df-combo-empty">هیچ ناوێکی بەڕاد لە لیستی (Barad) نەدۆزرایەوە</div>`;
+            menu.innerHTML = `<div class="df-combo-empty">هیچ ناوێکی بەڕاد لە لیستی فەرمی نەدۆزرایەوە</div>`;
             activeIdx = -1;
         } else {
             menu.innerHTML = matches.map((item, idx) => {
@@ -8272,7 +8271,7 @@ function validateRegistrationForm() {
     // Strict validation against parz table
     const bVal = document.getElementById('dfB')?.value.trim();
     if (bVal && PARZ_ITEMS.length > 0 && !PARZ_ITEMS.includes(bVal)) {
-        showToast(`⚠️ تابلۆی "${bVal}" لە لیستی فەرمی (parz) نییە و قبوڵ ناکرێت!`, true);
+        showToast(`⚠️ تابلۆی "${bVal}" لە لیستی فەرمی نییە و قبوڵ ناکرێت!`, true);
         const bInput = document.getElementById('dfB');
         if (bInput) {
             bInput.classList.add('df-invalid-shake');
@@ -8544,7 +8543,7 @@ async function dfSearchT1() {
         }
     } catch (err) {
         console.error('dfSearchT1 error:', err);
-        showToast('⚠️ هەڵە لە پەیوەندی بە سێرڤەر بۆ گەڕانی T1', true);
+        showToast('⚠️ هەڵە لە پەیوەندی بە سێرڤەر لە کاتی گەڕان', true);
     } finally {
         if (btnT1) {
             btnT1.disabled = false;
@@ -9870,7 +9869,7 @@ async function gomrgSaveRecord() {
                 `;
             }
             if (typeof showToast === 'function') {
-                showToast(`✅ بە سەرکەوتوویی لە خشتەی Gomrg تۆمارکرا (ژ - ڕۆیشتوو: ${res.savedIDD})`);
+                showToast(`✅ نوسراوی گومرگ بە سەرکەوتوویی تۆمارکرا (ژ - ڕۆیشتوو: ${res.savedIDD})`);
             }
 
             // Directly print 2 copies of the customs report after saving as requested
@@ -10453,7 +10452,7 @@ async function loadHijzList() {
             return;
         }
         const head = `<thead><tr>
-            <th>تابلۆ / Auto_No</th><th>شاسی (Reg_Name)</th><th>شوێن</th><th>جۆر</th>
+            <th>ژمارەی تابلۆ</th><th>ژمارەی شاسی</th><th>شوێن</th><th>جۆر</th>
             <th>هۆکاری حیجز و تێبینی</th><th>بەروار</th><th>تۆمارکار</th><th>کردار</th>
         </tr></thead>`;
         const body = rows.map(r => {
@@ -10643,47 +10642,46 @@ async function loadStaffList() {
     }
 }
 
-// ─── 8. MODULE: ERRORS & DUPLICATES (T1 PLATE SEARCH DATAGRIDVIEW) ──────
-// ڕیزبەندی و ناوی خانەکانی DataGridView (ئامادەکراوە بۆ هەر گۆڕانکارییەک لە ڕیزبەندی و ناوەکاندا)
+// ─── 8. MODULE: ERRORS & DUPLICATES (PLATE SEARCH DATAGRIDVIEW) ─────────
 const DUP_DATAGRID_COLUMNS = [
-    { key: 'id', label: 'زنجیرە (id)', dir: 'ltr' },
-    { key: 'A',  label: 'ژمارەی ئۆتۆمبێل (A)', dir: 'ltr' },
-    { key: 'B',  label: 'تابلۆ (B)' },
-    { key: 'C',  label: 'بەش (C)' },
-    { key: 'D',  label: 'بۆ / بەڕێوەبەرایەتی (D)' },
-    { key: 'E',  label: 'بەڕادی هاتووچۆ ١ (E)' },
-    { key: 'F',  label: 'بەڕادی هاتووچۆ ٢ (F)' },
-    { key: 'G',  label: 'ناوی خاوەن سوارڕەو (G)' },
-    { key: 'H',  label: 'جۆری مامەڵە (H)' },
-    { key: 'I',  label: 'جۆری ئۆتۆمبێل (I)' },
-    { key: 'J',  label: 'گرووپ (J)' },
-    { key: 'K',  label: 'سووتەمەنی (K)' },
-    { key: 'L',  label: 'ڕەنگ (L)' },
-    { key: 'M',  label: 'گێڕ (M)' },
-    { key: 'N',  label: 'ژ.دەرگا (N)', dir: 'ltr' },
-    { key: 'O',  label: 'ژ.بستۆن (O)', dir: 'ltr' },
-    { key: 'P',  label: 'مۆدێل (P)', dir: 'ltr' },
-    { key: 'Q',  label: 'ژ.سەرنشین (Q)', dir: 'ltr' },
-    { key: 'R',  label: 'ژمارەی شاسی (R)', dir: 'ltr' },
-    { key: 'S',  label: 'ژمارەی قەمەرە (S)', dir: 'ltr' },
-    { key: 'T',  label: 'ژ.مۆبایل (T)', dir: 'ltr' },
-    { key: 'U',  label: 'تێبینی (U)' },
-    { key: 'V',  label: 'جۆری پاشگری ١ (V)' },
-    { key: 'W',  label: 'شاسی عەرەبانە ١ (W)', dir: 'ltr' },
-    { key: 'X',  label: 'ڕەنگی پاشگر ١ (X)' },
-    { key: 'Y',  label: 'تەن ١ (Y)', dir: 'ltr' },
-    { key: 'Z',  label: 'جۆری پاشگری ٢ (Z)' },
-    { key: 'AA', label: 'شاسی عەرەبانە ٢ (AA)', dir: 'ltr' },
-    { key: 'BB', label: 'ڕەنگی پاشگر ٢ (BB)' },
-    { key: 'CC', label: 'تەن ٢ (CC)', dir: 'ltr' },
-    { key: 'II', label: 'بڕی پشکنین (II)', dir: 'ltr' },
-    { key: 'JJ', label: 'پارەی رسومات (JJ)', dir: 'ltr' },
-    { key: 'DD', label: 'بەروار (DD)', dir: 'ltr' },
-    { key: 'EE', label: 'کاتی تۆمارکردن (EE)', dir: 'ltr' },
-    { key: 'FF', label: 'شوێنی پشکنین (FF)' },
-    { key: 'GG', label: 'تۆمارکەر / بەکارهێنەر (GG)' },
-    { key: 'HH', label: 'بارکۆد (HH)', dir: 'ltr' },
-    { key: 'KK', label: 'بارکۆد ٢ (KK)', dir: 'ltr' }
+    { key: 'id', label: 'زنجیرە', dir: 'ltr' },
+    { key: 'A',  label: 'ژمارەی ئۆتۆمبێل', dir: 'ltr' },
+    { key: 'B',  label: 'تابلۆ' },
+    { key: 'C',  label: 'بەش' },
+    { key: 'D',  label: 'بۆ / بەڕێوەبەرایەتی' },
+    { key: 'E',  label: 'بەڕادی هاتووچۆ ١' },
+    { key: 'F',  label: 'بەڕادی هاتووچۆ ٢' },
+    { key: 'G',  label: 'ناوی خاوەن سوارڕەو' },
+    { key: 'H',  label: 'جۆری مامەڵە' },
+    { key: 'I',  label: 'جۆری ئۆتۆمبێل' },
+    { key: 'J',  label: 'گرووپ' },
+    { key: 'K',  label: 'سووتەمەنی' },
+    { key: 'L',  label: 'ڕەنگ' },
+    { key: 'M',  label: 'گێڕ' },
+    { key: 'N',  label: 'ژ.دەرگا', dir: 'ltr' },
+    { key: 'O',  label: 'ژ.بستۆن', dir: 'ltr' },
+    { key: 'P',  label: 'مۆدێل', dir: 'ltr' },
+    { key: 'Q',  label: 'ژ.سەرنشین', dir: 'ltr' },
+    { key: 'R',  label: 'ژمارەی شاسی', dir: 'ltr' },
+    { key: 'S',  label: 'ژمارەی قەمەرە', dir: 'ltr' },
+    { key: 'T',  label: 'ژ.مۆبایل', dir: 'ltr' },
+    { key: 'U',  label: 'تێبینی' },
+    { key: 'V',  label: 'جۆری پاشگری ١' },
+    { key: 'W',  label: 'شاسی عەرەبانە ١', dir: 'ltr' },
+    { key: 'X',  label: 'ڕەنگی پاشگر ١' },
+    { key: 'Y',  label: 'تەن ١', dir: 'ltr' },
+    { key: 'Z',  label: 'جۆری پاشگری ٢' },
+    { key: 'AA', label: 'شاسی عەرەبانە ٢', dir: 'ltr' },
+    { key: 'BB', label: 'ڕەنگی پاشگر ٢' },
+    { key: 'CC', label: 'تەن ٢', dir: 'ltr' },
+    { key: 'II', label: 'بڕی پشکنین', dir: 'ltr' },
+    { key: 'JJ', label: 'پارەی رسومات', dir: 'ltr' },
+    { key: 'DD', label: 'بەروار', dir: 'ltr' },
+    { key: 'EE', label: 'کاتی تۆمارکردن', dir: 'ltr' },
+    { key: 'FF', label: 'شوێنی پشکنین' },
+    { key: 'GG', label: 'تۆمارکەر / بەکارهێنەر' },
+    { key: 'HH', label: 'بارکۆد', dir: 'ltr' },
+    { key: 'KK', label: 'بارکۆد ٢', dir: 'ltr' }
 ];
 
 let _dupGridRecords = [];
@@ -10710,13 +10708,13 @@ function clearDuplicatesSearch() {
         inp.focus();
     }
     if (badge) badge.textContent = '0 تۆمارکراو';
-    if (status) status.textContent = 'ئامادەیە بۆ گەڕان لە خشتەی T1';
+    if (status) status.textContent = 'ئامادەیە بۆ گەڕان';
     if (wrap) {
         wrap.innerHTML = `
             <div class="empty-box" style="padding:70px 20px;background:#ffffff;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
                 <div class="eicon" style="font-size:46px;margin-bottom:10px;">🔎</div>
                 <div style="font-size:15px;font-weight:900;color:#1e293b;">ژمارەی ئۆتۆمبێل بنووسە و کرتە لە دوگمەی (گەڕان) بکە</div>
-                <div style="font-size:12.5px;color:#64748b;margin-top:6px;">هەموو تۆمارکراوەکانی خشتەی T1 بە مەرجی ژمارەی ئۆتۆمبێل بە ڕیزبەندیی بەروار (DD) دەهێنرێنەوە</div>
+                <div style="font-size:12.5px;color:#64748b;margin-top:6px;">هەموو تۆمارکراوەکان بە مەرجی ژمارەی ئۆتۆمبێل دەهێنرێنەوە</div>
             </div>
         `;
     }
@@ -10760,27 +10758,22 @@ function renderDuplicatesDataGrid(records, searchedPlate) {
     }
     if (status) {
         status.textContent = list.length > 0
-            ? `✅ ئەنجامی گەڕان بۆ ژمارەی ئۆتۆمبێل (${searchedPlate}) — کۆی گشتی: ${list.length} تۆمارکراو (ڕیزکراو بەپێی DD)`
-            : `⚠️ هیچ تۆمارێک لە خشتەی T1 نەدۆزرایەوە بە ژمارەی (${searchedPlate})`;
+            ? `✅ ئەنجامی گەڕان بۆ ژمارەی ئۆتۆمبێل (${searchedPlate}) — کۆی گشتی: ${list.length} تۆمارکراو`
+            : `⚠️ هیچ تۆمارێک نەدۆزرایەوە بە ژمارەی (${searchedPlate})`;
     }
 
     if (list.length === 0) {
         wrap.innerHTML = `
             <div class="empty-box" style="padding:70px 20px;background:#ffffff;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
                 <div class="eicon" style="font-size:44px;margin-bottom:10px;">📭</div>
-                <div style="font-size:15px;font-weight:900;color:#b91c1c;">هیچ تۆمارێک بە ژمارەی (${escapeHtml(searchedPlate)}) لە خشتەی T1 نەدۆزرایەوە</div>
+                <div style="font-size:15px;font-weight:900;color:#b91c1c;">هیچ تۆمارێک بە ژمارەی (${escapeHtml(searchedPlate)}) نەدۆزرایەوە</div>
                 <div style="font-size:12.5px;color:#64748b;margin-top:6px;">تکایە دڵنیابەرەوە لە ژمارەی ئۆتۆمبێلەکە و دووبارە هەوڵبدەرەوە</div>
             </div>
         `;
         return;
     }
 
-    // Build column list starting with DUP_DATAGRID_COLUMNS + any extra columns returned by SELECT * FROM T1
-    const configuredKeys = new Set(DUP_DATAGRID_COLUMNS.map(c => c.key));
-    const extraCols = Object.keys(list[0] || {})
-        .filter(k => !configuredKeys.has(k))
-        .map(k => ({ key: k, label: k }));
-    const activeColumns = [...DUP_DATAGRID_COLUMNS, ...extraCols];
+    const activeColumns = DUP_DATAGRID_COLUMNS;
 
     const theadHtml = `<thead><tr>
         <th style="width:46px;text-align:center;">#</th>
@@ -12098,7 +12091,7 @@ function updateTodayModalHeaderUI() {
     const btnAdd = document.getElementById('todayModalBtnAddNew');
 
     const tabs = {
-        registration: { icon: '📝', title: 'داتا گرایدی تۆمارکردنەکانی ئەمڕۆ (T1)', tabId: 'modalTabReg', addText: 'تۆمارکردنی نوێ (T1)' },
+        registration: { icon: '📝', title: 'داتا گرایدی تۆمارکردنەکانی ئەمڕۆ', tabId: 'modalTabReg', addText: 'تۆمارکردنی نوێ' },
         gomrg: { icon: '🛃', title: 'داتا گرایدی نوسراوەکانی گومرگی ئەمڕۆ', tabId: 'modalTabGomrg', addText: 'نوسراوی نوێی گومرگ' },
         raport: { icon: '📄', title: 'داتا گرایدی ڕاپۆرتەکانی کێشەی ئەمڕۆ', tabId: 'modalTabRap', addText: 'فۆرمی نوێی ڕاپۆرت' },
         hijz: { icon: '🔒', title: 'داتا گرایدی ئۆتۆمبێلە حیجزکراوەکانی ئەمڕۆ', tabId: 'modalTabHijz', addText: 'دانانی حیجزی نوێ' }
@@ -12251,7 +12244,7 @@ function renderTodayModalTable(records) {
                 <thead>
                     <tr>
                         <th style="width:45px;text-align:center;">#</th>
-                        <th>زنجیرە (IDD)</th>
+                        <th>ژ. زنجیرە</th>
                         <th>ژمارەی تابلۆ</th>
                         <th>پارێزگا</th>
                         <th>جۆری تابلۆ</th>
@@ -12299,7 +12292,7 @@ function renderTodayModalTable(records) {
                 <thead>
                     <tr>
                         <th style="width:45px;text-align:center;">#</th>
-                        <th>ژ. دەرچوو (S)</th>
+                        <th>ژ. دەرچوو</th>
                         <th>ژمارەی تابلۆ</th>
                         <th>پارێزگا و جۆر</th>
                         <th>شاسی</th>
@@ -12388,7 +12381,7 @@ async function showDetailGomrgRow(id) {
             document.getElementById('modalTitle').textContent = '🛃 نوسراوی گومرگ – ' + (r.car_n || r.IDD || '');
             openOverlay('detailModal');
             document.getElementById('modalBody').innerHTML = `
-                <div class="d-item"><div class="d-label">زنجیرەی گومرگ (IDD)</div><div class="d-val hl">${r.IDD || '-'}</div></div>
+                <div class="d-item"><div class="d-label">زنجیرەی گومرگ</div><div class="d-val hl">${r.IDD || '-'}</div></div>
                 <div class="d-item"><div class="d-label">ژمارەی تابلۆ</div><div class="d-val hl">${r.car_n || '-'}</div></div>
                 <div class="d-item"><div class="d-label">پارێزگا</div><div class="d-val">${r.parezga || '-'}</div></div>
                 <div class="d-item"><div class="d-label">جۆری تابلۆ</div><div class="d-val">${r.bash || '-'}</div></div>
@@ -12420,25 +12413,25 @@ async function showDetailRaportRow(id) {
         document.getElementById('modalTitle').textContent = '📄 نوسراوی ڕاپۆرت – ' + (d.A || d.S || '');
         openOverlay('detailModal');
         document.getElementById('modalBody').innerHTML = `
-            <div class="d-item"><div class="d-label">ژمارەی ڕۆشتوو (S)</div><div class="d-val hl">${d.S || '-'}</div></div>
-            <div class="d-item"><div class="d-label">ژمارەی تابلۆ (A)</div><div class="d-val hl">${d.A || '-'}</div></div>
-            <div class="d-item"><div class="d-label">تابلۆ (B)</div><div class="d-val">${d.B || '-'}</div></div>
-            <div class="d-item"><div class="d-label">بەش (C)</div><div class="d-val">${d.C || '-'}</div></div>
-            <div class="d-item"><div class="d-label">جۆری ئۆتۆمبێل (D)</div><div class="d-val">${d.D || '-'}</div></div>
-            <div class="d-item"><div class="d-label">مۆدێل (E)</div><div class="d-val">${d.E || '-'}</div></div>
-            <div class="d-item"><div class="d-label">ڕەنگ (F)</div><div class="d-val">${d.F || '-'}</div></div>
-            <div class="d-item"><div class="d-label">ژمارەی شاسی (G)</div><div class="d-val" style="font-family:monospace; font-weight:800; color:#0284c7;">${d.G || '-'}</div></div>
-            <div class="d-item"><div class="d-label">ژمارەی لاشە (H)</div><div class="d-val" style="font-family:monospace;">${d.H || '*'}</div></div>
-            <div class="d-item"><div class="d-label">شاسی عەرەبانە1 (I)</div><div class="d-val" style="font-family:monospace;">${d.I || '*'}</div></div>
-            <div class="d-item"><div class="d-label">ڕەنگی عەرەبانە1 (J)</div><div class="d-val">${d.J || '-'}</div></div>
-            <div class="d-item"><div class="d-label">شاسی عەرەبانە2 (K)</div><div class="d-val" style="font-family:monospace;">${d.K || '*'}</div></div>
-            <div class="d-item"><div class="d-label">ڕەنگی عەرەبانە2 (L)</div><div class="d-val">${d.L || '-'}</div></div>
-            <div class="d-item"><div class="d-label">بەناوی هاوڵاتی (M)</div><div class="d-val">${d.M || '-'}</div></div>
-            <div class="d-item"><div class="d-label">بەڕێوەبەرایەتی (P)</div><div class="d-val">${d.P || '-'}</div></div>
-            <div class="d-item"><div class="d-label">شوێنی پشکنین (Q)</div><div class="d-val">${d.Q || '-'}</div></div>
-            <div class="d-item"><div class="d-label">ڕێکخەر (R)</div><div class="d-val" style="color:#059669; font-weight:800;">${d.R || '-'}</div></div>
-            <div class="d-item"><div class="d-label">بەرواری نوسراو (O)</div><div class="d-val">${d.O ? String(d.O).slice(0, 10) : '-'}</div></div>
-            <div class="d-item full" style="background:#fffbeb; border:1px solid #fde68a;"><div class="d-label">بۆتان دەنێرین بە مەبەستی (N)</div><div class="d-val">${d.N || '-'}</div></div>
+            <div class="d-item"><div class="d-label">ژمارەی ڕۆشتوو</div><div class="d-val hl">${d.S || '-'}</div></div>
+            <div class="d-item"><div class="d-label">ژمارەی تابلۆ</div><div class="d-val hl">${d.A || '-'}</div></div>
+            <div class="d-item"><div class="d-label">تابلۆ</div><div class="d-val">${d.B || '-'}</div></div>
+            <div class="d-item"><div class="d-label">بەش</div><div class="d-val">${d.C || '-'}</div></div>
+            <div class="d-item"><div class="d-label">جۆری ئۆتۆمبێل</div><div class="d-val">${d.D || '-'}</div></div>
+            <div class="d-item"><div class="d-label">مۆدێل</div><div class="d-val">${d.E || '-'}</div></div>
+            <div class="d-item"><div class="d-label">ڕەنگ</div><div class="d-val">${d.F || '-'}</div></div>
+            <div class="d-item"><div class="d-label">ژمارەی شاسی</div><div class="d-val" style="font-family:monospace; font-weight:800; color:#0284c7;">${d.G || '-'}</div></div>
+            <div class="d-item"><div class="d-label">ژمارەی لاشە</div><div class="d-val" style="font-family:monospace;">${d.H || '*'}</div></div>
+            <div class="d-item"><div class="d-label">شاسی عەرەبانە ١</div><div class="d-val" style="font-family:monospace;">${d.I || '*'}</div></div>
+            <div class="d-item"><div class="d-label">ڕەنگی عەرەبانە ١</div><div class="d-val">${d.J || '-'}</div></div>
+            <div class="d-item"><div class="d-label">شاسی عەرەبانە ٢</div><div class="d-val" style="font-family:monospace;">${d.K || '*'}</div></div>
+            <div class="d-item"><div class="d-label">ڕەنگی عەرەبانە ٢</div><div class="d-val">${d.L || '-'}</div></div>
+            <div class="d-item"><div class="d-label">بەناوی هاوڵاتی</div><div class="d-val">${d.M || '-'}</div></div>
+            <div class="d-item"><div class="d-label">بەڕێوەبەرایەتی</div><div class="d-val">${d.P || '-'}</div></div>
+            <div class="d-item"><div class="d-label">شوێنی پشکنین</div><div class="d-val">${d.Q || '-'}</div></div>
+            <div class="d-item"><div class="d-label">ڕێکخەر</div><div class="d-val" style="color:#059669; font-weight:800;">${d.R || '-'}</div></div>
+            <div class="d-item"><div class="d-label">بەرواری نوسراو</div><div class="d-val">${d.O ? String(d.O).slice(0, 10) : '-'}</div></div>
+            <div class="d-item full" style="background:#fffbeb; border:1px solid #fde68a;"><div class="d-label">بۆتان دەنێرین بە مەبەستی</div><div class="d-val">${d.N || '-'}</div></div>
         `;
     } catch (e) {
         console.error('Error showing raport detail:', e);
@@ -12534,7 +12527,7 @@ function printTodayModalTable() {
     }
 
     const titles = {
-        registration: 'لیستی تۆمارکردنەکانی ئەمڕۆ (T1)',
+        registration: 'لیستی تۆمارکردنەکانی ئەمڕۆ',
         gomrg: 'لیستی نوسراوەکانی گومرگی ئەمڕۆ',
         raport: 'لیستی ڕاپۆرتەکانی ئەمڕۆ',
         hijz: 'لیستی ئۆتۆمبێلە حیجزکراوەکانی ئەمڕۆ'
@@ -12606,7 +12599,7 @@ function printTodayModalTable() {
     if (currentTodayGridCategory === 'registration') {
         headersHtml = '<th>#</th><th>تابلۆ</th><th>پارێزگا</th><th>جۆر</th><th>شاسی</th><th>ئۆتۆمبێل</th><th>مۆدێل</th><th>ڕەنگ</th><th>خاوەن</th><th>تۆمارکەر</th>';
     } else if (currentTodayGridCategory === 'gomrg') {
-        headersHtml = '<th>#</th><th>IDD</th><th>تابلۆ</th><th>پارێزگا/جۆر</th><th>شاسی</th><th>ئۆتۆمبێل</th><th>خاوەن</th><th>دەروازە</th><th>هۆکار</th><th>تۆمارکەر</th>';
+        headersHtml = '<th>#</th><th>ژ. زنجیرە</th><th>تابلۆ</th><th>پارێزگا/جۆر</th><th>شاسی</th><th>ئۆتۆمبێل</th><th>خاوەن</th><th>دەروازە</th><th>هۆکار</th><th>تۆمارکەر</th>';
     } else if (currentTodayGridCategory === 'raport') {
         headersHtml = '<th>#</th><th>ژ.دەرچوو</th><th>تابلۆ</th><th>پارێزگا/جۆر</th><th>شاسی</th><th>ئۆتۆمبێل</th><th>خاوەن</th><th>مەبەست</th><th>تۆمارکەر</th>';
     } else if (currentTodayGridCategory === 'hijz') {
