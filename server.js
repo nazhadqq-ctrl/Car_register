@@ -4185,10 +4185,8 @@ app.get('/api/staff-list', requireAuth, async (req, res) => {
         const isMgr = isManagerUser(req.session.user) || perm === 'CC';
         const [users, places] = await Promise.all([
             isMgr
-                ? pool.request().query(`SELECT id, User_id, User_Name, Place_, Permission, AA FROM Tbl_User ORDER BY User_id`)
-                : pool.request().query(`SELECT User_id FROM Tbl_User WHERE AA = 'Yes' ORDER BY User_id`),
                 ? pool.request().query(`SELECT id, User_id, Place_, Permission, AA FROM Tbl_User WHERE UU = N'User_' ORDER BY User_id`)
-            : pool.request().query(`SELECT User_id FROM Tbl_User WHERE AA = 'Yes' AND UU = N'User_' ORDER BY User_id`),
+                : pool.request().query(`SELECT User_id FROM Tbl_User WHERE AA = 'Yes' AND UU = N'User_' ORDER BY User_id`),
             pool.request().query(`SELECT DISTINCT Place_ FROM Tbl_User WHERE Place_ IS NOT NULL AND Place_ NOT IN ('*', '') ORDER BY Place_`)
         ]);
 res.json({
