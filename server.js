@@ -386,7 +386,7 @@ app.get('/api/search', requireAuth, async (req, res) => {
         const term = `%${q}%`;
         const currentUser = req.session?.user || req.user || {};
         const isAdmin = Boolean(
-            currentUser.username === '9' ||
+            String(currentUser.username || '').trim() === '9' ||
             currentUser.permission === 'MANAGER' ||
             currentUser.place === '*' ||
             String(currentUser.permission || '').toUpperCase() === 'ADMIN'
@@ -2250,7 +2250,7 @@ app.get('/api/register/print-record', requireAuth, async (req, res) => {
 
         const currentUser = req.session?.user || req.user || {};
         const isAdmin = Boolean(
-            currentUser.username === '9' ||
+            String(currentUser.username || '').trim() === '9' ||
             currentUser.permission === 'MANAGER' ||
             currentUser.place === '*' ||
             String(currentUser.permission || '').toUpperCase() === 'ADMIN'

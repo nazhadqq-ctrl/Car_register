@@ -1,7 +1,7 @@
 {
-  "version": "2.2.6",
-  "build": 226,
-  "generatedAt": "2026-12-07T00:03:30.000Z",
+  "version": "2.2.7",
+  "build": 227,
+  "generatedAt": "2026-12-07T00:17:30.000Z",
   "files": {
     "version.json": "5ccb64398246cf552899f50bda2a6d8c9032af136eca927b5953dc107864f276",
     "security.js": "8765788b8bc619adf58331a40c3b0260adcdc4670701176b721387520d9b5601",
