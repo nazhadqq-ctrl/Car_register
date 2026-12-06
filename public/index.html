@@ -10194,54 +10194,57 @@
         }
 
         let dfIsPrintingInspection = false;
-        async function dfPrintInspection() {
+        async function dfPrintInspection(overrideRecord = null) {
             if (dfIsPrintingInspection) {
                 console.warn('Print already in progress, debounced.');
                 return;
             }
             dfIsPrintingInspection = true;
             setTimeout(() => { dfIsPrintingInspection = false; }, 2500);
-            const pForm = getFormPayload();
-            const plate = (pForm.A || '').trim();
-            const tablo = (pForm.B || '').trim();
-            const bash = (pForm.C || '').trim();
 
-            if (!plate || !tablo || !bash) {
-                showToast('⚠️ تکایە دڵنیابە لە پڕکردنەوەی (ژمارەی ئوتومبێل + تابلۆ/پارێزگا + بەش) پێش چاپکردن', true);
-                const regAlert = document.getElementById('regAlert');
-                if (regAlert) {
-                    regAlert.innerHTML = `<div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;margin-bottom:4px;"><span>⚠️ تکایە دڵنیابە لە پڕکردنەوەی (ژمارەی ئوتومبێل + تابلۆ/پارێزگا + بەش) پێش چاپکردن</span><button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#92400e;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button></div>`;
-                }
-                return;
-            }
+            let rData = overrideRecord;
+            if (!rData) {
+                const pForm = getFormPayload();
+                const plate = (pForm.A || '').trim();
+                const tablo = (pForm.B || '').trim();
+                const bash = (pForm.C || '').trim();
 
-            // Verify strictly against database query: plate + tablo + bash + today's date
-            let rData = null;
-            try {
-                const queryUrl = `/api/register/print-record?plate=${encodeURIComponent(plate)}&tablo=${encodeURIComponent(tablo)}&bash=${encodeURIComponent(bash)}`;
-                const res = await fetch(queryUrl);
-                const data = await res.json();
-                const rec = (data && data.record) ? data.record : (data && data.id ? data : null);
-
-                if (!res.ok || !rec) {
-                    const msg = (data && (data.error || data.message)) || '⚠️ ئەم ئوتومبێلە بەرواری ئەمڕۆی لە سیستەم تۆمار نەکراوە! مەرجی چاپکردن ئەوەیە (ژمارەی ئوتومبێل + بەش + پارێزگا + بەرواری ئەمڕۆ) لە داتابەیس تۆمارکرابێت.';
-                    showToast(msg, true);
+                if (!plate || !tablo || !bash) {
+                    showToast('⚠️ تکایە دڵنیابە لە پڕکردنەوەی (ژمارەی ئوتومبێل + تابلۆ/پارێزگا + بەش) پێش چاپکردن', true);
                     const regAlert = document.getElementById('regAlert');
                     if (regAlert) {
-                        regAlert.innerHTML = `<div class="alert-box alert-danger" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fee2e2;border:1.5px solid #ef4444;color:#991b1b;margin-bottom:4px;"><span>⚠️ ${msg}</span><button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#991b1b;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button></div>`;
+                        regAlert.innerHTML = `<div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;margin-bottom:4px;"><span>⚠️ تکایە دڵنیابە لە پڕکردنەوەی (ژمارەی ئوتومبێل + تابلۆ/پارێزگا + بەش) پێش چاپکردن</span><button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#92400e;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button></div>`;
                     }
                     return;
                 }
-                rData = rec;
-                // Populate registration fields so that printing before manual search loads the full vehicle info
-                populateRegistrationFields(rec, plate, tablo, bash);
-                loadedVehicleId = rec.id || null;
-                setSaveButtonState(false, 'ئەم ئۆتۆمبێلە ئەمڕۆ تۆمارکراوە');
-                setPrintButtonState(true);
-            } catch (err) {
-                console.error('Print query error:', err);
-                showToast('⚠️ کێشەی پەیوەندی لە کاتی هێنانی داتای چاپی ئەمڕۆ', true);
-                return;
+
+                // Verify strictly against database query: plate + tablo + bash + today's date
+                try {
+                    const queryUrl = `/api/register/print-record?plate=${encodeURIComponent(plate)}&tablo=${encodeURIComponent(tablo)}&bash=${encodeURIComponent(bash)}`;
+                    const res = await fetch(queryUrl);
+                    const data = await res.json();
+                    const rec = (data && data.record) ? data.record : (data && data.id ? data : null);
+
+                    if (!res.ok || !rec) {
+                        const msg = (data && (data.error || data.message)) || '⚠️ ئەم ئوتومبێلە بەرواری ئەمڕۆی لە سیستەم تۆمار نەکراوە! مەرجی چاپکردن ئەوەیە (ژمارەی ئوتومبێل + بەش + پارێزگا + بەرواری ئەمڕۆ) لە داتابەیس تۆمارکرابێت.';
+                        showToast(msg, true);
+                        const regAlert = document.getElementById('regAlert');
+                        if (regAlert) {
+                            regAlert.innerHTML = `<div class="alert-box alert-danger" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fee2e2;border:1.5px solid #ef4444;color:#991b1b;margin-bottom:4px;"><span>⚠️ ${msg}</span><button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#991b1b;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button></div>`;
+                        }
+                        return;
+                    }
+                    rData = rec;
+                    // Populate registration fields so that printing before manual search loads the full vehicle info
+                    populateRegistrationFields(rec, plate, tablo, bash);
+                    loadedVehicleId = rec.id || null;
+                    setSaveButtonState(false, 'ئەم ئۆتۆمبێلە ئەمڕۆ تۆمارکراوە');
+                    setPrintButtonState(true);
+                } catch (err) {
+                    console.error('Print query error:', err);
+                    showToast('⚠️ کێشەی پەیوەندی لە کاتی هێنانی داتای چاپی ئەمڕۆ', true);
+                    return;
+                }
             }
 
             const p = rData;
@@ -12736,10 +12739,27 @@
             }
         }
 
+        async function printRowRDLC(plate, tablo, bash) {
+            try {
+                const queryUrl = `/api/register/print-record?plate=${encodeURIComponent(plate)}&tablo=${encodeURIComponent(tablo)}&bash=${encodeURIComponent(bash)}`;
+                const res = await fetch(queryUrl);
+                const data = await res.json();
+                const rec = (data && data.record) ? data.record : (data && data.id ? data : null);
+                if (!res.ok || !rec) {
+                    showToast((data && (data.error || data.message)) || '⚠️ داتای ئەم ئۆتۆمبێلە بۆ چاپ نەدۆزرایەوە', true);
+                    return;
+                }
+                await dfPrintInspection(rec);
+            } catch (err) {
+                console.error('Row RDLC print error:', err);
+                showToast('⚠️ کێشەی پەیوەندی لە کاتی چاپکردن', true);
+            }
+        }
+
         function buildTable(rows) {
             const head = `<thead><tr>
         <th>پلێت</th><th>جۆر</th><th>مۆدێل</th><th>ڕەنگ</th>
-        <th>ساڵ</th><th>شاسی</th><th>خاوەن</th><th>پارێزگا</th><th>بەروار</th>
+        <th>ساڵ</th><th>شاسی</th><th>خاوەن</th><th>پارێزگا</th><th>بەروار</th><th>چاپ</th>
     </tr></thead>`;
             const body = rows.map(r => {
                 const safeType = escapeHtml(r.type || '-');
@@ -12758,6 +12778,7 @@
             <td>${escapeHtml(r.owner || '-')}</td>
             <td>${escapeHtml(r.province || '-')}</td>
             <td>${escapeHtml(date)}</td>
+            <td><button type="button" onclick="event.stopPropagation(); printRowRDLC('${escapeHtml(r.plateNo || '').replace(/'/g, "\\'")}', '${escapeHtml(r.province || '').replace(/'/g, "\\'")}', '${escapeHtml(r.type || '').replace(/'/g, "\\'")}')" style="padding:4px 10px;border-radius:6px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;font-size:12px;">🖨️ چاپ</button></td>
         </tr>`;
             }).join('');
             return `<table>${head}<tbody>${body}</tbody></table>`;
