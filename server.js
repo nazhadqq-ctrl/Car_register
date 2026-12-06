@@ -4206,7 +4206,7 @@ app.post('/api/staff/update-place', requireAuth, async (req, res) => {
         if (!isManagerUser(user) && perm !== 'CC') {
             return res.status(403).json({ success: false, message: 'دەسەڵاتت نییە بۆ گۆڕینی شوێنی کارکردن!' });
         }
-        const id = req.body && req.body.id ? Number(req.body.id) : null;
+        const id = req.body && req.body.id !== undefined && req.body.id !== null && req.body.id !== '' ? req.body.id : null;
         const userId = String((req.body && req.body.userId) || '').trim();
         const place = String((req.body && req.body.place) || '').trim();
         if (!userId || !place) {
@@ -4227,7 +4227,7 @@ app.post('/api/staff/update-place', requireAuth, async (req, res) => {
         res.json({ success: true, message: 'شوێنی کارکردن بە سەرکەوتوویی نوێکرایەوە' });
     } catch (err) {
         console.error('staff/update-place error:', err);
-        return sendSafeError(res, err, 'کێشە لە نوێکردنەوەی شوێنی کارکردن');
+        return res.status(500).json({ success: false, message: 'کێشە لە نوێکردنەوەی شوێنی کارکردن: ' + (err.message || '') });
     }
 });
 
