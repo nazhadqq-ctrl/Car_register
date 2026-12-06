@@ -1,8 +1,8 @@
 {
-  "version": "2.1.9",
-  "build": 219,
+  "version": "2.2.0",
+  "build": 220,
   "developer": "نەژاد قادر محەمەد",
-  "description": "گۆڕینی .stat-card-modern و .suite-group بۆ شینی تاریک لە داشبۆرد",
-  "lastSha": "v2.1.9",
+  "description": "شاردنەوەی ڕاستەوخۆی بۆکسی گەڕانی خێرا لە داشبۆرد",
+  "lastSha": "v2.2.0",
   "releaseDate": "2026-12-06"
 }
