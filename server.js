@@ -384,11 +384,16 @@ app.get('/api/search', requireAuth, async (req, res) => {
 
         const pool = await getPool();
         const term = `%${q}%`;
-        const userName = (req.user?.name || req.session?.user?.name || '').trim();
+        const currentUser = req.session?.user || req.user || {};
+        const userName = (currentUser.name || currentUser.username || '').trim();
         const isUserTodayOnly = scope === 'user';
-        const scopeFilter = isUserTodayOnly
-            ? ` AND LTRIM(RTRIM(FF)) = @userName AND TRY_CONVERT(date, DD) = CONVERT(date, GETDATE())`
-            : '';
+        let scopeFilter = '';
+        if (isUserTodayOnly) {
+            scopeFilter = ` AND CAST(DD as date) = CAST(GETDATE() as date)`;
+            if (userName) {
+                scopeFilter += ` AND (LTRIM(RTRIM(FF)) = @userName OR LTRIM(RTRIM(GG)) = @userName)`;
+            }
+        }
 
         // T1 columns: A=PlateNo, B=Province, C=Type(bash), D=Office, E=Barad,
         // G=Owner, I=CarModel, J=CarCategory, K=Fuel, L=Color, M=Gear,
@@ -423,7 +428,7 @@ app.get('/api/search', requireAuth, async (req, res) => {
         const query = `SELECT TOP ${topN} id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE ${whereClause}${scopeFilter} ORDER BY DD DESC`;
 
         const request = pool.request().input('term', sql.NVarChar, term);
-        if (isUserTodayOnly) {
+        if (isUserTodayOnly && userName) {
             request.input('userName', sql.NVarChar, userName);
         }
         const result = await request.query(query);
