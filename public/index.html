@@ -5969,6 +5969,26 @@
                     </div>
                 </div>
 
+                <!-- Quick Search (Dashboard Style) -->
+                <div class="search-box" style="margin-bottom:16px;">
+                    <h3>🔍 گەڕانی خێرا لە ئوتومبێلەکان</h3>
+                    <div class="search-row">
+                        <input type="text" id="asQuickQ" class="s-input c4-kurd"
+                            placeholder="بگەڕێ بەپێی تابلۆ، شاسی، خاوەن، مۆدێل، ڕەنگ..." autocomplete="off">
+                        <input type="hidden" id="asQuickField" value="">
+                        <button class="btn-search" onclick="runAsQuickSearch()">🔍 گەڕان</button>
+                    </div>
+                    <div class="search-chips" id="asQuickChips">
+                        <span class="chip active" onclick="setAsQuickChip(this, '')">هەمووی</span>
+                        <span class="chip" onclick="setAsQuickChip(this, 'chassis')">شاسی</span>
+                        <span class="chip" onclick="setAsQuickChip(this, 'plate')">تابلۆ</span>
+                        <span class="chip" onclick="setAsQuickChip(this, 'owner')">ناوی خاوەن</span>
+                        <span class="chip" onclick="setAsQuickChip(this, 'model')">مۆدێل</span>
+                        <span class="chip" onclick="setAsQuickChip(this, 'color')">ڕەنگ</span>
+                        <span class="result-count" id="asQuickCount" style="margin-right:auto;display:none;">0</span>
+                    </div>
+                </div>
+
                 <div class="form-grid">
                     <div class="form-group"><label class="form-label">شاسی</label><input type="text" id="asChassis"
                             class="form-input"></div>
@@ -9405,9 +9425,6 @@
                 if (bash) params.append('bash', bash);
                 if (chassis) params.append('chassis', chassis);
                 if (bcVal) params.append('barcode', bcVal);
-                else if (plate && (plate.length >= 6 || /[A-Za-z]/.test(plate))) {
-                    params.append('barcode', sanitizeEnglishBarcode(plate));
-                }
 
                 const res = await fetch('/api/register/find?' + params.toString());
                 const r = await res.json();
@@ -12700,11 +12717,38 @@
             if (!q) return;
             await runSearch(q, f, 'advTable', 'advCount');
         }
+        function setAsQuickChip(el, val) {
+            document.querySelectorAll('#asQuickChips .chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('asQuickField').value = val;
+        }
+        async function runAsQuickSearch() {
+            const q = document.getElementById('asQuickQ').value.trim();
+            const f = document.getElementById('asQuickField').value;
+            if (!q) return;
+            const cnt = document.getElementById('asQuickCount');
+            if (cnt) cnt.style.display = 'inline-block';
+            const scopeSel = document.getElementById('asScopeSelect');
+            const scope = (scopeSel && scopeSel.value) ? scopeSel.value : 'user';
+            await runSearch(q, f, 'asResultsWrap', 'asQuickCount', scope);
+        }
+        (function () {
+            const el = document.getElementById('asQuickQ');
+            if (!el) return;
+            let _asSt;
+            el.addEventListener('input', function () {
+                clearTimeout(_asSt);
+                if (this.value.trim().length >= 2) _asSt = setTimeout(runAsQuickSearch, 400);
+            });
+            el.addEventListener('keydown', e => { if (e.key === 'Enter') runAsQuickSearch(); });
+        })();
 
-        async function runSearch(q, field, tableId, countId) {
+        async function runSearch(q, field, tableId, countId, scope) {
             document.getElementById(tableId).innerHTML = '<div class="spin-box"><div class="spinner"></div></div>';
             try {
-                const data = await fetch('/api/search?' + new URLSearchParams({ q, field: field || '' })).then(r => r.json());
+                const params = { q, field: field || '' };
+                if (scope) params.scope = scope;
+                const data = await fetch('/api/search?' + new URLSearchParams(params)).then(r => r.json());
                 document.getElementById(countId).textContent = data.length;
                 document.getElementById(tableId).innerHTML =
                     data.length ? buildTable(data)

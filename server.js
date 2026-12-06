@@ -379,47 +379,54 @@ app.get('/api/me', (req, res) => {
 // ─── SEARCH VEHICLES ─────────────────────────────────────────────────
 app.get('/api/search', requireAuth, async (req, res) => {
     try {
-        const { q, field } = req.query;
+        const { q, field, scope } = req.query;
         if (!q) return res.json([]);
 
         const pool = await getPool();
-        let query = '';
         const term = `%${q}%`;
+        const userName = (req.user?.name || req.session?.user?.name || '').trim();
+        const isUserTodayOnly = scope === 'user';
+        const scopeFilter = isUserTodayOnly
+            ? ` AND LTRIM(RTRIM(FF)) = @userName AND TRY_CONVERT(date, DD) = CONVERT(date, GETDATE())`
+            : '';
 
         // T1 columns: A=PlateNo, B=Province, C=Type(bash), D=Office, E=Barad,
         // G=Owner, I=CarModel, J=CarCategory, K=Fuel, L=Color, M=Gear,
         // N=Doors, O=Cylinders, P=Year, Q=Seats, R=Chassis, FF=User, GG=Checker
 
+        let whereClause = '';
+        let topN = 50;
         switch (field) {
             case 'chassis':
-                query = `SELECT TOP 50 id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE R LIKE @term ORDER BY DD DESC`;
+                whereClause = `R LIKE @term`;
                 break;
             case 'plate':
-                query = `SELECT TOP 50 id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE A LIKE @term ORDER BY DD DESC`;
+                whereClause = `A LIKE @term`;
                 break;
             case 'owner':
-                query = `SELECT TOP 50 id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE G LIKE @term ORDER BY DD DESC`;
+                whereClause = `G LIKE @term`;
                 break;
             case 'color':
-                query = `SELECT TOP 50 id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE L LIKE @term ORDER BY DD DESC`;
+                whereClause = `L LIKE @term`;
                 break;
             case 'model':
-                query = `SELECT TOP 50 id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE I LIKE @term ORDER BY DD DESC`;
+                whereClause = `I LIKE @term`;
                 break;
             case 'type':
-                query = `SELECT TOP 50 id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE C LIKE @term ORDER BY DD DESC`;
+                whereClause = `C LIKE @term`;
                 break;
             default:
-                // Search all fields
-                query = `SELECT TOP 100 id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 
-                         WHERE A LIKE @term OR G LIKE @term OR R LIKE @term OR I LIKE @term OR L LIKE @term 
-                         OR C LIKE @term OR T LIKE @term
-                         ORDER BY DD DESC`;
+                topN = 100;
+                whereClause = `(A LIKE @term OR G LIKE @term OR R LIKE @term OR I LIKE @term OR L LIKE @term OR C LIKE @term OR T LIKE @term)`;
         }
 
-        const result = await pool.request()
-            .input('term', sql.NVarChar, term)
-            .query(query);
+        const query = `SELECT TOP ${topN} id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE ${whereClause}${scopeFilter} ORDER BY DD DESC`;
+
+        const request = pool.request().input('term', sql.NVarChar, term);
+        if (isUserTodayOnly) {
+            request.input('userName', sql.NVarChar, userName);
+        }
+        const result = await request.query(query);
 
         // Map columns to readable names
         const mapped = result.recordset.map(r => ({
