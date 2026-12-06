@@ -1,6 +1,6 @@
 {
   "name": "trafficcheck",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "سیستەمی پشکنینی هاتووچۆ - Traffic Police Registration System",
   "main": "server.js",
   "scripts": {

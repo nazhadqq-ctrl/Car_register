@@ -11708,6 +11708,7 @@
 
         // ─── 7. MODULE: STAFF & PLACES ─────────────────────────────────────────
         let staffListCache = [];
+        let selectedStaffId = null;
 
         function openStaffModal() {
             openOverlay('modalStaff');
@@ -11755,21 +11756,22 @@
             }
 
             const head = `<thead><tr style="background:linear-gradient(135deg,#1e1b4b,#0f172a);position:sticky;top:0;z-index:2;">
-            <th style="width:64px;text-align:center;color:#fbbf24;padding:12px 10px;border-bottom:1.5px solid rgba(251,191,36,0.35);">#</th>
-            <th style="color:#fbbf24;padding:12px 14px;border-bottom:1.5px solid rgba(251,191,36,0.35);text-align:right;">ناوی کارمەند</th>
-            <th style="color:#fbbf24;padding:12px 14px;border-bottom:1.5px solid rgba(251,191,36,0.35);text-align:right;">شوێنی کارکردن</th>
+            <th style="width:64px;text-align:center;color:#fbbf24 !important;background:#1e1b4b !important;padding:12px 10px;border-bottom:2px solid rgba(251,191,36,0.45);font-weight:900;">#</th>
+            <th style="color:#fbbf24 !important;background:#1e1b4b !important;padding:12px 14px;border-bottom:2px solid rgba(251,191,36,0.45);text-align:right;font-weight:900;">ناوی کارمەند</th>
+            <th style="color:#fbbf24 !important;background:#1e1b4b !important;padding:12px 14px;border-bottom:2px solid rgba(251,191,36,0.45);text-align:right;font-weight:900;">شوێنی کارکردن</th>
         </tr></thead>`;
             const body = filtered.map((u, i) => {
                 const uid = u.User_id || '-';
                 const place = u.Place_ || '-';
+                const rowId = u.id || '';
                 const rowBg = i % 2 === 0 ? '#0f172a' : '#162033';
-                return `<tr style="cursor:pointer;background:${rowBg};transition:background 0.15s;" onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='${rowBg}'" onclick="selectStaffRow('${escapeHtml(uid).replace(/'/g, "\\'")}', '${escapeHtml(place).replace(/'/g, "\\'")}')">
-                <td style="text-align:center;font-weight:800;color:#94a3b8;padding:10px;border-bottom:1px solid #1e293b;">${i + 1}</td>
-                <td style="padding:10px 14px;border-bottom:1px solid #1e293b;"><strong style="color:#f8fafc;">${escapeHtml(uid)}</strong></td>
-                <td style="padding:10px 14px;border-bottom:1px solid #1e293b;color:#cbd5e1;">${escapeHtml(place)}</td>
+                return `<tr style="cursor:pointer;background:${rowBg} !important;transition:background 0.15s;" onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='${rowBg}'" onclick="selectStaffRow('${escapeHtml(uid).replace(/'/g, "\\'")}', '${escapeHtml(place).replace(/'/g, "\\'")}', '${rowId}')">
+                <td style="text-align:center;font-weight:800;color:#fbbf24 !important;padding:11px 10px;border-bottom:1px solid #1e293b;">${i + 1}</td>
+                <td style="padding:11px 14px;border-bottom:1px solid #1e293b;color:#f8fafc !important;font-weight:700;">${escapeHtml(uid)}</td>
+                <td style="padding:11px 14px;border-bottom:1px solid #1e293b;color:#e2e8f0 !important;font-weight:600;">${escapeHtml(place)}</td>
             </tr>`;
             }).join('');
-            wrap.innerHTML = `<table class="dup-datagrid-table" style="width:100%;border-collapse:collapse;background:#0f172a;">${head}<tbody>${body}</tbody></table>`;
+            wrap.innerHTML = `<table class="royal-staff-table" style="width:100%;border-collapse:collapse;background:#0f172a;color:#f8fafc;">${head}<tbody>${body}</tbody></table>`;
         }
 
         function clearStaffFilters() {
@@ -11777,12 +11779,14 @@
             const placeSel = document.getElementById('staffPlaceSelect');
             if (userSel) userSel.value = '';
             if (placeSel) placeSel.value = '';
+            selectedStaffId = null;
             renderStaffTable();
         }
 
-        function selectStaffRow(userId, place) {
+        function selectStaffRow(userId, place, id) {
             const userSel = document.getElementById('staffUserSelect');
             const placeSel = document.getElementById('staffPlaceSelect');
+            selectedStaffId = id ? Number(id) : null;
             if (userSel && userId && userId !== '-') userSel.value = userId;
             if (placeSel && place && place !== '-') placeSel.value = place;
             renderStaffTable();
@@ -11811,7 +11815,7 @@
                 const res = await fetch('/api/staff/update-place', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId, place })
+                    body: JSON.stringify({ id: selectedStaffId, userId, place })
                 });
                 const data = await res.json();
                 if (!res.ok || !data.success) {

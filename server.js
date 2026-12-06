@@ -4206,16 +4206,24 @@ app.post('/api/staff/update-place', requireAuth, async (req, res) => {
         if (!isManagerUser(user) && perm !== 'CC') {
             return res.status(403).json({ success: false, message: 'دەسەڵاتت نییە بۆ گۆڕینی شوێنی کارکردن!' });
         }
+        const id = req.body && req.body.id ? Number(req.body.id) : null;
         const userId = String((req.body && req.body.userId) || '').trim();
         const place = String((req.body && req.body.place) || '').trim();
         if (!userId || !place) {
             return res.status(400).json({ success: false, message: 'تکایە ناوی کارمەند و شوێنی کارکردن هەڵبژێرە' });
         }
         const pool = await getPool();
-        await pool.request()
+        const request = pool.request()
             .input('userId', sql.NVarChar, userId)
-            .input('place', sql.NVarChar, place)
-            .query(`UPDATE Tbl_User SET Place_ = @place WHERE User_id = @userId`);
+            .input('place', sql.NVarChar, place);
+        if (id && Number.isFinite(id)) {
+            await request
+                .input('id', sql.Int, id)
+                .query(`UPDATE Tbl_User SET Place_ = @place WHERE id = @id AND User_id = @userId`);
+        } else {
+            await request
+                .query(`UPDATE Tbl_User SET Place_ = @place WHERE User_id = @userId`);
+        }
         res.json({ success: true, message: 'شوێنی کارکردن بە سەرکەوتوویی نوێکرایەوە' });
     } catch (err) {
         return sendSafeError(res, err, 'کێشە لە نوێکردنەوەی شوێنی کارکردن');
