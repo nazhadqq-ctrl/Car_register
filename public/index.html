@@ -4228,10 +4228,35 @@
             font-size: 13.5px !important;
             font-weight: 800 !important;
             margin: 0 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
 
         #page-dashboard .suite-card-desc {
             display: none !important;
+        }
+
+        /* Remove any remaining bright/white surfaces inside dashboard */
+        #page-dashboard table,
+        #page-dashboard thead,
+        #page-dashboard tbody,
+        #page-dashboard tr,
+        #page-dashboard th,
+        #page-dashboard td,
+        #page-dashboard .table-wrap,
+        #page-dashboard .dash-box,
+        #page-dashboard .stat-box,
+        #page-dashboard input,
+        #page-dashboard select {
+            background-color: #0f172a !important;
+            color: #e2e8f0 !important;
+            border-color: rgba(251, 191, 36, 0.22) !important;
+        }
+
+        #page-dashboard thead th {
+            background-color: #1e1b4b !important;
+            color: #fbbf24 !important;
         }
     </style>
 </head>

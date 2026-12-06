@@ -1162,7 +1162,7 @@ app.get('/api/raport/search-car', requireAuth, async (req, res) => {
                     OR bash LIKE @bashLike
                 ) `;
             }
-            qVA += ` ORDER BY id DESC `;
+            qVA += ` AND LTRIM(RTRIM(resulat)) = N'دەرچووە' ORDER BY id DESC `;
 
             let rVA = await reqVA.query(qVA);
             if (rVA.recordset && rVA.recordset.length > 0) {
@@ -1179,7 +1179,7 @@ app.get('/api/raport/search-car', requireAuth, async (req, res) => {
                         color: row.color || '',
                         chassis: (row.shassy && row.shassy.trim() !== '') ? row.shassy.trim() : '*',
                         qamara: '*',
-                        owner: row.Name_ || '',
+                        owner: '',
                         arabana1_chassis: '*',
                         arabana1_color: '',
                         arabana2_chassis: '*',
@@ -2867,7 +2867,7 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                         D: r.CC || '',
                         E: '',
                         F: '*',
-                        G: (r.Name_ || '').trim(),
+                        G: '',
                         H: '',
                         I: (r.car_type || '').trim(),
                         J: (r.Car_group || '').trim() || 'صالون',
@@ -2937,7 +2937,7 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                 vaQuery += ` AND (bash = @bash OR REPLACE(bash, N'ى', N'ی') = @normBash OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = @plate OR NN = @plate) `;
             }
 
-            vaQuery += ` ORDER BY id DESC `;
+            vaQuery += ` AND LTRIM(RTRIM(resulat)) = N'دەرچووە' ORDER BY id DESC `;
             const vaResult = await reqVa.query(vaQuery);
 
             if (vaResult.recordset.length > 0) {
@@ -3031,7 +3031,7 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                     D: r.CC || '',
                     E: '',
                     F: '*',
-                    G: (r.Name_ || '').trim(),
+                    G: '',
                     H: '',
                     I: (r.car_type || '').trim(),
                     J: (r.Car_group || '').trim() || 'صالون',
@@ -3135,7 +3135,7 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                     D: r.CC || '',
                     E: '',
                     F: '*',
-                    G: (r.Name_ || '').trim(),
+                    G: '',
                     H: '',
                     I: (r.car_type || '').trim(),
                     J: (r.Car_group || '').trim() || 'صالون',
