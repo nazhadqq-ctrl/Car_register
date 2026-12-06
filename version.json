@@ -1,8 +1,8 @@
 {
-  "version": "2.1.8",
-  "build": 218,
+  "version": "2.1.9",
+  "build": 219,
   "developer": "نەژاد قادر محەمەد",
-  "description": "سەپاندنی ڕەنگی شینی تاریک لەسەر هەموو کارت و بەشەکانی داشبۆرد",
-  "lastSha": "v2.1.8",
+  "description": "گۆڕینی .stat-card-modern و .suite-group بۆ شینی تاریک لە داشبۆرد",
+  "lastSha": "v2.1.9",
   "releaseDate": "2026-12-06"
 }
