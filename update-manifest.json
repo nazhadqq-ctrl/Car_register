@@ -1,11 +1,11 @@
 {
-  "version": "2.2.0",
-  "build": 220,
-  "generatedAt": "2026-12-06T20:24:41.231Z",
+  "version": "2.2.1",
+  "build": 221,
+  "generatedAt": "2026-12-06T20:27:06.712Z",
   "files": {
-    "version.json": "45e0e57a6957e5e63ba1c6b9e3bb7607b24d249d74a462265ada5eaa0dd22b41",
+    "version.json": "5ccb64398246cf552899f50bda2a6d8c9032af136eca927b5953dc107864f276",
     "security.js": "8765788b8bc619adf58331a40c3b0260adcdc4670701176b721387520d9b5601",
-    "server.js": "dcaab065e52451fb5390a04dd3b4a48b6eaa3d8dcb7b97f7f9a4bba08757bd6f",
+    "server.js": "3e281b5bb294d4b02ad5823625efb1c62c5574b36c26adbc6699acf5829c1b2a",
     "auto-updater.js": "e688dac73664cd8c5a08ec20bc8309d0994f11e1e15539017525f1c2a8f24c45",
     "package.json": "9917493ec317ea7a952684a20dbce6cc5cb1e46a178fe92f53e4318cbe3213d6",
     "public/index.html": "b7f288b2c6db51dce2a7fc110b2d68bbaf875956779f2c8c8c9082d86ac0b1bc",

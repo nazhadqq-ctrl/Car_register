@@ -3314,7 +3314,7 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
             D: row.CC || '',
             E: '',
             F: (row.FC && String(row.FC).trim() !== '' && String(row.FC).trim() !== '*') ? String(row.FC).trim() : '*',
-            G: (row.Name_ || '').trim(),
+            G: '',
             H: '',
             I: (row.car_type || '').trim(),
             J: (row.Car_group || '').trim() || 'صالون',
