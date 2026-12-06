@@ -4225,8 +4225,24 @@
         #page-dashboard .suite-card-badge,
         #page-dashboard .suite-card-tag,
         #page-dashboard .suite-card-sub,
-        #page-dashboard .suite-card-hint {
+        #page-dashboard .suite-card-hint,
+        #page-dashboard .suite-card-action,
+        #page-dashboard .suite-card-arrow,
+        #page-dashboard .suite-card-footer {
             display: none !important;
+        }
+
+        /* Override inline white backgrounds on stat cards and section wrappers */
+        #page-dashboard [style*="background:#fff"],
+        #page-dashboard [style*="background:#ffffff"],
+        #page-dashboard [style*="background: #fff"],
+        #page-dashboard [style*="background: #ffffff"],
+        #page-dashboard [style*="background:#f8fafc"],
+        #page-dashboard [style*="background: #f8fafc"],
+        #page-dashboard [style*="background:white"] {
+            background: linear-gradient(155deg, #0c192c 0%, #13294b 100%) !important;
+            color: #f8fafc !important;
+            border-color: rgba(56, 189, 248, 0.25) !important;
         }
 
         #page-dashboard .suite-card:hover {
