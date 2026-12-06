@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+نا<!DOCTYPE html>
 <html lang="ku" dir="rtl">
 
 <head>
@@ -4266,9 +4266,36 @@
             border-color: rgba(251, 191, 36, 0.22) !important;
         }
 
+        #page-dashboard .search-box {
+            display: none !important;
+        }
+
         #page-dashboard thead th {
             background-color: #1e1b4b !important;
             color: #fbbf24 !important;
+        }
+
+        /* Eye-friendly Royal Dark Blue for all remaining panels & personal stats buttons */
+        #page-dashboard > div,
+        #page-dashboard .dash-panel,
+        #page-dashboard .stats-row,
+        #page-dashboard .stat-card,
+        #page-dashboard .personal-stats,
+        #page-dashboard .result-wrap,
+        #page-dashboard .result-head,
+        #page-dashboard .chip,
+        #page-dashboard button:not(.modal-close) {
+            background: linear-gradient(155deg, #0c192c 0%, #13294b 100%) !important;
+            color: #e2e8f0 !important;
+            border-color: rgba(56, 189, 248, 0.25) !important;
+        }
+
+        #page-dashboard button:not(.modal-close):hover,
+        #page-dashboard .chip.active,
+        #page-dashboard .chip:hover {
+            background: linear-gradient(155deg, #173660 0%, #1e467a 100%) !important;
+            color: #fbbf24 !important;
+            border-color: rgba(251, 191, 36, 0.5) !important;
         }
     </style>
 </head>
