@@ -4199,7 +4199,7 @@
         #page-dashboard .suite-grid,
         #page-dashboard .dash-grid {
             display: grid !important;
-            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
             gap: 10px !important;
         }
 
@@ -4212,9 +4212,21 @@
             display: flex !important;
             flex-direction: row !important;
             align-items: center !important;
-            gap: 10px !important;
+            justify-content: center !important;
+            text-align: center !important;
+            gap: 0 !important;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
             transition: all 0.2s ease !important;
+        }
+
+        #page-dashboard .suite-card-icon,
+        #page-dashboard .suite-card img,
+        #page-dashboard .suite-card svg,
+        #page-dashboard .suite-card-badge,
+        #page-dashboard .suite-card-tag,
+        #page-dashboard .suite-card-sub,
+        #page-dashboard .suite-card-hint {
+            display: none !important;
         }
 
         #page-dashboard .suite-card:hover {
@@ -4229,8 +4241,8 @@
             font-weight: 800 !important;
             margin: 0 !important;
             white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
+            width: 100% !important;
+            text-align: center !important;
         }
 
         #page-dashboard .suite-card-desc {
