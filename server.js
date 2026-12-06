@@ -23,7 +23,7 @@ function createFallbackSecurity() {
                 if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
                 if (!(key in process.env)) process.env[key] = val;
             }
-        } catch (e) {}
+        } catch (e) { }
     };
     const getSecurityDataDir = (subDir = '') => {
         const base = process.env.TRAFFICCHECK_DATA_DIR || (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'TrafficCheck') : path.join(__dirname, '.tc_data'));
@@ -35,7 +35,7 @@ function createFallbackSecurity() {
         try {
             const logPath = path.join(getSecurityDataDir('logs'), 'security-audit.jsonl');
             fs.appendFileSync(logPath, JSON.stringify({ ts: new Date().toISOString(), event, ...details }) + '\n', 'utf8');
-        } catch (e) {}
+        } catch (e) { }
     };
     const isManagerUser = (user) => {
         if (!user || typeof user !== 'object') return false;
@@ -230,7 +230,7 @@ const kurdishBarcodeKeyMap = {
 function decodeKurdishBarcode(str) {
     if (!str) return '';
     let s = String(str).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-                       .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
     s = s.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g, ch => kurdishBarcodeKeyMap[ch] !== undefined ? kurdishBarcodeKeyMap[ch] : ch);
     return s.replace(/\s+/g, '').toUpperCase();
 }
@@ -389,8 +389,8 @@ app.get('/api/search', requireAuth, async (req, res) => {
         // T1 columns: A=PlateNo, B=Province, C=Type(bash), D=Office, E=Barad,
         // G=Owner, I=CarModel, J=CarCategory, K=Fuel, L=Color, M=Gear,
         // N=Doors, O=Cylinders, P=Year, Q=Seats, R=Chassis, FF=User, GG=Checker
-        
-        switch(field) {
+
+        switch (field) {
             case 'chassis':
                 query = `SELECT TOP 50 id,A,B,C,D,E,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,FF,GG,DD FROM T1 WHERE R LIKE @term ORDER BY DD DESC`;
                 break;
@@ -624,8 +624,8 @@ app.get('/api/stats/detailed', requireAuth, async (req, res) => {
         if (!isManager) return res.status(403).json({ error: 'دەسەڵات نیە' });
 
         const { from, to } = req.query;
-        const dateFrom = from || new Date(new Date().getFullYear(), 0, 1).toISOString().slice(0,10);
-        const dateTo   = to   || new Date().toISOString().slice(0,10);
+        const dateFrom = from || new Date(new Date().getFullYear(), 0, 1).toISOString().slice(0, 10);
+        const dateTo = to || new Date().toISOString().slice(0, 10);
 
         const req1 = pool.request()
             .input('df', sql.Date, dateFrom)
@@ -645,8 +645,8 @@ app.get('/api/stats/detailed', requireAuth, async (req, res) => {
             `),
             // By Barad (E column)
             pool.request()
-            .input('df2', sql.Date, dateFrom).input('dt2', sql.Date, dateTo)
-            .query(`
+                .input('df2', sql.Date, dateFrom).input('dt2', sql.Date, dateTo)
+                .query(`
                 SELECT E as barad, COUNT(*) as cnt,
                     CAST(CAST(DD as date) as nvarchar(20)) as date_
                 FROM T1
@@ -657,8 +657,8 @@ app.get('/api/stats/detailed', requireAuth, async (req, res) => {
             `),
             // By Place/FF (FF = place column)
             pool.request()
-            .input('df3', sql.Date, dateFrom).input('dt3', sql.Date, dateTo)
-            .query(`
+                .input('df3', sql.Date, dateFrom).input('dt3', sql.Date, dateTo)
+                .query(`
                 SELECT FF as place_, COUNT(*) as cnt,
                     CAST(CAST(DD as date) as nvarchar(20)) as date_
                 FROM T1
@@ -669,8 +669,8 @@ app.get('/api/stats/detailed', requireAuth, async (req, res) => {
             `),
             // Daily summary for the range
             pool.request()
-            .input('df4', sql.Date, dateFrom).input('dt4', sql.Date, dateTo)
-            .query(`
+                .input('df4', sql.Date, dateFrom).input('dt4', sql.Date, dateTo)
+                .query(`
                 SELECT CAST(DD as date) as date_, COUNT(*) as cnt
                 FROM T1
                 WHERE CAST(DD as date) BETWEEN @df4 AND @dt4
@@ -682,9 +682,9 @@ app.get('/api/stats/detailed', requireAuth, async (req, res) => {
         res.json({
             dateFrom, dateTo,
             byWriter: byWriter.recordset,
-            byBarad:  byBarad.recordset,
-            byPlace:  byPlace.recordset,
-            byDate:   byDate.recordset
+            byBarad: byBarad.recordset,
+            byPlace: byPlace.recordset,
+            byDate: byDate.recordset
         });
     } catch (err) {
         console.error('Detailed stats error:', err);
@@ -704,14 +704,14 @@ app.get('/api/stats/gomrg', requireAuth, async (req, res) => {
         if (!isManager) return res.status(403).json({ error: 'دەسەڵات نیە' });
 
         const { from, to } = req.query;
-        const dateFrom = from || new Date(new Date().getFullYear(), 0, 1).toISOString().slice(0,10);
-        const dateTo   = to   || new Date().toISOString().slice(0,10);
+        const dateFrom = from || new Date(new Date().getFullYear(), 0, 1).toISOString().slice(0, 10);
+        const dateTo = to || new Date().toISOString().slice(0, 10);
 
         const [byPlace, byUser, byDate] = await Promise.all([
             // By Place + date
             pool.request()
-            .input('df', sql.Date, dateFrom).input('dt', sql.Date, dateTo)
-            .query(`
+                .input('df', sql.Date, dateFrom).input('dt', sql.Date, dateTo)
+                .query(`
                 SELECT place, COUNT(*) as cnt,
                     CAST(CAST(date_insert as date) as nvarchar(20)) as date_
                 FROM Gomrg
@@ -722,8 +722,8 @@ app.get('/api/stats/gomrg', requireAuth, async (req, res) => {
             `),
             // By User + date
             pool.request()
-            .input('df2', sql.Date, dateFrom).input('dt2', sql.Date, dateTo)
-            .query(`
+                .input('df2', sql.Date, dateFrom).input('dt2', sql.Date, dateTo)
+                .query(`
                 SELECT user_ as username, COUNT(*) as cnt,
                     CAST(CAST(date_insert as date) as nvarchar(20)) as date_
                 FROM Gomrg
@@ -734,8 +734,8 @@ app.get('/api/stats/gomrg', requireAuth, async (req, res) => {
             `),
             // Daily summary
             pool.request()
-            .input('df3', sql.Date, dateFrom).input('dt3', sql.Date, dateTo)
-            .query(`
+                .input('df3', sql.Date, dateFrom).input('dt3', sql.Date, dateTo)
+                .query(`
                 SELECT CAST(date_insert as date) as date_, COUNT(*) as cnt
                 FROM Gomrg
                 WHERE CAST(date_insert as date) BETWEEN @df3 AND @dt3
@@ -746,9 +746,9 @@ app.get('/api/stats/gomrg', requireAuth, async (req, res) => {
 
         res.json({
             dateFrom, dateTo,
-            byPlace:  byPlace.recordset,
-            byUser:   byUser.recordset,
-            byDate:   byDate.recordset
+            byPlace: byPlace.recordset,
+            byUser: byUser.recordset,
+            byDate: byDate.recordset
         });
     } catch (err) {
         console.error('Gomrg stats error:', err);
@@ -762,8 +762,8 @@ app.get('/api/stats', requireAuth, async (req, res) => {
         const pool = await getPool();
         const currentUser = req.session.user || {};
         const isManager = Boolean(
-            currentUser.permission === 'MANAGER' || 
-            currentUser.place === '*' || 
+            currentUser.permission === 'MANAGER' ||
+            currentUser.place === '*' ||
             currentUser.username === '9' ||
             String(currentUser.permission || '').toUpperCase() === 'ADMIN'
         );
@@ -846,8 +846,8 @@ app.get('/api/dashboard/today-records', requireAuth, async (req, res) => {
         const pool = await getPool();
         const currentUser = req.session.user || {};
         const isManager = Boolean(
-            currentUser.permission === 'MANAGER' || 
-            currentUser.place === '*' || 
+            currentUser.permission === 'MANAGER' ||
+            currentUser.place === '*' ||
             currentUser.username === '9' ||
             String(currentUser.permission || '').toUpperCase() === 'ADMIN'
         );
@@ -1011,7 +1011,7 @@ app.get('/api/suspicious', requireAuth, async (req, res) => {
         const pool = await getPool();
         const result = await pool.request()
             .query(`SELECT TOP 200 id,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S FROM RAP ORDER BY O DESC`);
-        
+
         const mapped = result.recordset.map(r => ({
             id: r.id,
             plateNo: r.A,
@@ -1124,7 +1124,7 @@ app.get('/api/raport/search-car', requireAuth, async (req, res) => {
             .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
         const cleanPlateNoSpace = cleanPlate.replace(/\s+/g, '');
         const cleanTablo = (req.query.tablo || req.query.plet || req.query.parezga || '').trim();
-        const cleanBash  = (req.query.bash  || '').trim();
+        const cleanBash = (req.query.bash || '').trim();
 
         // 1. Search in [Taqega].[dbo].[VA] FIRST (as requested by user)
         try {
@@ -1293,9 +1293,9 @@ app.get('/api/raport/check-registered', requireAuth, async (req, res) => {
         const pool = await getPool();
         const plate = String(req.query.plate || '').trim();
         const tablo = String(req.query.tablo || '').trim();
-        const bash  = String(req.query.bash  || '').trim();
+        const bash = String(req.query.bash || '').trim();
         const reason = String(req.query.reason || '').trim();
-        const id    = parseInt(req.query.id, 10);
+        const id = parseInt(req.query.id, 10);
 
         if (!plate && !id) {
             return res.status(400).json({ success: false, registered: false, message: 'ژمارەی ئۆتۆمبێل پێویستە' });
@@ -1384,8 +1384,8 @@ function queueHijzFor90(data) {
     const list = getPendingHijz90();
     const cleanAuto = String(data.Auto_No || '').trim().toUpperCase();
     const cleanVin = String(data.Reg_Name || '').trim().toUpperCase();
-    const exists = list.some(item => 
-        String(item.Auto_No || '').trim().toUpperCase() === cleanAuto && 
+    const exists = list.some(item =>
+        String(item.Auto_No || '').trim().toUpperCase() === cleanAuto &&
         String(item.Reg_Name || '').trim().toUpperCase() === cleanVin
     );
     if (!exists) {
@@ -1452,7 +1452,7 @@ async function syncPendingHijzTo90() {
 setInterval(() => {
     const list = getPendingHijz90();
     if (list.length > 0) {
-        syncPendingHijzTo90().catch(() => {});
+        syncPendingHijzTo90().catch(() => { });
     }
 }, 60000);
 
@@ -1494,7 +1494,7 @@ async function insertHijzToBothServers(data) {
             await bind(p90.request()).query(query);
             console.log(`[HIJZ DUAL-INSERT] ✅ Saved on 62.201.232.90 for car ${data.Auto_No}`);
             // If connection worked, check if there are any previously pending records to sync
-            setImmediate(() => syncPendingHijzTo90().catch(() => {}));
+            setImmediate(() => syncPendingHijzTo90().catch(() => { }));
             return { server: '62.201.232.90', success: true };
         } catch (err) {
             console.error(`[HIJZ DUAL-INSERT] ⚠️ Failed on 62.201.232.90 (${err.message}). Adding to offline queue.`);
@@ -1537,9 +1537,9 @@ app.post('/api/raport', requireAuth, async (req, res) => {
         const userName = String(req.session?.user?.name || req.session?.user?.username || b.UUser || 'سیستەم').trim();
         const placeVal = String(b.place || b.P || req.session?.user?.place || 'بێستون').trim();
         const tabloVal = String(b.B || '').trim();
-        const bashVal  = String(b.C || '').trim();
-        const barad1   = String(b.barad1 || b.Q || '').trim();
-        const barad2   = String(b.barad2 || b.R || '').trim();
+        const bashVal = String(b.C || '').trim();
+        const barad1 = String(b.barad1 || b.Q || '').trim();
+        const barad2 = String(b.barad2 || b.R || '').trim();
         const directorateVal = 'بەڕێوەبەرایەتی هاتووچۆی پارێزگای سلێمانی';
 
         // 1. INSERT INTO RAP table
@@ -1707,7 +1707,7 @@ app.get('/api/gomrg/next-id', requireAuth, async (req, res) => {
         const pool = await getPool();
         const r = await pool.request().query(`SELECT ISNULL(MAX(IDD), 530000) + 1 AS nextIDD FROM Gomrg`);
         const nextIDD = r.recordset[0]?.nextIDD || 531577;
-        
+
         const placesResult = await pool.request().query(`
             SELECT DISTINCT place FROM Gomrg 
             WHERE place IS NOT NULL AND place != '' AND place != '*' 
@@ -1791,9 +1791,9 @@ app.get('/api/gomrg/search-va', requireAuth, async (req, res) => {
             });
         }
 
-        return res.json({ 
-            success: false, 
-            message: `هیچ داتایەک نەدۆزرایەوە بۆ ژمارەی (${cleanCarN}) - تابلۆی (${cleanPlet}) - بەشی (${cleanBash}) لە بەشی تاقیگە` 
+        return res.json({
+            success: false,
+            message: `هیچ داتایەک نەدۆزرایەوە بۆ ژمارەی (${cleanCarN}) - تابلۆی (${cleanPlet}) - بەشی (${cleanBash}) لە بەشی تاقیگە`
         });
     } catch (err) {
         console.error('Search VA error:', err);
@@ -2113,7 +2113,7 @@ app.post('/api/hijz/sync-now', requireAuth, async (req, res) => {
         res.json({
             success: true,
             ...result,
-            message: result.error 
+            message: result.error
                 ? `سێرڤەری 90 تا ئێستاش ئۆفلاینە: ${result.error}`
                 : `سەرکەوتووانە (${result.synced}) تۆمار هاوکات کران، (${result.remaining}) ماوەتەوە.`
         });
@@ -2248,9 +2248,9 @@ app.get('/api/register/print-record', requireAuth, async (req, res) => {
             .query(query);
 
         if (result.recordset.length === 0) {
-            return res.status(404).json({ 
+            return res.status(404).json({
                 found: false,
-                error: 'ئەم ئوتومبێلە بەرواری ئەمڕۆی خەزن نەکراوە لە سیستەمدا! ناتوانرێت فۆڕمی بەتاڵ، تۆمارنەکراو یاخود ڕۆژانی تر چاپ بکرێت.' 
+                error: 'ئەم ئوتومبێلە بەرواری ئەمڕۆی خەزن نەکراوە لە سیستەمدا! ناتوانرێت فۆڕمی بەتاڵ، تۆمارنەکراو یاخود ڕۆژانی تر چاپ بکرێت.'
             });
         }
 
@@ -2260,7 +2260,7 @@ app.get('/api/register/print-record', requireAuth, async (req, res) => {
             record: row,
             ...row
         });
-    } catch(err) {
+    } catch (err) {
         res.status(500).json({ found: false, error: err.message });
     }
 });
@@ -2280,7 +2280,7 @@ app.delete('/api/register/:id', requireAuth, async (req, res) => {
             .query(`DELETE FROM T1 WHERE id = @id`);
 
         res.json({ success: true, message: `تۆمارەکە لە لایەن ئەدمینەوە بە سەرکەوتوویی سڕایەوە (ID: ${req.params.id})` });
-    } catch(err) {
+    } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
 });
@@ -2515,7 +2515,7 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
         if (!cleanBarcode && (cleanPlate || cleanChassis)) {
             const reqT1Check = pool.request();
             let t1CheckQuery = `SELECT TOP 1 * FROM T1 WHERE 1=0 `;
-            
+
             if (cleanPlate && cleanTablo && cleanBash) {
                 reqT1Check.input('cpPlate', sql.NVarChar, cleanPlate);
                 reqT1Check.input('cpTablo', sql.NVarChar, cleanTablo);
@@ -2653,7 +2653,7 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                 .query(`SELECT TOP 1 * FROM T1 WHERE HH = @bc OR KK = @bc OR R = @bc ORDER BY id DESC`);
             if (bRes.recordset.length > 0) {
                 const r = bRes.recordset[0];
-                
+
                 // Double check if this vehicle/chassis is in Hijz
                 const ch = (r.R || '').trim().toUpperCase();
                 if (ch) {
@@ -3123,7 +3123,7 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
             const chRes = await pool.request()
                 .input('chassis', sql.NVarChar, cleanChassis)
                 .query(`SELECT TOP 1 * FROM [Taqega].[dbo].[VA] WHERE shassy = @chassis ORDER BY id DESC`);
-            
+
             if (chRes.recordset.length > 0) {
                 const r = chRes.recordset[0];
                 return res.json({
@@ -3638,7 +3638,7 @@ app.post('/api/register', requireAuth, async (req, res) => {
                 dupWhere += ` OR (UPPER(LTRIM(RTRIM(R))) = @dR OR UPPER(REPLACE(R, ' ', '')) = @dR)`;
             }
             const dupCheck = await dupReq.query(`SELECT TOP 1 id, A, B, C, R, DD, FF, GG FROM T1 ${dupWhere} ORDER BY id DESC`);
-            
+
             if (dupCheck.recordset.length > 0) {
                 const existing = dupCheck.recordset[0];
                 const dateStr = existing.DD ? new Date(existing.DD).toISOString().slice(0, 10) : '';
@@ -4187,15 +4187,17 @@ app.get('/api/staff-list', requireAuth, async (req, res) => {
             isMgr
                 ? pool.request().query(`SELECT id, User_id, User_Name, Place_, Permission, AA FROM Tbl_User ORDER BY User_id`)
                 : pool.request().query(`SELECT User_id FROM Tbl_User WHERE AA = 'Yes' ORDER BY User_id`),
+                ? pool.request().query(`SELECT id, User_id, Place_, Permission, AA FROM Tbl_User WHERE UU = N'User_' ORDER BY User_id`)
+            : pool.request().query(`SELECT User_id FROM Tbl_User WHERE AA = 'Yes' AND UU = N'User_' ORDER BY User_id`),
             pool.request().query(`SELECT DISTINCT Place_ FROM Tbl_User WHERE Place_ IS NOT NULL AND Place_ NOT IN ('*', '') ORDER BY Place_`)
         ]);
-        res.json({
-            users: users.recordset,
-            places: places.recordset.map(x => x.Place_)
-        });
+res.json({
+    users: users.recordset,
+    places: places.recordset.map(x => x.Place_)
+});
     } catch (err) {
-        return sendSafeError(res, err, 'کێشە لە هێنانی لیستی کارمەندان');
-    }
+    return sendSafeError(res, err, 'کێشە لە هێنانی لیستی کارمەندان');
+}
 });
 
 // ─── UPDATE STAFF WORKPLACE (Tbl_User.Place_) ────────────────────────
@@ -4216,9 +4218,9 @@ app.post('/api/staff/update-place', requireAuth, async (req, res) => {
         const request = pool.request()
             .input('userId', sql.NVarChar, userId)
             .input('place', sql.NVarChar, place);
-        if (id && Number.isFinite(id)) {
+        if (id) {
             await request
-                .input('id', sql.Int, id)
+                .input('id', id)
                 .query(`UPDATE Tbl_User SET Place_ = @place WHERE id = @id AND User_id = @userId`);
         } else {
             await request
@@ -4226,6 +4228,7 @@ app.post('/api/staff/update-place', requireAuth, async (req, res) => {
         }
         res.json({ success: true, message: 'شوێنی کارکردن بە سەرکەوتوویی نوێکرایەوە' });
     } catch (err) {
+        console.error('staff/update-place error:', err);
         return sendSafeError(res, err, 'کێشە لە نوێکردنەوەی شوێنی کارکردن');
     }
 });
@@ -4236,8 +4239,8 @@ app.get('/api/advanced-search', requireAuth, async (req, res) => {
         const { plate, chassis, model, color, fuel, cylinders, year, province, type, owner, scope } = req.query;
         const currentUser = req.session.user || {};
         const isManager = Boolean(
-            currentUser.permission === 'MANAGER' || 
-            currentUser.place === '*' || 
+            currentUser.permission === 'MANAGER' ||
+            currentUser.place === '*' ||
             currentUser.username === '9' ||
             String(currentUser.permission || '').toUpperCase() === 'ADMIN'
         );
@@ -4295,7 +4298,7 @@ app.get('/api/advanced-search', requireAuth, async (req, res) => {
 app.get('/api/system/version', (req, res) => {
     try {
         let updater;
-        try { updater = require('./auto-updater'); } catch(e){}
+        try { updater = require('./auto-updater'); } catch (e) { }
         if (updater && typeof updater.getLocalVersion === 'function') {
             return res.json(updater.getLocalVersion());
         }
@@ -4378,10 +4381,10 @@ function restartServerProcess() {
     try {
         console.log('🔄 Closing HTTP listener to release port...');
         if (httpServer && typeof httpServer.close === 'function') {
-            try { httpServer.close(); } catch(e) {}
+            try { httpServer.close(); } catch (e) { }
         }
         if (httpServerV6 && typeof httpServerV6.close === 'function') {
-            try { httpServerV6.close(); } catch(e) {}
+            try { httpServerV6.close(); } catch (e) { }
         }
         setTimeout(() => {
             const { spawn } = require('child_process');
@@ -4461,11 +4464,11 @@ httpServer = app.listen(PORT, HOST, () => {
     if (HOST === '127.0.0.1') {
         try {
             httpServerV6 = http.createServer(app);
-            httpServerV6.on('error', () => {}); // Ignore if IPv6 loopback unavailable
+            httpServerV6.on('error', () => { }); // Ignore if IPv6 loopback unavailable
             httpServerV6.listen(PORT, '::1');
-        } catch (e) {}
+        } catch (e) { }
     }
-    
+
     // Silent check for updates 7 seconds after startup
     setTimeout(async () => {
         try {
@@ -4479,7 +4482,7 @@ httpServer = app.listen(PORT, HOST, () => {
                 console.log('🌟 [Auto-Update] New update detected on startup. Restarting server...');
                 restartServerProcess();
             }
-        } catch(e) {
+        } catch (e) {
             // Silently ignore startup network issues
         }
     }, 7000);
@@ -4497,7 +4500,7 @@ httpServer = app.listen(PORT, HOST, () => {
                 console.log('🌟 [Auto-Update] Periodic update applied. Restarting server...');
                 restartServerProcess();
             }
-        } catch(e) {}
+        } catch (e) { }
 
     }, 30 * 60 * 1000);
 });
