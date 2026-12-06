@@ -385,8 +385,14 @@ app.get('/api/search', requireAuth, async (req, res) => {
         const pool = await getPool();
         const term = `%${q}%`;
         const currentUser = req.session?.user || req.user || {};
+        const isAdmin = Boolean(
+            currentUser.username === '9' ||
+            currentUser.permission === 'MANAGER' ||
+            currentUser.place === '*' ||
+            String(currentUser.permission || '').toUpperCase() === 'ADMIN'
+        );
         const userName = (currentUser.name || currentUser.username || '').trim();
-        const isUserTodayOnly = scope === 'user';
+        const isUserTodayOnly = !isAdmin && scope === 'user';
         let scopeFilter = '';
         if (isUserTodayOnly) {
             scopeFilter = ` AND CAST(DD as date) = CAST(GETDATE() as date)`;
@@ -2242,13 +2248,22 @@ app.get('/api/register/print-record', requireAuth, async (req, res) => {
         const normTablo = cleanTablo.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
         const normBash = cleanBash.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
 
-        // STRICT TODAY'S DATE FILTER: ( ژمارەی ئوتومبێل + بەش + تابلۆ یان پارێزگا + بەرواری ئەمڕۆ )
+        const currentUser = req.session?.user || req.user || {};
+        const isAdmin = Boolean(
+            currentUser.username === '9' ||
+            currentUser.permission === 'MANAGER' ||
+            currentUser.place === '*' ||
+            String(currentUser.permission || '').toUpperCase() === 'ADMIN'
+        );
+        const dateFilter = isAdmin ? '' : 'AND (CAST(DD as date) = CAST(GETDATE() as date) OR CAST(EE as date) = CAST(GETDATE() as date))';
+
+        // STRICT TODAY'S DATE FILTER: ( ژمارەی ئوتومبێل + بەش + تابلۆ یان پارێزگا + بەرواری ئەمڕۆ ) - bypassed for admin/user 9
         const query = `
             SELECT TOP 1 * FROM T1 
             WHERE (A = @plate OR REPLACE(A, ' ', '') = @plate)
               AND (B = @tablo OR REPLACE(B, N'ى', N'ی') = @normTablo)
               AND (C = @bash OR REPLACE(C, N'ى', N'ی') = @normBash)
-              AND (CAST(DD as date) = CAST(GETDATE() as date) OR CAST(EE as date) = CAST(GETDATE() as date))
+              ${dateFilter}
             ORDER BY id DESC
         `;
         const result = await pool.request()
