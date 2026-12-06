@@ -4153,6 +4153,18 @@
             padding: 20px 24px 36px !important;
         }
 
+        #page-dashboard .stat-card,
+        #page-dashboard .suite-section,
+        #page-dashboard .suite-wrap,
+        #page-dashboard .dash-sec,
+        #page-dashboard .dash-section,
+        #page-dashboard .kpi-card,
+        #page-dashboard .stats-grid>div {
+            background: #0c192c !important;
+            background-color: #0c192c !important;
+            color: #f8fafc !important;
+        }
+
         #page-dashboard .dash-hero,
         #page-dashboard .dash-context-bar,
         #page-dashboard .stat-card,
@@ -10247,6 +10259,7 @@
 
             // ─── ROBUST NORMALIZATION FOR MODEL YEAR & INSPECTION FEE ───
             let valModel = (p.P !== undefined && p.P !== null && String(p.P).trim() !== '') ? String(p.P).trim() : (pForm.P ? String(pForm.P).trim() : '0');
+...[truncated for diff preview]
             let valKashfFee = (p.II !== undefined && p.II !== null && String(p.II).trim() !== '') ? String(p.II).trim() : (pForm.II ? String(pForm.II).trim() : '0');
             let valRsumFee = (p.JJ !== undefined && p.JJ !== null && String(p.JJ).trim() !== '') ? String(p.JJ).trim() : (pForm.JJ ? String(pForm.JJ).trim() : '0');
 
