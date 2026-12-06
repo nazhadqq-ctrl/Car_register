@@ -1,4 +1,5 @@
-نا<!DOCTYPE html>
+نا
+<!DOCTYPE html>
 <html lang="ku" dir="rtl">
 
 <head>
@@ -4297,7 +4298,7 @@
         }
 
         /* Eye-friendly Royal Dark Blue for all remaining panels & personal stats buttons */
-        #page-dashboard > div,
+        #page-dashboard>div,
         #page-dashboard .dash-panel,
         #page-dashboard .stats-row,
         #page-dashboard .stat-card,
@@ -4993,18 +4994,27 @@
     <div class="page" id="page-search">
         <div class="search-box">
             <h3>🔍 گەڕانی ئوتومبێل</h3>
+            <h3>🔍 گەڕانی وورد و فرە-مەرجی (یوزەری بەکارهێنەر + بەرواری ئەمڕۆ)</h3>
             <div class="search-row">
-                <input type="text" id="advQ" class="s-input c4-kurd" placeholder="دەقی گەڕان بنووسە..."
-                    autocomplete="off">
+                <input type="text" id="advQ" class="s-input c4-kurd" placeholder="دەقی گەڕان بنووسە..." <input
+                    type="text" id="advQ" class="s-input c4-kurd"
+                    placeholder="بگەڕێ بەپێی تابلۆ، شاسی، خاوەن، مۆدێل، ڕەنگ..." autocomplete="off">
                 <select id="advField" class="s-select">
                     <option value="">هەموو خانەکان</option>
+                    <option value="">هەمووی</option>
                     <option value="chassis">شاسی</option>
                     <option value="plate">تابلۆ</option>
                     <option value="owner">خاوەن</option>
+                    <option value="owner">ناوی خاوەن</option>
                     <option value="model">مۆدێل</option>
                     <option value="color">ڕەنگ</option>
                     <option value="type">جۆری ئوتومبێل</option>
                 </select>
+                <label
+                    style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;">
+                    <input type="checkbox" id="advOnlyMyToday" checked>
+                    <span>تەنها ئەمڕۆ + یوزەری من</span>
+                </label>
                 <button class="btn-search" onclick="doAdvSearch()">🔍 گەڕان</button>
             </div>
         </div>
@@ -5996,7 +6006,8 @@
             style="background:linear-gradient(160deg,#0b1120 0%,#111827 55%,#0f172a 100%);color:#f8fafc;border:1.5px solid rgba(251,191,36,0.35);border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.75),0 0 0 1px rgba(251,191,36,0.12);overflow:hidden;padding:0;">
             <div class="modal-head"
                 style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#1e293b 100%);border-bottom:1.5px solid rgba(251,191,36,0.4);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;">
-                <div class="modal-title" style="color:#fbbf24;font-weight:900;font-size:17px;letter-spacing:0.2px;display:flex;align-items:center;gap:10px;">
+                <div class="modal-title"
+                    style="color:#fbbf24;font-weight:900;font-size:17px;letter-spacing:0.2px;display:flex;align-items:center;gap:10px;">
                     <span>👥</span>
                     <span>کارمەندان و بەشەکانی هاتووچۆ</span>
                 </div>
@@ -6008,19 +6019,19 @@
                     style="display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:end;background:rgba(30,41,59,0.75);padding:16px;border-radius:12px;border:1px solid rgba(251,191,36,0.25);box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);">
                     <div>
                         <label for="staffUserSelect"
-                            style="display:block;font-weight:800;font-size:13px;color:#fbbf24;margin-bottom:6px;">ناوی کارمەند (ئارەزوومەندانە)</label>
+                            style="display:block;font-weight:800;font-size:13px;color:#fbbf24;margin-bottom:6px;">ناوی
+                            کارمەند (ئارەزوومەندانە)</label>
                         <input type="text" id="staffUserSelect" list="staffUserDatalist" autocomplete="off"
-                            placeholder="بنووسە یان هەڵبژێرە..." oninput="renderStaffTable()"
-                            class="df-input c4-kurd"
+                            placeholder="بنووسە یان هەڵبژێرە..." oninput="renderStaffTable()" class="df-input c4-kurd"
                             style="width:100%;height:42px;padding:0 12px;background:#0f172a;color:#f8fafc;border:1.5px solid #334155;border-radius:8px;font-size:13.5px;outline:none;">
                         <datalist id="staffUserDatalist"></datalist>
                     </div>
                     <div>
                         <label for="staffPlaceSelect"
-                            style="display:block;font-weight:800;font-size:13px;color:#fbbf24;margin-bottom:6px;">شوێنی کارکردن (ئارەزوومەندانە)</label>
+                            style="display:block;font-weight:800;font-size:13px;color:#fbbf24;margin-bottom:6px;">شوێنی
+                            کارکردن (ئارەزوومەندانە)</label>
                         <input type="text" id="staffPlaceSelect" list="staffPlaceDatalist" autocomplete="off"
-                            placeholder="بنووسە یان هەڵبژێرە..." oninput="renderStaffTable()"
-                            class="df-input c4-kurd"
+                            placeholder="بنووسە یان هەڵبژێرە..." oninput="renderStaffTable()" class="df-input c4-kurd"
                             style="width:100%;height:42px;padding:0 12px;background:#0f172a;color:#f8fafc;border:1.5px solid #334155;border-radius:8px;font-size:13.5px;outline:none;">
                         <datalist id="staffPlaceDatalist">
                             <option value="لێدراوەکان"></option>
@@ -10245,6 +10256,7 @@
             } else if (!isNaN(numM) && numM >= 5000 && (isNaN(numK) || numK < 1000)) {
                 valKashfFee = String(numM);
                 valModel = (!isNaN(numK) && numK >= 1950 && numK <= 2045) ? String(numK) : '0';
+...[truncated for diff preview]
             }
 
             const reportHtml = `
