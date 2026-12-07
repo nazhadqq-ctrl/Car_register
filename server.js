@@ -4483,6 +4483,52 @@ app.post('/api/system/check-update', async (req, res) => {
     }
 });
 
+// ─── INTERNET TODAY DATE (Asia/Baghdad) ──────────────────────────────────
+app.get('/api/internet-date', async (req, res) => {
+    const formatBaghdadDate = (d) => new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Baghdad',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).format(d);
+
+    try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+            const r = await fetch('https://timeapi.io/api/time/current/zone?timeZone=Asia/Baghdad', { signal: controller.signal });
+            clearTimeout(timer);
+            if (r.ok) {
+                const data = await r.json();
+                if (data && data.year && data.month && data.day) {
+                    const iso = `${data.year}-${String(data.month).padStart(2, '0')}-${String(data.day).padStart(2, '0')}`;
+                    return res.json({ success: true, date: iso, source: 'internet' });
+                }
+            }
+        } catch (_) {
+            clearTimeout(timer);
+        }
+
+        const c2 = new AbortController();
+        const t2 = setTimeout(() => c2.abort(), 2500);
+        try {
+            const r2 = await fetch('https://www.google.com', { method: 'HEAD', signal: c2.signal });
+            clearTimeout(t2);
+            const hdrDate = r2.headers.get('date');
+            if (hdrDate) {
+                const parsed = new Date(hdrDate);
+                if (!isNaN(parsed.getTime())) {
+                    return res.json({ success: true, date: formatBaghdadDate(parsed), source: 'internet' });
+                }
+            }
+        } catch (_) {
+            clearTimeout(t2);
+        }
+    } catch (_) {}
+
+    return res.json({ success: true, date: formatBaghdadDate(new Date()), source: 'local-fallback' });
+});
+
 // ─── START SERVER (LOOPBACK-BOUND IPv4 + IPv6 FOR ZERO-DELAY LOCALHOST) ──
 httpServer = app.listen(PORT, HOST, () => {
     console.log(`🛡️ TrafficCheck Secure Server running on http://${HOST}:${PORT}`);

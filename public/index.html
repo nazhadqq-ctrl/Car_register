@@ -8956,7 +8956,8 @@
             if (dfDEl) dfDEl.disabled = false;
 
             setVal('dfTo', 'هاتووچۆی پارێزگای سلێمانی');
-            setVal('dfDD', new Date().toISOString().slice(0, 10));
+            setVal('dfDD', getTodayDateCached());
+            syncInternetTodayDate();
             // Keep dfE (بەڕادی هاتووچۆ) intact - never clear on reset
             const curBarad = document.getElementById('dfE') ? document.getElementById('dfE').value : '';
             if (curBarad) setVal('dfE', curBarad);
@@ -9073,6 +9074,33 @@
         }
 
         // ─── VOID / EVENT: BARCODE SCANNER LOOKUP IN TAQEGA.DBO.VA ─────────
+        let __cachedInternetTodayDate = null;
+        function getTodayDateCached() {
+            if (__cachedInternetTodayDate) return __cachedInternetTodayDate;
+            try {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Baghdad',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).format(new Date());
+            } catch (_) {
+                return new Date().toISOString().slice(0, 10);
+            }
+        }
+        async function syncInternetTodayDate() {
+            try {
+                const res = await fetch('/api/internet-date', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.success && data.date) {
+                    __cachedInternetTodayDate = data.date;
+                    const el = document.getElementById('dfDD');
+                    if (el) el.value = data.date;
+                }
+            } catch (_) {}
+        }
+
         async function onBarcodeVAChange() {
             const input = document.getElementById('dfBarcodeVA');
             if (!input) return;
@@ -9206,7 +9234,9 @@
                 set('dfBB', d.BB || '');
                 set('dfCC', d.CC || 0);
                 set('dfJJ', d.JJ || '0');
-                if (d.DD) set('dfDD', new Date(d.DD).toISOString().slice(0, 10));
+                // Never overwrite dfDD with VA/T1 record date; always keep today's internet date
+                set('dfDD', getTodayDateCached());
+                syncInternetTodayDate();
 
                 // 3. CHECK HIJZ (گلدانەوە / حجز) -> DISABLE SAVE BUTTON UNTIL NEXT CLEAN SEARCH
                 if (r.isHijz) {
@@ -9369,9 +9399,9 @@
             } else {
                 set('dfJJ', r.JJ || '0');
             }
-            if (r.DD) {
-                set('dfDD', new Date(r.DD).toISOString().slice(0, 10));
-            }
+            // Never overwrite dfDD with fetched record date; always keep today's internet date
+            set('dfDD', getTodayDateCached());
+            syncInternetTodayDate();
         }
 
         async function dfSearchCar() {

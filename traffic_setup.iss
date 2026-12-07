@@ -6,7 +6,7 @@
 #define MyAppVersion "2.0.0"
 #define MyAppPublisher "Traffic Police Directorate - Sulaymaniyah"
 #define MyAppExeName "TrafficCheck.exe"
-#define SourceDir "C:\Users\Nazha\Desktop\TrafficCheck_Setup"
+#define SourceDir "c:\Users\Nazha\.gemini\antigravity-ide\scratch\Car_register"
 #define NodeExePath "C:\Program Files\nodejs\node.exe"
 
 [Setup]
