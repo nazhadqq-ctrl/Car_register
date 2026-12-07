@@ -12,6 +12,7 @@ const { exec } = require('child_process');
 
 const ALLOWED_GITHUB_HOSTS = new Set([
   'raw.githubusercontent.com',
+  'api.github.com',
   'objects.githubusercontent.com'
 ]);
 
@@ -186,8 +187,14 @@ async function checkForUpdates(force = false) {
   let remoteGitHubVer = null;
 
   try {
-    const verUrl = `${BASE_RAW_URL}/version.json?t=${Date.now()}`;
-    const verData = await fetchUrl(verUrl, 7000);
+    let verData = null;
+    try {
+      const apiVerUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/version.json?ref=${BRANCH}&t=${Date.now()}`;
+      verData = await fetchUrl(apiVerUrl, 10000);
+    } catch (_) {
+      const verUrl = `${BASE_RAW_URL}/version.json?t=${Date.now()}`;
+      verData = await fetchUrl(verUrl, 10000);
+    }
     remoteGitHubVer = JSON.parse(verData.toString('utf8'));
     const gitHubBuild = parseInt(remoteGitHubVer.build, 10) || 0;
 
