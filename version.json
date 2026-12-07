@@ -1,8 +1,8 @@
 {
-  "version": "2.3.2",
-  "build": 232,
+  "version": "2.3.3",
+  "build": 233,
   "developer": "نەژاد قادر محەمەد",
-  "description": "چاککردنی تاگی HTMLـی خانەی ژمارەی شاسی (dfR)",
-  "lastSha": "v2.3.2",
+  "description": "پاککردنەوەی تەواوەتی تاگی دووبارەبووی خانەی ژمارەی شاسی (dfR)",
+  "lastSha": "v2.3.3",
   "releaseDate": "2026-12-07"
 }
