@@ -5027,7 +5027,7 @@
             <h3>🔍 گەڕانی وورد و فرە-مەرجی (یوزەری بەکارهێنەر + بەرواری ئەمڕۆ)</h3>
             <div class="search-row">
                 <input type="text" id="advQ" class="s-input c4-kurd" placeholder="دەقی گەڕان بنووسە..." <input
-                    type="text" id="advQ" class="s-input c4-kurd"
+                    type="text" id="advQ" class="s-input c4-kurd" <input type="text" id="advQ" class="s-input c4-kurd"
                     placeholder="بگەڕێ بەپێی تابلۆ، شاسی، خاوەن، مۆدێل، ڕەنگ..." autocomplete="off">
                 <select id="advField" class="s-select">
                     <option value="">هەموو خانەکان</option>
@@ -9099,7 +9099,7 @@
                     const el = document.getElementById('dfDD');
                     if (el) el.value = data.date;
                 }
-            } catch  (_)  { }
+            } catch (_) { }
         }
 
         async function onBarcodeVAChange() {
@@ -10896,6 +10896,13 @@
                 try {
                     printFrame.contentWindow.focus();
                     printFrame.contentWindow.print();
+                    setTimeout(() => {
+                        const bcEl = document.getElementById('dfBarcodeVA');
+                        const regModal = document.getElementById('modalRegister');
+                        if (bcEl && regModal && regModal.style.display !== 'none') {
+                            bcEl.focus();
+                        }
+                    }, 150);
                 } catch (err) {
                     console.error('Silent iframe print fallback:', err);
                     const fallbackWin = window.open('', '_blank');
@@ -11601,6 +11608,13 @@
                 try {
                     printFrame.contentWindow.focus();
                     printFrame.contentWindow.print();
+                    setTimeout(() => {
+                        const bcEl = document.getElementById('dfBarcodeVA');
+                        const regModal = document.getElementById('modalRegister');
+                        if (bcEl && regModal && regModal.style.display !== 'none') {
+                            bcEl.focus();
+                        }
+                    }, 150);
                 } catch (err) {
                     console.error('Silent iframe print fallback:', err);
                     const win = window.open('', '_blank');
@@ -11802,8 +11816,7 @@
                 if (d.success) {
                     showToast('✅ ' + (d.message || 'نیشانەی حجز بە سەرکەوتوویی لەسەر سوارڕەوەکە دانرا'));
                     closeOverlay('modalHijzAdd');
-                    if (typeof fetchStats === 'function') fetchStats();
-                    if (typeof fetchDashboardStats === 'function') fetchDashboardStats();
+                    if (typeof loadStats === 'function') loadStats();
                 } else {
                     alert('⚠️ هەڵە لە تۆمارکردنی حجز: ' + (d.error || 'نەتوانرا تۆمار بکرێت'));
                 }
@@ -13712,7 +13725,7 @@
             } else if (currentTodayGridCategory === 'raport') {
                 openRaportPage();
             } else if (currentTodayGridCategory === 'hijz') {
-                openHijzModal();
+                openHijzAddModal();
             }
         }
 
@@ -14650,7 +14663,6 @@
         setTimeout(loadSystemVersion, 500);
         setTimeout(initRegisterTheme, 300);
         setTimeout(initRaportTheme, 300);
-        initRaportT();
     </script>
 </body>
 

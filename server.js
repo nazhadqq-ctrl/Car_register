@@ -3223,8 +3223,8 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
         const pool = await getPool();
         const cleanBc = rawBarcode.replace(/\s+/g, '').toUpperCase();
         const decodedBc = decodeKurdishBarcode(rawBarcode);
-        const bcLike = '%' + cleanBc + '%';
-        const decLike = '%' + decodedBc + '%';
+        const bcLike = '%' + escapeLike(cleanBc) + '%';
+        const decLike = '%' + escapeLike(decodedBc) + '%';
 
         // 1. Query [Taqega].[dbo].[VA] by Barcod, NN, Psulla, auto_no, or shassy
         const reqVA = pool.request()
@@ -4448,7 +4448,7 @@ function restartServerProcess() {
     }
 }
 
-app.post('/api/system/check-update', async (req, res) => {
+app.post('/api/system/check-update', requireAuth, async (req, res) => {
     try {
         const isForce = req.body && !!req.body.force;
         const currentUser = req.session?.user;
