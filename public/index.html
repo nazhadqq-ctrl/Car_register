@@ -5022,6 +5022,132 @@
 
     <!-- ══ SEARCH PAGE ═══════════════════════════════════════════════════ -->
     <div class="page" id="page-search">
+        <style>
+            #page-search {
+                background: linear-gradient(160deg, #070b14 0%, #0f172a 55%, #111827 100%);
+                min-height: calc(100vh - 110px);
+                padding: 18px 20px;
+                border-radius: 14px;
+                color: #e2e8f0;
+            }
+
+            #page-search .search-box {
+                background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+                border: 1.5px solid rgba(245, 158, 11, 0.35);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+                border-radius: 14px;
+                padding: 18px 20px;
+            }
+
+            #page-search .search-box h3 {
+                color: #fbbf24;
+                font-size: 17px;
+                font-weight: 800;
+                margin-bottom: 12px;
+                text-shadow: 0 1px 8px rgba(251, 191, 36, 0.25);
+            }
+
+            #page-search .s-input,
+            #page-search .s-select {
+                background: #0b1120;
+                color: #f8fafc;
+                border: 1.5px solid #334155;
+                border-radius: 9px;
+            }
+
+            #page-search .s-input:focus,
+            #page-search .s-select:focus {
+                border-color: #38bdf8;
+                box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+            }
+
+            #page-search .btn-search {
+                background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+                color: #0b1120;
+                font-weight: 900;
+                border: none;
+                border-radius: 9px;
+                box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+            }
+
+            #page-search .result-wrap {
+                background: #0f172a;
+                border: 1.5px solid #1e293b;
+                border-radius: 14px;
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+                margin-top: 16px;
+                overflow: hidden;
+            }
+
+            #page-search .result-head {
+                background: linear-gradient(90deg, #111827 0%, #1e293b 100%);
+                border-bottom: 1.5px solid rgba(245, 158, 11, 0.25);
+                padding: 12px 18px;
+            }
+
+            #page-search .result-title {
+                color: #fbbf24;
+                font-weight: 800;
+            }
+
+            #page-search .result-count {
+                background: rgba(56, 189, 248, 0.15);
+                color: #38bdf8;
+                border: 1px solid rgba(56, 189, 248, 0.35);
+            }
+
+            #page-search .table-wrap {
+                overflow-x: scroll !important;
+                overflow-y: scroll !important;
+                max-height: 60vh;
+                scrollbar-width: auto;
+                scrollbar-color: #f59e0b #0b1120;
+            }
+
+            #page-search .table-wrap::-webkit-scrollbar {
+                width: 12px;
+                height: 12px;
+            }
+
+            #page-search .table-wrap::-webkit-scrollbar-track {
+                background: #0b1120;
+                border-radius: 6px;
+            }
+
+            #page-search .table-wrap::-webkit-scrollbar-thumb {
+                background: linear-gradient(135deg, #d97706, #f59e0b);
+                border-radius: 6px;
+                border: 2px solid #0b1120;
+            }
+
+            #page-search .table-wrap table {
+                min-width: 1150px;
+                color: #e2e8f0;
+            }
+
+            #page-search .table-wrap thead th {
+                position: sticky;
+                top: 0;
+                z-index: 2;
+                background: #1e293b;
+                color: #fbbf24;
+                border-bottom: 2px solid #334155;
+                white-space: nowrap;
+            }
+
+            #page-search .table-wrap tbody tr {
+                background: #0f172a;
+                border-bottom: 1px solid #1e293b;
+            }
+
+            #page-search .table-wrap tbody tr:hover {
+                background: #1e293b;
+            }
+
+            #page-search .empty-box {
+                color: #94a3b8;
+            }
+        </style>
         <div class="search-box">
             <h3>🔍 گەڕانی ئوتومبێل</h3>
             <h3>🔍 گەڕانی وورد و فرە-مەرجی (یوزەری بەکارهێنەر + بەرواری ئەمڕۆ)</h3>
@@ -9096,7 +9222,7 @@
                 const data = await res.json();
                 if (data && data.success && data.date) {
                     __cachedInternetTodayDate = data.date;
-                    const el = document.getElementById('dfDD');
+                    const l = ocument.getElementById('dfDD');
                     if (el) el.value = data.date;
                 }
             } catch (_) { }
@@ -10236,6 +10362,56 @@
             if (dfIsPrintingInspection) {
                 console.warn('Print already in progress, debounced.');
                 return;
+            }
+            dfIsPrintingInspection = true;
+            setTimeout(() => { dfIsPrintingInspection = false; }, 2500);
+
+            let rData = overrideRecord;
+            if (!rData) {
+                const pForm = getFormPayload();
+                const plate = (pForm.A || '').trim();
+                const tablo = (pForm.B || '').trim();
+                const bash = (pForm.C || '').trim();
+
+                if (!plate || !tablo || !bash) {
+                    showToast('⚠️ تکایە دڵنیابە لە پڕکردنەوەی (ژمارەی ئوتومبێل + تابلۆ/پارێزگا + بەش) پێش چاپکردن', true);
+                    const regAlert = document.getElementById('regAlert');
+                    if (regAlert) {
+                        regAlert.innerHTML = `<div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;margin-bottom:4px;"><span>⚠️ تکایە دڵنیابە لە پڕکردنەوەی (ژمارەی ئوتومبێل + تابلۆ/پارێزگا + بەش) پێش چاپکردن</span><button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#92400e;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button></div>`;
+                    }
+                    return;
+                }
+
+                // Verify strictly against database query: plate + tablo + bash + today's date
+                try {
+                    const queryUrl = `/api/register/print-record?plate=${encodeURIComponent(plate)}&tablo=${encodeURIComponent(tablo)}&bash=${encodeURIComponent(bash)}`;
+                    const res = await fetch(queryUrl);
+                    const data = await res.json();
+                    const rec = (data && data.record) ? data.record : (data && data.id ? data : null);
+
+                    if (!res.ok || !rec) {
+                        const msg = (data && (data.error || data.message)) || '⚠️ ئەم ئوتومبێلە بەرواری ئەمڕۆی لە سیستەم تۆمار نەکراوە! مەرجی چاپکردن ئەوەیە (ژمارەی ئوتومبێل + بەش + پارێزگا + بەرواری ئەمڕۆ) لە داتابەیس تۆمارکرابێت.';
+                        showToast(msg, true);
+                        const regAlert = document.getElementById('regAlert');
+                        if (regAlert) {
+                            regAlert.innerHTML = `<div class="alert-box alert-danger" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fee2e2;border:1.5px solid #ef4444;color:#991b1b;margin-bottom:4px;"><span>⚠️ ${msg}</span><button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#991b1b;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button></div>`;
+                        }
+                        return;
+                    }
+                    rData = rec;
+                    // Populate registration fields so that printing before manual search loads the full vehicle info
+                    populateRegistrationFields(rec, plate, tablo, bash);
+                    loadedVehicleId = rec.id || null;
+                    setSaveButtonState(false, 'ئەم ئۆتۆمبێلە ئەمڕۆ تۆمارکراوە');
+                    setPrintButtonState(true);
+                } catch (err) {
+                    console.error('Print query error:', err);
+                    showToast('⚠️ کێشەی پەیوەندی لە کاتی هێنانی داتای چاپی ئەمڕۆ', true);
+                    return;
+                }
+            }
+
+            const p = rData;
             }
             dfIsPrintingInspection = true;
             setTimeout(() => { dfIsPrintingInspection = false; }, 2500);
@@ -12809,8 +12985,8 @@
 
         function buildTable(rows) {
             const head = `<thead><tr>
-        <th>پلێت</th><th>جۆر</th><th>مۆدێل</th><th>ڕەنگ</th>
-        <th>ساڵ</th><th>شاسی</th><th>خاوەن</th><th>پارێزگا</th><th>بەروار</th><th>چاپ</th>
+        <th>چاپ</th><th>پلێت</th><th>جۆر</th><th>مۆدێل</th><th>ڕەنگ</th>
+        <th>ساڵ</th><th>شاسی</th><th>خاوەن</th><th>ژمارەی مۆبایل</th><th>پارێزگا</th><th>بەروار</th>
     </tr></thead>`;
             const body = rows.map(r => {
                 const safeType = escapeHtml(r.type || '-');
@@ -12820,16 +12996,17 @@
                 const date = r.date ? new Date(r.date).toLocaleDateString('ar-IQ') : '-';
                 const safeId = Number(r.id) || 0;
                 return `<tr onclick="showDetail(${safeId})">
+            <td><button type="button" onclick="event.stopPropagation(); printRowRDLC('${escapeHtml(r.plateNo || '').replace(/'/g, "\\'")}', '${escapeHtml(r.province || '').replace(/'/g, "\\'")}', '${escapeHtml(r.type || '').replace(/'/g, "\\'")}')" style="padding:4px 10px;border-radius:6px;border:none;background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;font-weight:700;cursor:pointer;font-size:12px;">🖨️ چاپ</button></td>
             <td><strong>${escapeHtml(r.plateNo || '-')}</strong></td>
             <td>${badge}</td>
             <td>${escapeHtml(r.model || '-')}</td>
             <td>${escapeHtml(r.color || '-')}</td>
             <td>${escapeHtml(r.year || '-')}</td>
-            <td><strong style="color:var(--primary);">${escapeHtml(r.chassis || '-')}</strong></td>
+            <td><strong style="color:#38bdf8;">${escapeHtml(r.chassis || '-')}</strong></td>
             <td>${escapeHtml(r.owner || '-')}</td>
+            <td dir="ltr" style="text-align:center;font-weight:700;color:#fbbf24;">${escapeHtml(r.mobile || '-')}</td>
             <td>${escapeHtml(r.province || '-')}</td>
             <td>${escapeHtml(date)}</td>
-            <td><button type="button" onclick="event.stopPropagation(); printRowRDLC('${escapeHtml(r.plateNo || '').replace(/'/g, "\\'")}', '${escapeHtml(r.province || '').replace(/'/g, "\\'")}', '${escapeHtml(r.type || '').replace(/'/g, "\\'")}')" style="padding:4px 10px;border-radius:6px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;font-size:12px;">🖨️ چاپ</button></td>
         </tr>`;
             }).join('');
             return `<table>${head}<tbody>${body}</tbody></table>`;
@@ -14580,8 +14757,7 @@
                         } catch (e) { }
                         reloadAttempts++;
                         if (reloadAttempts < 25) {
-                            setTimeout(checkAndReload, 800);
-                        } else {
+                            setTimeout(checkAndReload, 800                } else {
                             window.location.reload();
                         }
                     };
