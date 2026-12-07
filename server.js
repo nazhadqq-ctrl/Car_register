@@ -3266,7 +3266,16 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
                 OR NN LIKE @bcLike
                 OR NN LIKE @decLike
             )
-            ORDER BY id DESC
+            ORDER BY
+                CASE
+                    WHEN Barcod = @bc OR UPPER(REPLACE(Barcod, ' ', '')) = @bcClean OR UPPER(REPLACE(Barcod, ' ', '')) = @bcDecoded THEN 0
+                    WHEN NN = @bc OR UPPER(REPLACE(NN, ' ', '')) = @bcClean OR UPPER(REPLACE(NN, ' ', '')) = @bcDecoded THEN 1
+                    WHEN CAST(Psulla AS nvarchar(50)) = @bc OR CAST(Psulla AS nvarchar(50)) = @bcClean OR CAST(Psulla AS nvarchar(50)) = @bcDecoded THEN 2
+                    WHEN shassy = @bc OR REPLACE(shassy, ' ', '') = @bcClean OR REPLACE(shassy, ' ', '') = @bcDecoded THEN 3
+                    WHEN auto_no = @bc OR REPLACE(auto_no, ' ', '') = @bcClean OR REPLACE(auto_no, ' ', '') = @bcDecoded THEN 4
+                    ELSE 5
+                END,
+                id DESC
         `;
 
         const rVA = await reqVA.query(qVA);
@@ -3307,7 +3316,15 @@ app.get('/api/register/find-va-barcode', requireAuth, async (req, res) => {
                     OR KK LIKE @bcLike
                     OR KK LIKE @decLike
                 )
-                ORDER BY id DESC
+                ORDER BY
+                    CASE
+                        WHEN HH = @bc OR UPPER(REPLACE(HH, ' ', '')) = @bcClean OR REPLACE(HH, ' ', '') = @bcDecoded THEN 0
+                        WHEN KK = @bc OR UPPER(REPLACE(KK, ' ', '')) = @bcClean OR REPLACE(KK, ' ', '') = @bcDecoded THEN 1
+                        WHEN R = @bc OR REPLACE(R, ' ', '') = @bcClean OR REPLACE(R, ' ', '') = @bcDecoded THEN 2
+                        WHEN A = @bc OR REPLACE(A, ' ', '') = @bcClean OR REPLACE(A, ' ', '') = @bcDecoded THEN 3
+                        ELSE 4
+                    END,
+                    id DESC
             `;
 
             const rT1 = await reqT1.query(qT1);
