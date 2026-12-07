@@ -9803,12 +9803,19 @@
                     }
                     loadStats();
 
-                    // Auto-print inspection form immediately upon registration
+                    // Auto-print inspection form immediately upon registration, then clear form & focus barcode
                     const autoPrintCheck = document.getElementById('dfAutoPrintCheck');
                     if (!autoPrintCheck || autoPrintCheck.checked) {
-                        setTimeout(() => {
-                            dfPrintInspection();
+                        setTimeout(async () => {
+                            await dfPrintInspection();
+                            dfResetNew();
+                            const bcEl = document.getElementById('dfBarcodeVA');
+                            if (bcEl) { bcEl.focus(); bcEl.select(); }
                         }, 300);
+                    } else {
+                        dfResetNew();
+                        const bcEl = document.getElementById('dfBarcodeVA');
+                        if (bcEl) { bcEl.focus(); bcEl.select(); }
                     }
                 } else {
                     setPrintButtonState(false);
