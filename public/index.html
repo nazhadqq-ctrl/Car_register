@@ -9411,8 +9411,10 @@
                 }
                 const baradEl = document.getElementById('dfE');
                 if (baradEl) {
-                    baradEl.focus();
-                    baradEl.select();
+                    setTimeout(() => {
+                        baradEl.focus();
+                        baradEl.select();
+                    }, 80);
                 }
                 input.select();
             } catch (err) {
