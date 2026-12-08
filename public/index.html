@@ -5534,8 +5534,8 @@
                     <div class="df-row" style="width:100%;gap:8px;">
                         <span class="df-label">ژمارەی شاسی</span>
                         <input type="text" id="dfR" class="df-input df-cyan df-vin-font"
-                            style="flex:2.8;min-width:380px;height:29px;" maxlength="50"
-                            placeholder="ژمارەی شاسی (ئینگلیزی ١٧ پیت یان کوردی سۆرانی و ژمارە)"
+                            style="flex:2.8;min-width:380px;height:29px;" maxlength="150"
+                            placeholder="ژمارەی شاسی"
                             oninput="this.value = this.value.toUpperCase(); updateKeyLength();" required>
 
                         <input type="text" id="dfKeyLength" class="df-input df-vin-font"
@@ -7448,8 +7448,8 @@
                     if (e.target.id === 'dfA' || e.target.id === 'dupPlateInput' || e.target.id === 'rapA' || e.target.id === 'gomrgSearchCarN' || e.target.id === 'gomrgCarN' || e.target.id === 'rapSearchCarNo') {
                         converted = converted.replace(/[^A-Z0-9 ]/g, '');
                     } else if (e.target.id === 'dfR') {
-                        // Chassis / VIN: allow English uppercase alphanumeric OR Kurdish Sorani + numbers
-                        converted = rawVal.replace(/[^A-Za-z0-9\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF \-\/\*]/g, '').toUpperCase().slice(0, 50);
+                        // Chassis / VIN: accept all text up to 150 chars
+                        converted = rawVal.toUpperCase().slice(0, 150);
                     } else if (e.target.id === 'rapG') {
                         // Report Chassis / VIN: strictly max 17 uppercase alphanumeric chars
                         converted = converted.replace(/[^A-Z0-9]/g, '').slice(0, 17);
@@ -9776,82 +9776,6 @@
                         setTimeout(() => el.classList.remove('df-invalid-shake'), 700);
                     }
                     return false;
-                }
-
-                if (f.id === 'dfR') {
-                    const hasKurdish = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(val);
-                    if (hasKurdish) {
-                        if (!/^[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z0-9\s\-\/\*]+$/.test(val.trim())) {
-                            const msg = `ژمارەی شاسی دەبێت تەنها پیتی کوردی سۆرانی، ئینگلیزی و ژمارە بێت`;
-                            showToast(`⛔ ${msg}`, true);
-                            if (el) {
-                                el.classList.add('df-invalid-shake');
-                                el.focus();
-                                setTimeout(() => el.classList.remove('df-invalid-shake'), 700);
-                            }
-                            return false;
-                        }
-                    } else {
-                        const vinClean = val.toUpperCase().replace(/\s+/g, '');
-                        if (vinClean.length !== 17) {
-                            const msg = `ژمارەی شاسی دەبێت بە تەواوی ١٧ پیت و ژمارە بێت (ئێستا ${vinClean.length} پیتە)`;
-                            showToast(`⛔ ${msg}`, true);
-                            const regAlert = document.getElementById('regAlert');
-                            if (regAlert) {
-                                regAlert.innerHTML = `
-                        <div class="alert-box alert-danger" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:6px;font-weight:800;font-size:15px;background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;box-shadow:0 2px 4px rgba(0,0,0,0.06);margin-bottom:12px;">
-                            <div style="display:flex;align-items:center;gap:10px;">
-                                <span style="font-size:22px;line-height:1;">⛔</span>
-                                <span>${msg}</span>
-                            </div>
-                            <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#991b1b;font-size:20px;font-weight:900;cursor:pointer;padding:2px 8px;border-radius:4px;line-height:1;" title="داخستن">✕</button>
-                        </div>
-                    `;
-                                regAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                            }
-                            if (el) {
-                                el.classList.add('df-invalid-shake');
-                                el.focus();
-                                if (el.select) el.select();
-                                setTimeout(() => el.classList.remove('df-invalid-shake'), 700);
-                            }
-                            return false;
-                        }
-                        if (/[IOQ]/i.test(vinClean)) {
-                            const msg = `ژمارەی شاسی نابێت پیتی (I, O, Q)ی تێدابێت بەپێی ستانداردی نێودەوڵەتی VIN`;
-                            showToast(`⛔ ${msg}`, true);
-                            const regAlert = document.getElementById('regAlert');
-                            if (regAlert) {
-                                regAlert.innerHTML = `
-                        <div class="alert-box alert-danger" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:6px;font-weight:800;font-size:15px;background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;box-shadow:0 2px 4px rgba(0,0,0,0.06);margin-bottom:12px;">
-                            <div style="display:flex;align-items:center;gap:10px;">
-                                <span style="font-size:22px;line-height:1;">⛔</span>
-                                <span>${msg}</span>
-                            </div>
-                            <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#991b1b;font-size:20px;font-weight:900;cursor:pointer;padding:2px 8px;border-radius:4px;line-height:1;" title="داخستن">✕</button>
-                        </div>
-                    `;
-                                regAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                            }
-                            if (el) {
-                                el.classList.add('df-invalid-shake');
-                                el.focus();
-                                if (el.select) el.select();
-                                setTimeout(() => el.classList.remove('df-invalid-shake'), 700);
-                            }
-                            return false;
-                        }
-                        if (!/^[A-HJ-NPR-Z0-9]{17}$/i.test(vinClean)) {
-                            const msg = `ژمارەی شاسی دەبێت تەنها پیتی ئینگلیزی و ژمارە (یان کوردی سۆرانی و ژمارە) بێت`;
-                            showToast(`⛔ ${msg}`, true);
-                            if (el) {
-                                el.classList.add('df-invalid-shake');
-                                el.focus();
-                                setTimeout(() => el.classList.remove('df-invalid-shake'), 700);
-                            }
-                            return false;
-                        }
-                    }
                 }
 
                 if (f.id === 'dfT') {
