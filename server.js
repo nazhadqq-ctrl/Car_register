@@ -4044,48 +4044,53 @@ app.put('/api/register/:id', requireAuth, async (req, res) => {
                             II=@II, JJ=@JJ, FF=@FF, GG=@GG, HH=@HH, KK=@KK
                         WHERE id = @id;
 
-                        DECLARE @bUpdated INT = 0;
+                        BEGIN TRY
+                            DECLARE @bUpdated INT = 0;
 
-                        IF (@origBc <> N'')
-                        BEGIN
-                            UPDATE T1_backup SET
-                                A=@A, B=@B, C=@C, D=@D, E=@E, F=@F, G=@G, H=@H, I=@I, J=@J,
-                                K=@K, L=@L, M=@M, N=@N, O=@O, P=@P, Q=@Q, R=@R, S=@S, T=@T,
-                                U=@U, V=@V, W=@W, X=@X, Y=@Y, Z=@Z, AA=@AA, BB=@BB, CC=@CC,
-                                II=@II, JJ=@JJ, FF=@FF, GG=@GG, HH=@HH, KK=@KK
-                            WHERE HH = @origBc OR KK = @origBc;
-                            SET @bUpdated = @@ROWCOUNT;
-                        END
+                            IF (@origBc <> N'')
+                            BEGIN
+                                UPDATE T1_backup SET
+                                    A=@A, B=@B, C=@C, D=@D, E=@E, F=@F, G=@G, H=@H, I=@I, J=@J,
+                                    K=@K, L=@L, M=@M, N=@N, O=@O, P=@P, Q=@Q, R=@R, S=@S, T=@T,
+                                    U=@U, V=@V, W=@W, X=@X, Y=@Y, Z=@Z, AA=@AA, BB=@BB, CC=@CC,
+                                    II=@II, JJ=@JJ, FF=@FF, GG=@GG, HH=@HH, KK=@KK
+                                WHERE HH = @origBc OR KK = @origBc;
+                                SET @bUpdated = @@ROWCOUNT;
+                            END
 
-                        IF (@bUpdated = 0 AND @origR <> N'' AND @origR <> N'*')
-                        BEGIN
-                            UPDATE T1_backup SET
-                                A=@A, B=@B, C=@C, D=@D, E=@E, F=@F, G=@G, H=@H, I=@I, J=@J,
-                                K=@K, L=@L, M=@M, N=@N, O=@O, P=@P, Q=@Q, R=@R, S=@S, T=@T,
-                                U=@U, V=@V, W=@W, X=@X, Y=@Y, Z=@Z, AA=@AA, BB=@BB, CC=@CC,
-                                II=@II, JJ=@JJ, FF=@FF, GG=@GG, HH=@HH, KK=@KK
-                            WHERE UPPER(LTRIM(RTRIM(R))) = @origR
-                              AND (TRY_CONVERT(date, DD) = TRY_CONVERT(date, @origDD) OR TRY_CONVERT(date, EE) = TRY_CONVERT(date, @origDD));
-                            SET @bUpdated = @@ROWCOUNT;
-                        END
+                            IF (@bUpdated = 0 AND @origR <> N'' AND @origR <> N'*')
+                            BEGIN
+                                UPDATE T1_backup SET
+                                    A=@A, B=@B, C=@C, D=@D, E=@E, F=@F, G=@G, H=@H, I=@I, J=@J,
+                                    K=@K, L=@L, M=@M, N=@N, O=@O, P=@P, Q=@Q, R=@R, S=@S, T=@T,
+                                    U=@U, V=@V, W=@W, X=@X, Y=@Y, Z=@Z, AA=@AA, BB=@BB, CC=@CC,
+                                    II=@II, JJ=@JJ, FF=@FF, GG=@GG, HH=@HH, KK=@KK
+                                WHERE UPPER(LTRIM(RTRIM(R))) = @origR
+                                  AND (TRY_CONVERT(date, DD) = TRY_CONVERT(date, @origDD) OR TRY_CONVERT(date, EE) = TRY_CONVERT(date, @origDD));
+                                SET @bUpdated = @@ROWCOUNT;
+                            END
 
-                        IF (@bUpdated = 0 AND @origA <> N'')
-                        BEGIN
-                            UPDATE T1_backup SET
-                                A=@A, B=@B, C=@C, D=@D, E=@E, F=@F, G=@G, H=@H, I=@I, J=@J,
-                                K=@K, L=@L, M=@M, N=@N, O=@O, P=@P, Q=@Q, R=@R, S=@S, T=@T,
-                                U=@U, V=@V, W=@W, X=@X, Y=@Y, Z=@Z, AA=@AA, BB=@BB, CC=@CC,
-                                II=@II, JJ=@JJ, FF=@FF, GG=@GG, HH=@HH, KK=@KK
-                            WHERE A = @origA AND B = @origB AND C = @origC
-                              AND (TRY_CONVERT(date, DD) = TRY_CONVERT(date, @origDD) OR TRY_CONVERT(date, EE) = TRY_CONVERT(date, @origDD));
-                            SET @bUpdated = @@ROWCOUNT;
-                        END
+                            IF (@bUpdated = 0 AND @origA <> N'')
+                            BEGIN
+                                UPDATE T1_backup SET
+                                    A=@A, B=@B, C=@C, D=@D, E=@E, F=@F, G=@G, H=@H, I=@I, J=@J,
+                                    K=@K, L=@L, M=@M, N=@N, O=@O, P=@P, Q=@Q, R=@R, S=@S, T=@T,
+                                    U=@U, V=@V, W=@W, X=@X, Y=@Y, Z=@Z, AA=@AA, BB=@BB, CC=@CC,
+                                    II=@II, JJ=@JJ, FF=@FF, GG=@GG, HH=@HH, KK=@KK
+                                WHERE A = @origA AND B = @origB AND C = @origC
+                                  AND (TRY_CONVERT(date, DD) = TRY_CONVERT(date, @origDD) OR TRY_CONVERT(date, EE) = TRY_CONVERT(date, @origDD));
+                                SET @bUpdated = @@ROWCOUNT;
+                            END
 
-                        IF (@bUpdated = 0)
-                        BEGIN
-                            INSERT INTO T1_backup (A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, BB, CC, II, JJ, FF, GG, HH, DD, EE, KK)
-                            VALUES (@A, @B, @C, @D, @E, @F, @G, @H, @I, @J, @K, @L, @M, @N, @O, @P, @Q, @R, @S, @T, @U, @V, @W, @X, @Y, @Z, @AA, @BB, @CC, @II, @JJ, @FF, @GG, @HH, @origDD, GETDATE(), @KK);
-                        END
+                            IF (@bUpdated = 0)
+                            BEGIN
+                                INSERT INTO T1_backup (A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, AA, BB, CC, II, JJ, FF, GG, HH, DD, EE, KK)
+                                VALUES (@A, @B, @C, @D, @E, @F, @G, @H, @I, @J, @K, @L, @M, @N, @O, @P, @Q, @R, @S, @T, @U, @V, @W, @X, @Y, @Z, @AA, @BB, @CC, @II, @JJ, @FF, @GG, @HH, @origDD, GETDATE(), @KK);
+                            END
+                        END TRY
+                        BEGIN CATCH
+                            -- Do not fail T1 update if T1_backup sync fails
+                        END CATCH;
 
                         COMMIT TRANSACTION;
                     END TRY
