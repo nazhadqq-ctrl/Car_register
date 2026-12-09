@@ -5352,7 +5352,7 @@
                         <span class="df-label">تابلۆی</span>
                         <div class="df-combobox" id="dfBWrapper" style="width:220px;">
                             <input type="text" id="dfB" class="df-input c4-kurd df-combo-input" autocomplete="off"
-                                value="" placeholder="تابلۆ..." title="تەنها لە لیستی فەرمی تابلۆکان قبوڵ دەکرێت">
+                                value="سلێمانی" placeholder="تابلۆ..." title="دەتوانیت بە نووسین یان بە هەڵبژاردن پڕی بکەیتەوە">
                             <button type="button" class="df-combo-btn" id="dfBBtn" tabindex="-1"
                                 title="بینینی هەموو تابلۆکان">▼</button>
                             <div class="df-combo-menu" id="dfBMenu"></div>
@@ -5361,7 +5361,7 @@
                         <span class="df-label">بەش</span>
                         <div class="df-combobox" id="dfCWrapper" style="width:125px;">
                             <input type="text" id="dfC" class="df-input c4-kurd df-combo-input" autocomplete="off"
-                                value="" placeholder="بەش..." title="هەڵبژاردنی بەش">
+                                value="تایبەت" placeholder="بەش..." title="هەڵبژاردنی بەش">
                             <button type="button" class="df-combo-btn" id="dfCBtn" tabindex="-1"
                                 title="بینینی هەموو بەشەکان">▼</button>
                             <div class="df-combo-menu" id="dfCMenu"></div>
@@ -7637,7 +7637,7 @@
                         }
                         return `<div class="df-combo-item" data-value="${item}" data-index="${idx}">${textHtml}</div>`;
                     }).join('');
-                    activeComboIndex = matches.length > 0 ? 0 : -1;
+                    activeComboIndex = -1;
                     updateActiveItem();
                 }
                 menu.style.display = 'block';
@@ -7687,7 +7687,7 @@
                     return;
                 }
 
-                // Exact match?
+                // Exact match? Normalize to official spelling, otherwise keep user's typed text freely
                 const exactMatch = PARZ_ITEMS.find(p => normKu(p) === normKu(currentVal));
                 if (exactMatch) {
                     input.value = exactMatch;
@@ -7696,16 +7696,7 @@
                     return;
                 }
 
-                // Single unique prefix match?
-                const prefixMatches = PARZ_ITEMS.filter(p => normKu(p).startsWith(normKu(currentVal)));
-                if (prefixMatches.length === 1) {
-                    input.value = prefixMatches[0];
-                    lastValidTablo = prefixMatches[0];
-                    input.classList.remove('df-invalid-shake');
-                    return;
-                }
-
-                // Allow user typed custom text ("با بە نووسین یان هەڵبژاردنی بۆ بکەن")
+                // Free text mode: allow whatever the user typed without overwriting
                 lastValidTablo = currentVal;
                 input.classList.remove('df-invalid-shake');
             }
@@ -7872,7 +7863,7 @@
                         }
                         return `<div class="df-combo-item" data-value="${item}" data-index="${idx}">${textHtml}</div>`;
                     }).join('');
-                    activeBashIndex = matches.length > 0 ? 0 : -1;
+                    activeBashIndex = -1;
                     updateActiveItem();
                 }
                 menu.style.display = 'block';
@@ -9076,10 +9067,10 @@
 
             setVal('dfBarcodeVA', '');
             setVal('dfA', '');
-            setVal('dfB', '');
-            if (typeof setTabloValue === 'function') setTabloValue('');
-            setVal('dfC', '');
-            if (typeof setBashValue === 'function') setBashValue('');
+            setVal('dfB', 'سلێمانی');
+            if (typeof setTabloValue === 'function') setTabloValue('سلێمانی');
+            setVal('dfC', 'تایبەت');
+            if (typeof setBashValue === 'function') setBashValue('تایبەت');
 
             // Set inspection place based on active place and keep editable
             setVal('dfD', getActivePlace());
@@ -9560,19 +9551,21 @@
         }
 
         // ─── VOID: CLEAR ALL REGISTRATION DATA BEFORE SEARCHING ─────────
-        function dfClearBeforeSearch(keepPlate = '', keepTablo = '', keepBash = '', keepChassis = '') {
+        function dfClearBeforeSearch(keepPlate = '', keepTablo = 'سلێمانی', keepBash = 'تایبەت', keepChassis = '') {
             dfResetNew();
             const setVal = (id, val) => {
                 const el = document.getElementById(id);
                 if (el) el.value = val;
             };
             setVal('dfBarcodeVA', '');
+            const finalTablo = (keepTablo || '').trim() || 'سلێمانی';
+            const finalBash = (keepBash || '').trim() || 'تایبەت';
+            setVal('dfB', finalTablo);
+            if (typeof setTabloValue === 'function') setTabloValue(finalTablo);
+            setVal('dfC', finalBash);
+            if (typeof setBashValue === 'function') setBashValue(finalBash);
             if (keepPlate) {
                 setVal('dfA', keepPlate);
-                setVal('dfB', keepTablo || '');
-                if (typeof setTabloValue === 'function') setTabloValue(keepTablo || '');
-                setVal('dfC', keepBash || '');
-                if (typeof setBashValue === 'function') setBashValue(keepBash || '');
             } else if (keepChassis) {
                 setVal('dfR', keepChassis);
                 updateKeyLength();
@@ -9581,8 +9574,8 @@
 
         async function dfSearchCar() {
             const plate = document.getElementById('dfA').value.trim();
-            const tablo = document.getElementById('dfB').value.trim();
-            const bash = document.getElementById('dfC').value.trim();
+            const tablo = document.getElementById('dfB').value.trim() || 'سلێمانی';
+            const bash = document.getElementById('dfC').value.trim() || 'تایبەت';
             const chassis = document.getElementById('dfR').value.trim();
             const vaInput = document.getElementById('dfBarcodeVA');
             const bcVal = vaInput ? sanitizeEnglishBarcode(vaInput.value) : '';
@@ -9817,19 +9810,7 @@
                 }
             }
 
-            // Strict validation against parz table
-            const bVal = document.getElementById('dfB')?.value.trim();
-            if (bVal && PARZ_ITEMS.length > 0 && !PARZ_ITEMS.includes(bVal)) {
-                showToast(`⚠️ تابلۆی "${bVal}" لە لیستی فەرمی نییە و قبوڵ ناکرێت!`, true);
-                const bInput = document.getElementById('dfB');
-                if (bInput) {
-                    bInput.classList.add('df-invalid-shake');
-                    bInput.focus();
-                    setTimeout(() => bInput.classList.remove('df-invalid-shake'), 700);
-                }
-                return false;
-            }
-
+            // Free tablo input: accept either dropdown selection or custom typed text
             return true;
         }
 
