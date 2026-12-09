@@ -9162,8 +9162,32 @@
             closeRegAlert();
             dfResetNew();
             const elA = document.getElementById('dfA');
-            if (elA) elA.value = '';
+            if (elA) {
+                elA.value = '';
+                elA.focus();
+            }
             setPrintButtonState(false);
+            setUpdateBtnState(false);
+            setSaveButtonState(true);
+        }
+
+        // ─── VOID: SHOW DUPLICATE REGISTRATION ALERT BOX (CLOSING EMPTIES ALL FIELDS) ───
+        function showDuplicateRegistrationAlert(dateStr, userName) {
+            const safeDate = escapeHtml(dateStr || 'نەزانراو');
+            const cleanUser = (userName || '').trim();
+            const userStr = cleanUser ? ` لەلایەن: ${escapeHtml(cleanUser)}` : '';
+            const regAlert = document.getElementById('regAlert');
+            if (regAlert) {
+                regAlert.innerHTML = `
+                    <div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:4px;">
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span style="font-size:16px;line-height:1;">⛔</span>
+                            <span>ئەم ئوتومبێلە پێشتر تۆمارکراوە لە بەرواری (${safeDate})${userStr} — دوگمەی تۆمارکردن ناچالاک کرا تا گەڕانێکی تر</span>
+                        </div>
+                        <button type="button" onclick="closeAlreadyRegAlert()" style="background:transparent;border:none;color:#92400e;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن و بەتاڵکردنەوەی هەموو خانەکان">✕</button>
+                    </div>
+                `;
+            }
         }
 
         // ─── ENGLISH / BARCODE SANITIZER ─────────────────────────────────────
@@ -9385,22 +9409,11 @@
                 // 4. CHECK DUPLICATE (دووبارە لە T1) -> DISABLE SAVE BUTTON UNTIL NEXT CLEAN SEARCH
                 if (r.alreadyRegistered) {
                     const dateStr = r.date || 'نەزانراو';
-                    const userStr = r.user ? ` لەلایەن: ${r.user}` : '';
-                    showToast(`⚠️ ئەم ئۆتۆمبێلە پێشتر تۆمارکراوە لە بەرواری (${dateStr}) - دوگمەی تۆمارکردن ناچالاک کرا`, true);
+                    const dupUser = (r.user || (d && (d.GG || d.FF)) || '').trim();
+                    showToast(`⚠️ ئەم ئۆتۆمبێلە پێشتر تۆمارکراوە لە بەرواری (${dateStr})${dupUser ? ` لەلایەن: ${dupUser}` : ''} - دوگمەی تۆمارکردن ناچالاک کرا`, true);
                     setPrintButtonState(true);
                     setSaveButtonState(false, `ئەم ئۆتۆمبێلە پێشتر تۆمارکراوە لە بەرواری (${dateStr}) - تۆمارکردن ناچالاک کرا.`);
-                    const regAlert = document.getElementById('regAlert');
-                    if (regAlert) {
-                        regAlert.innerHTML = `
-                    <div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:4px;">
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            <span style="font-size:16px;line-height:1;">⛔</span>
-                            <span>ئەم ئوتومبێلە پێشتر تۆمارکراوە لە بەرواری (${dateStr})${userStr} — دوگمەی تۆمارکردن ناچالاک کرا تا گەڕانێکی تر</span>
-                        </div>
-                        <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#92400e;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button>
-                    </div>
-                `;
-                    }
+                    showDuplicateRegistrationAlert(dateStr, dupUser);
                     input.value = '';
                     input.focus();
                     return;
@@ -9632,57 +9645,26 @@
                 // ─── CHECK ALREADY REGISTERED IN T1 ───
                 if (r && (r.alreadyRegistered || r.source === 'T1')) {
                     const dateStr = r.date || (r.DD ? String(r.DD).slice(0, 10) : 'نەزانراو');
+                    const dupUser = (r.user || r.GG || r.FF || '').trim();
                     const isToday = !!r.isToday || (r.DD && new Date(r.DD).toDateString() === new Date().toDateString());
 
+                    loadedVehicleId = r.t1Id || (r.source === 'T1' ? r.id : null);
+                    loadedVehicleIsToday = isToday;
+                    loadedVehicleRegDate = dateStr;
+
                     if (isToday) {
-                        // Vehicle was already registered TODAY: load complete record, enable print, disable save, enable update
                         populateRegistrationFields(r, plate, tablo, bash);
-                        loadedVehicleId = r.t1Id || (r.source === 'T1' ? r.id : null);
-                        loadedVehicleIsToday = true;
-                        loadedVehicleRegDate = dateStr;
                         setPrintButtonState(true);
-                        setSaveButtonState(false, 'ئەم ئۆتۆمبێلە ئەمڕۆ تۆمارکراوە - بۆ نوێکردنەوە دوگمەی ڕاستکردنەوە دابگرە');
                         setUpdateBtnState(true, true);
-
-                        showToast(`ℹ️ ئەم ئۆتۆمبێلە ئەمڕۆ (${dateStr}) تۆمارکراوە - زانیارییەکان هێنران و دەتوانیت چاپی بکەیت یان ڕاستی بکەیتەوە`);
-                        const regAlert = document.getElementById('regAlert');
-                        if (regAlert) {
-                            regAlert.innerHTML = `
-                        <div class="alert-box alert-success" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:4px;">
-                            <div style="display:flex;align-items:center;gap:6px;">
-                                <span style="font-size:16px;line-height:1;">✅</span>
-                                <span>ئەم ئۆتۆمبێلە ئەمڕۆ (${dateStr}) تۆمارکراوە — زانیارییەکان هێنران، دەتوانیت چاپی بکەیت یان بە دوگمەی (ڕاست کردنەوەی زانیاری) دەستکاری بکەیت</span>
-                            </div>
-                            <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#065f46;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button>
-                        </div>
-                    `;
-                        }
-                        return;
                     } else {
-                        // Vehicle was registered on an earlier date:
-                        // Keep typed inputs (dfA, dfB, dfC) intact - do NOT wipe!
-                        loadedVehicleId = r.t1Id || (r.source === 'T1' ? r.id : null);
-                        loadedVehicleIsToday = false;
-                        loadedVehicleRegDate = dateStr;
                         setPrintButtonState(false);
-                        setSaveButtonState(false, `ئەم ئۆتۆمبێلە پێشتر تۆمارکراوە لە بەرواری (${dateStr}) - دەستکاریکردن ناچالاک کراوە`);
                         setUpdateBtnState(false);
-
-                        showToast(`⚠️ ئەم فۆرمە پێشتر کراوە لە بەرواری (${dateStr}) - دەستکاریکردن ناچالاک کرا`, true);
-                        const regAlert = document.getElementById('regAlert');
-                        if (regAlert) {
-                            regAlert.innerHTML = `
-                        <div class="alert-box alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-radius:6px;font-weight:700;font-size:12.5px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:4px;">
-                            <div style="display:flex;align-items:center;gap:6px;">
-                                <span style="font-size:16px;line-height:1;">⛔</span>
-                                <span>ئەم فۆرمە پێشتر کراوە لە بەرواری (${dateStr}) — دەستکاریکردن و ڕاستکردنەوە تەنها بۆ تۆمارەکانی ئەمڕۆ ڕێگەپێدراوە</span>
-                            </div>
-                            <button type="button" onclick="closeRegAlert()" style="background:transparent;border:none;color:#92400e;font-size:16px;font-weight:900;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1;" title="داخستن">✕</button>
-                        </div>
-                    `;
-                        }
-                        return;
                     }
+
+                    setSaveButtonState(false, `ئەم ئۆتۆمبێلە پێشتر تۆمارکراوە لە بەرواری (${dateStr}) - دوگمەی تۆمارکردن ناچالاک کرا`);
+                    showToast(`⚠️ ئەم ئۆتۆمبێلە پێشتر تۆمارکراوە لە بەرواری (${dateStr})${dupUser ? ` لەلایەن: ${dupUser}` : ''} - دوگمەی تۆمارکردن ناچالاک کرا`, true);
+                    showDuplicateRegistrationAlert(dateStr, dupUser);
+                    return;
                 }
 
                 if (!r) {
