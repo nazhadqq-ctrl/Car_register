@@ -9233,6 +9233,7 @@
         }
 
         async function onBarcodeVAChange() {
+            clearTimeout(_vaBarcodeDebounce);
             const input = document.getElementById('dfBarcodeVA');
             if (!input) return;
             const barcode = sanitizeEnglishBarcode(input.value);
@@ -9255,7 +9256,7 @@
                 if (!r || r.notFound || !r.success || !r.data) {
                     loadedVehicleId = null;
                     dfResetNew();
-                    input.value = barcode;
+                    input.value = '';
                     setPrintButtonState(false);
 
                     showToast('⚠️ تۆمار نەکراوە', true);
@@ -9271,11 +9272,12 @@
                     </div>
                 `;
                     }
-                    input.select();
+                    input.focus();
                     return;
                 }
 
-                // 2. POPULATE FORM FIELDS FROM VA / T1 (ALWAYS BRING DATA)
+                // 2. CLEAR PREVIOUS DATA & POPULATE FORM FIELDS FROM VA / T1 (ALWAYS BRING DATA)
+                dfResetNew();
                 const d = r.data;
                 loadedVehicleId = r.alreadyRegistered ? (r.t1Id || r.id || d.id) : null;
 
@@ -9375,7 +9377,8 @@
                     setPrintButtonState(false);
                     setSaveButtonState(false, 'ئەم ئۆتۆمبێلە نیشانەی گلدانەوەی (حجز)ی لەسەرە! دوگمەی تۆمارکردن ناچالاک کرا.');
                     showToast('🚨 ئاگاداری: ئەم ئۆتۆمبێلە حجز کراوە! تۆمارکردن ناچالاک کرا', true);
-                    input.select();
+                    input.value = '';
+                    input.focus();
                     return;
                 }
 
@@ -9398,7 +9401,8 @@
                     </div>
                 `;
                     }
-                    input.select();
+                    input.value = '';
+                    input.focus();
                     return;
                 }
 
@@ -9412,6 +9416,7 @@
                 } else {
                     showToast('✅ داتای ئوتومبێل بە سەرکەوتوویی دۆزرایەوە');
                 }
+                input.value = '';
                 const baradEl = document.getElementById('dfE');
                 if (baradEl) {
                     setTimeout(() => {
@@ -9419,11 +9424,13 @@
                         baradEl.select();
                     }, 80);
                 }
-                input.select();
             } catch (err) {
                 if (spinner) spinner.style.display = 'none';
                 console.error('Barcode VA search error:', err);
                 showToast('⚠️ کێشەی پەیوەندی بە سێرڤەر', true);
+            } finally {
+                // Always clear barcode scanner input after scan (whether data returned or not)
+                input.value = '';
             }
         }
 
@@ -9434,10 +9441,7 @@
             } else {
                 loadedVehicleId = null;
             }
-            const vaInput = document.getElementById('dfBarcodeVA');
-            if (vaInput && (r.Barcod || r.HH || r.KK)) {
-                vaInput.value = sanitizeEnglishBarcode(r.Barcod || r.HH || r.KK);
-            }
+            // Never populate dfBarcodeVA during search to avoid mixing barcode scans with manual searches
             const set = (id, v) => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -9542,6 +9546,26 @@
             syncInternetTodayDate();
         }
 
+        // ─── VOID: CLEAR ALL REGISTRATION DATA BEFORE SEARCHING ─────────
+        function dfClearBeforeSearch(keepPlate = '', keepTablo = '', keepBash = '', keepChassis = '') {
+            dfResetNew();
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+            setVal('dfBarcodeVA', '');
+            if (keepPlate) {
+                setVal('dfA', keepPlate);
+                setVal('dfB', keepTablo || '');
+                if (typeof setTabloValue === 'function') setTabloValue(keepTablo || '');
+                setVal('dfC', keepBash || '');
+                if (typeof setBashValue === 'function') setBashValue(keepBash || '');
+            } else if (keepChassis) {
+                setVal('dfR', keepChassis);
+                updateKeyLength();
+            }
+        }
+
         async function dfSearchCar() {
             const plate = document.getElementById('dfA').value.trim();
             const tablo = document.getElementById('dfB').value.trim();
@@ -9563,13 +9587,17 @@
                 showToast('⚠️ تکایە ژمارەی ئوتومبێل یان شاسی یان بارکۆد بنووسە بۆ گەڕان', true);
                 return;
             }
+
+            // Clear all previous vehicle data FIRST before searching, keeping only active search criteria
+            const searchChassis = plate ? '' : chassis;
+            dfClearBeforeSearch(plate, tablo, bash, searchChassis);
+
             try {
                 const params = new URLSearchParams();
                 if (plate) params.append('plate', plate);
                 if (tablo) params.append('tablo', tablo);
                 if (bash) params.append('bash', bash);
-                if (chassis) params.append('chassis', chassis);
-                if (bcVal) params.append('barcode', bcVal);
+                if (searchChassis) params.append('chassis', searchChassis);
 
                 const res = await fetch('/api/register/find?' + params.toString());
                 const r = await res.json();

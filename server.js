@@ -2554,9 +2554,9 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                 reqT1Check.input('normCpBash', sql.NVarChar, normBash);
 
                 t1CheckQuery += ` OR (
-                    (A = @cpPlate OR REPLACE(A, ' ', '') = @cpPlate)
-                    AND (B = @cpTablo OR REPLACE(B, N'ى', N'ی') = @normCpTablo)
-                    AND (C = @cpBash OR REPLACE(C, N'ى', N'ی') = @normCpBash)
+                    (LTRIM(RTRIM(A)) = @cpPlate OR REPLACE(LTRIM(RTRIM(A)), ' ', '') = REPLACE(@cpPlate, ' ', ''))
+                    AND (LTRIM(RTRIM(B)) = @cpTablo OR REPLACE(REPLACE(LTRIM(RTRIM(B)), N'ى', N'ی'), N'ك', N'ک') = @normCpTablo)
+                    AND (LTRIM(RTRIM(C)) = @cpBash OR REPLACE(REPLACE(LTRIM(RTRIM(C)), N'ى', N'ی'), N'ك', N'ک') = @normCpBash)
                 )`;
             } else if (cleanPlate && !cleanTablo && !cleanBash) {
                 reqT1Check.input('cpPlateOnly', sql.NVarChar, cleanPlate);
@@ -2937,16 +2937,16 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
             let vaQuery = `
                 SELECT TOP 1 * FROM [Taqega].[dbo].[VA]
                 WHERE (
-                    auto_no = @plate 
-                    OR REPLACE(auto_no, ' ', '') = @plate
+                    LTRIM(RTRIM(auto_no)) = @plate
+                    OR REPLACE(LTRIM(RTRIM(auto_no)), ' ', '') = REPLACE(@plate, ' ', '')
                     OR Barcod = @plate
-                    OR REPLACE(Barcod, ' ', '') = @plate
-                    OR UPPER(LTRIM(RTRIM(Barcod))) = @plate
+                    OR REPLACE(Barcod, ' ', '') = REPLACE(@plate, ' ', '')
+                    OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate)
                     OR NN = @plate
-                    OR REPLACE(NN, ' ', '') = @plate
-                    OR UPPER(LTRIM(RTRIM(NN))) = @plate
+                    OR REPLACE(NN, ' ', '') = REPLACE(@plate, ' ', '')
+                    OR UPPER(LTRIM(RTRIM(NN))) = UPPER(@plate)
                     OR shassy = @plate
-                    OR REPLACE(shassy, ' ', '') = @plate
+                    OR REPLACE(shassy, ' ', '') = REPLACE(@plate, ' ', '')
                 )
             `;
 
@@ -2954,17 +2954,20 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                 reqVa.input('tablo', sql.NVarChar, cleanTablo);
                 const normTablo = cleanTablo.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
                 reqVa.input('normTablo', sql.NVarChar, normTablo);
-                vaQuery += ` AND (plet = @tablo OR REPLACE(plet, N'ى', N'ی') = @normTablo OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = @plate OR NN = @plate) `;
+                vaQuery += ` AND (LTRIM(RTRIM(plet)) = @tablo OR REPLACE(REPLACE(LTRIM(RTRIM(plet)), N'ى', N'ی'), N'ك', N'ک') = @normTablo OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate) OR NN = @plate) `;
             }
 
             if (cleanBash) {
                 reqVa.input('bash', sql.NVarChar, cleanBash);
                 const normBash = cleanBash.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
                 reqVa.input('normBash', sql.NVarChar, normBash);
-                vaQuery += ` AND (bash = @bash OR REPLACE(bash, N'ى', N'ی') = @normBash OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = @plate OR NN = @plate) `;
+                vaQuery += ` AND (LTRIM(RTRIM(bash)) = @bash OR REPLACE(REPLACE(LTRIM(RTRIM(bash)), N'ى', N'ی'), N'ك', N'ک') = @normBash OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate) OR NN = @plate) `;
             }
 
-            vaQuery += ` AND LTRIM(RTRIM(resulat)) = N'دەرچووە' ORDER BY id DESC `;
+            vaQuery += ` AND (
+                LTRIM(RTRIM(resulat)) IN (N'دەرچووە', N'دەرچوو')
+                OR REPLACE(REPLACE(LTRIM(RTRIM(resulat)), N'ه' + NCHAR(0x200C), N'ە'), N'ه', N'ە') IN (N'دەرچووە', N'دەرچوو')
+            ) ORDER BY id DESC `;
             const vaResult = await reqVa.query(vaQuery);
 
             if (vaResult.recordset.length > 0) {
