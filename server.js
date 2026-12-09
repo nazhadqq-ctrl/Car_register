@@ -2486,6 +2486,15 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
         const cleanChassis = (chassis || '').trim().toUpperCase();
         const cleanBarcode = (barcode || '').trim().toUpperCase();
 
+        // Kurdish/Arabic Unicode normalizer (ى/ي -> ی, ك -> ک, ه+ZWNJ -> ە)
+        const normKuJs = (s) => (s || '').trim()
+            .replace(/ى/g, 'ی')
+            .replace(/ي/g, 'ی')
+            .replace(/ك/g, 'ک')
+            .replace(/ه\u200C/g, 'ە');
+        const normKuSql = (col) =>
+            `REPLACE(REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(${col})), N'ى', N'ی'), N'ي', N'ی'), N'ك', N'ک'), N'ه' + NCHAR(0x200C), N'ە')`;
+
         // ─── 0. MANDATORY EARLY HIJZ PRE-CHECK (CHECK BEFORE VA & T1 TO MINIMIZE SERVER LOAD) ───
         // Check Condition 1: By (Plate + Tablo/Province + Bash)
         // Check Condition 2: By Chassis (Reg_Name = chassis)
@@ -2496,17 +2505,15 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
             if (cleanPlate && cleanTablo && cleanBash) {
                 hijzReq.input('hPlate', sql.NVarChar, cleanPlate);
                 hijzReq.input('hTablo', sql.NVarChar, cleanTablo);
-                const normTablo = cleanTablo.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
-                hijzReq.input('normTablo', sql.NVarChar, normTablo);
+                hijzReq.input('normTablo', sql.NVarChar, normKuJs(cleanTablo));
 
                 hijzReq.input('hBash', sql.NVarChar, cleanBash);
-                const normBash = cleanBash.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
-                hijzReq.input('normBash', sql.NVarChar, normBash);
+                hijzReq.input('normBash', sql.NVarChar, normKuJs(cleanBash));
 
                 hijzQuery += ` OR (
-                    (Auto_No = @hPlate OR REPLACE(Auto_No, ' ', '') = @hPlate)
-                    AND (Place_ = @hTablo OR REPLACE(Place_, N'ى', N'ی') = @normTablo)
-                    AND (Car_Plet = @hBash OR REPLACE(Car_Plet, N'ى', N'ی') = @normBash)
+                    (LTRIM(RTRIM(Auto_No)) = @hPlate OR REPLACE(LTRIM(RTRIM(Auto_No)), ' ', '') = REPLACE(@hPlate, ' ', ''))
+                    AND (LTRIM(RTRIM(Place_)) = @hTablo OR ${normKuSql('Place_')} = @normTablo)
+                    AND (LTRIM(RTRIM(Car_Plet)) = @hBash OR ${normKuSql('Car_Plet')} = @normBash)
                 )`;
             }
 
@@ -2546,17 +2553,15 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
             if (cleanPlate && cleanTablo && cleanBash) {
                 reqT1Check.input('cpPlate', sql.NVarChar, cleanPlate);
                 reqT1Check.input('cpTablo', sql.NVarChar, cleanTablo);
-                const normTablo = cleanTablo.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
-                reqT1Check.input('normCpTablo', sql.NVarChar, normTablo);
+                reqT1Check.input('normCpTablo', sql.NVarChar, normKuJs(cleanTablo));
 
                 reqT1Check.input('cpBash', sql.NVarChar, cleanBash);
-                const normBash = cleanBash.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
-                reqT1Check.input('normCpBash', sql.NVarChar, normBash);
+                reqT1Check.input('normCpBash', sql.NVarChar, normKuJs(cleanBash));
 
                 t1CheckQuery += ` OR (
                     (LTRIM(RTRIM(A)) = @cpPlate OR REPLACE(LTRIM(RTRIM(A)), ' ', '') = REPLACE(@cpPlate, ' ', ''))
-                    AND (LTRIM(RTRIM(B)) = @cpTablo OR REPLACE(REPLACE(LTRIM(RTRIM(B)), N'ى', N'ی'), N'ك', N'ک') = @normCpTablo)
-                    AND (LTRIM(RTRIM(C)) = @cpBash OR REPLACE(REPLACE(LTRIM(RTRIM(C)), N'ى', N'ی'), N'ك', N'ک') = @normCpBash)
+                    AND (LTRIM(RTRIM(B)) = @cpTablo OR ${normKuSql('B')} = @normCpTablo)
+                    AND (LTRIM(RTRIM(C)) = @cpBash OR ${normKuSql('C')} = @normCpBash)
                 )`;
             } else if (cleanPlate && !cleanTablo && !cleanBash) {
                 reqT1Check.input('cpPlateOnly', sql.NVarChar, cleanPlate);
@@ -2952,21 +2957,19 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
 
             if (cleanTablo) {
                 reqVa.input('tablo', sql.NVarChar, cleanTablo);
-                const normTablo = cleanTablo.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
-                reqVa.input('normTablo', sql.NVarChar, normTablo);
-                vaQuery += ` AND (LTRIM(RTRIM(plet)) = @tablo OR REPLACE(REPLACE(LTRIM(RTRIM(plet)), N'ى', N'ی'), N'ك', N'ک') = @normTablo OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate) OR NN = @plate) `;
+                reqVa.input('normTablo', sql.NVarChar, normKuJs(cleanTablo));
+                vaQuery += ` AND (LTRIM(RTRIM(plet)) = @tablo OR ${normKuSql('plet')} = @normTablo OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate) OR NN = @plate) `;
             }
 
             if (cleanBash) {
                 reqVa.input('bash', sql.NVarChar, cleanBash);
-                const normBash = cleanBash.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
-                reqVa.input('normBash', sql.NVarChar, normBash);
-                vaQuery += ` AND (LTRIM(RTRIM(bash)) = @bash OR REPLACE(REPLACE(LTRIM(RTRIM(bash)), N'ى', N'ی'), N'ك', N'ک') = @normBash OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate) OR NN = @plate) `;
+                reqVa.input('normBash', sql.NVarChar, normKuJs(cleanBash));
+                vaQuery += ` AND (LTRIM(RTRIM(bash)) = @bash OR ${normKuSql('bash')} = @normBash OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate) OR NN = @plate) `;
             }
 
             vaQuery += ` AND (
-                LTRIM(RTRIM(resulat)) IN (N'دەرچووە', N'دەرچوو')
-                OR REPLACE(REPLACE(LTRIM(RTRIM(resulat)), N'ه' + NCHAR(0x200C), N'ە'), N'ه', N'ە') IN (N'دەرچووە', N'دەرچوو')
+                LTRIM(RTRIM(resulat)) LIKE N'دەرچوو%'
+                OR ${normKuSql('resulat')} LIKE N'دەرچوو%'
             ) ORDER BY id DESC `;
             const vaResult = await reqVa.query(vaQuery);
 
@@ -3097,18 +3100,16 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
 
             // B. Search in [T1] with exact 100% match on (Plate + Province + Bash)
             const reqT1 = pool.request().input('plate', sql.NVarChar, cleanPlate);
-            let t1Query = `SELECT TOP 1 * FROM T1 WHERE (A = @plate OR REPLACE(A, ' ', '') = @plate) `;
+            let t1Query = `SELECT TOP 1 * FROM T1 WHERE (LTRIM(RTRIM(A)) = @plate OR REPLACE(LTRIM(RTRIM(A)), ' ', '') = REPLACE(@plate, ' ', '')) `;
             if (cleanTablo) {
                 reqT1.input('tablo', sql.NVarChar, cleanTablo);
-                const normTablo = cleanTablo.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
-                reqT1.input('normTablo', sql.NVarChar, normTablo);
-                t1Query += ` AND (B = @tablo OR REPLACE(B, N'ى', N'ی') = @normTablo) `;
+                reqT1.input('normTablo', sql.NVarChar, normKuJs(cleanTablo));
+                t1Query += ` AND (LTRIM(RTRIM(B)) = @tablo OR ${normKuSql('B')} = @normTablo) `;
             }
             if (cleanBash) {
                 reqT1.input('bash', sql.NVarChar, cleanBash);
-                const normBash = cleanBash.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
-                reqT1.input('normBash', sql.NVarChar, normBash);
-                t1Query += ` AND (C = @bash OR REPLACE(C, N'ى', N'ی') = @normBash) `;
+                reqT1.input('normBash', sql.NVarChar, normKuJs(cleanBash));
+                t1Query += ` AND (LTRIM(RTRIM(C)) = @bash OR ${normKuSql('C')} = @normBash) `;
             }
             t1Query += ` ORDER BY id DESC `;
 
