@@ -11024,7 +11024,32 @@
             </div></body></html>
     `;
 
-            // ─── SILENT & DIRECT PRINTING VIA HIDDEN IFRAME ────────────────────────
+            // ─── DIRECT SILENT PRINT TO WINDOWS DEFAULT PRINTER (NO DIALOG) ───────
+            const autoPrintCheckEl = document.getElementById('dfAutoPrintCheck');
+            if (autoPrintCheckEl && autoPrintCheckEl.checked) {
+                try {
+                    const directRes = await fetch('/api/print/direct', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ html: reportHtml, landscape: true })
+                    });
+                    const directData = await directRes.json().catch(() => ({}));
+                    if (directRes.ok && directData && directData.success) {
+                        showToast(`🖨️ بە سەرکەوتوویی نێردرا بۆ پرنتەر${directData.printer ? ` (${directData.printer})` : ''}`);
+                        const bcEl = document.getElementById('dfBarcodeVA');
+                        const regModal = document.getElementById('modalRegister');
+                        if (bcEl && regModal && regModal.style.display !== 'none') {
+                            setTimeout(() => bcEl.focus(), 100);
+                        }
+                        return;
+                    }
+                    console.warn('Direct print failed, falling back to browser print:', directData && directData.error);
+                } catch (directErr) {
+                    console.warn('Direct print request error, falling back to browser print:', directErr);
+                }
+            }
+
+            // ─── FALLBACK: PRINTING VIA HIDDEN IFRAME ──────────────────────────────
             let printFrame = document.getElementById('rdlcPrintFrame');
             if (printFrame) {
                 printFrame.remove();

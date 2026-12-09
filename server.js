@@ -2234,6 +2234,146 @@ app.get('/api/barcode/generate', requireAuth, async (req, res) => {
     }
 });
 
+// ─── DIRECT SILENT PRINT TO WINDOWS DEFAULT PRINTER (NO BROWSER DIALOG) ──
+const __directPrintPages = new Map();
+
+function findHeadlessBrowserExe() {
+    const candidates = [
+        'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+        'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+        'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+    ];
+    for (const p of candidates) {
+        if (fs.existsSync(p)) return p;
+    }
+    return null;
+}
+
+app.get('/api/print/temp/:token', (req, res) => {
+    const ip = String(req.ip || req.socket?.remoteAddress || '');
+    const isLocal = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+    if (!isLocal) return res.status(403).send('Forbidden');
+    const entry = __directPrintPages.get(req.params.token);
+    if (!entry) return res.status(404).send('Not found');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(entry.html);
+});
+
+app.post('/api/print/direct', express.json({ limit: '2mb' }), requireAuth, async (req, res) => {
+    const osMod = require('os');
+    const { execFile } = require('child_process');
+    const execFileAsync = (file, args, opts = {}) => new Promise((resolve, reject) => {
+        execFile(file, args, { windowsHide: true, timeout: 25000, ...opts }, (err, stdout, stderr) => {
+            if (err) return reject(new Error((stderr || stdout || err.message || '').trim()));
+            resolve({ stdout: String(stdout || '').trim(), stderr: String(stderr || '').trim() });
+        });
+    });
+
+    const rawHtml = req.body && typeof req.body.html === 'string' ? req.body.html : '';
+    const landscape = req.body && req.body.landscape !== undefined ? Boolean(req.body.landscape) : true;
+    if (!rawHtml.trim()) {
+        return res.status(400).json({ success: false, error: 'ناوەڕۆکی چاپکردن بەتاڵە' });
+    }
+
+    const browserExe = findHeadlessBrowserExe();
+    if (!browserExe) {
+        return res.status(500).json({ success: false, error: 'وێبگەڕی Edge یان Chrome نەدۆزرایەوە بۆ چاپی ڕاستەوخۆ' });
+    }
+
+    const token = crypto.randomBytes(16).toString('hex');
+    const tempPng = path.join(osMod.tmpdir(), `tc_print_${token}.png`);
+    const tempProfile = path.join(osMod.tmpdir(), `tc_print_prof_${token}`);
+
+    // Inject @page-equivalent padding so headless screenshot preserves exact 5mm 8mm margins
+    const printCss = '<style>html,body{padding:5mm 8mm !important;background:#fff !important;box-sizing:border-box !important;}</style>';
+    const htmlWithMargin = rawHtml.includes('</head>')
+        ? rawHtml.replace('</head>', `${printCss}</head>`)
+        : `${printCss}${rawHtml}`;
+
+    __directPrintPages.set(token, { html: htmlWithMargin, createdAt: Date.now() });
+    const ttlTimer = setTimeout(() => __directPrintPages.delete(token), 35000);
+
+    try {
+        const activePort = (typeof httpServer !== 'undefined' && httpServer && httpServer.address && httpServer.address()?.port) || PORT;
+        const winSize = landscape ? '1123,794' : '794,1123';
+        const url = `http://127.0.0.1:${activePort}/api/print/temp/${token}`;
+
+        await execFileAsync(browserExe, [
+            '--headless=new',
+            '--disable-gpu',
+            '--no-sandbox',
+            '--disable-extensions',
+            '--hide-scrollbars',
+            `--user-data-dir=${tempProfile}`,
+            '--run-all-compositor-stages-before-draw',
+            '--virtual-time-budget=2500',
+            `--window-size=${winSize}`,
+            '--force-device-scale-factor=2',
+            `--screenshot=${tempPng}`,
+            url
+        ]);
+
+        if (!fs.existsSync(tempPng) || fs.statSync(tempPng).size === 0) {
+            throw new Error('نەتوانرا وێنەی پەڕەکە بۆ چاپ دروست بکرێت');
+        }
+
+        const psScript = [
+            'Add-Type -AssemblyName System.Drawing;',
+            '$imgPath = $env:TC_PRINT_IMG;',
+            '$isLandscape = ($env:TC_PRINT_LANDSCAPE -eq "1");',
+            '$doc = New-Object System.Drawing.Printing.PrintDocument;',
+            '$doc.PrintController = New-Object System.Drawing.Printing.StandardPrintController;',
+            'if (-not $doc.PrinterSettings.IsValid) { throw "NO_DEFAULT_PRINTER"; }',
+            '$doc.DefaultPageSettings.Landscape = $isLandscape;',
+            '$doc.DefaultPageSettings.Margins = New-Object System.Drawing.Printing.Margins(0, 0, 0, 0);',
+            '$img = [System.Drawing.Image]::FromFile($imgPath);',
+            '$printed = $false;',
+            '$doc.add_PrintPage({ param($s, $e)',
+            '  $e.Graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic;',
+            '  $e.Graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality;',
+            '  $bounds = $e.PageBounds;',
+            '  $ratio = [Math]::Min($bounds.Width / $img.Width, $bounds.Height / $img.Height);',
+            '  $w = [int]([Math]::Round($img.Width * $ratio));',
+            '  $h = [int]([Math]::Round($img.Height * $ratio));',
+            '  $x = [int]($bounds.X + (($bounds.Width - $w) / 2));',
+            '  $y = [int]($bounds.Y + (($bounds.Height - $h) / 2));',
+            '  $e.Graphics.DrawImage($img, $x, $y, $w, $h);',
+            '  $e.HasMorePages = $false;',
+            '});',
+            'try { $doc.Print(); Write-Output $doc.PrinterSettings.PrinterName; } finally { $img.Dispose(); $doc.Dispose(); }'
+        ].join(' ');
+
+        const { stdout } = await execFileAsync('powershell.exe', [
+            '-NoProfile',
+            '-NonInteractive',
+            '-WindowStyle', 'Hidden',
+            '-Command', psScript
+        ], {
+            env: {
+                ...process.env,
+                TC_PRINT_IMG: tempPng,
+                TC_PRINT_LANDSCAPE: landscape ? '1' : '0'
+            }
+        });
+
+        const printerName = (stdout || '').split(/\r?\n/).filter(Boolean).pop() || 'Default Printer';
+        return res.json({ success: true, printer: printerName });
+    } catch (err) {
+        console.error('Direct print error:', err.message);
+        const msg = err.message && err.message.includes('NO_DEFAULT_PRINTER')
+            ? 'هیچ پرنتەرێکی سەرەکی (Default Printer) لە کۆمپیوتەر دانەنراوە'
+            : ('کێشە لە چاپی ڕاستەوخۆ: ' + (err.message || 'هەڵەی نەزانراو'));
+        return res.status(500).json({ success: false, error: msg });
+    } finally {
+        clearTimeout(ttlTimer);
+        __directPrintPages.delete(token);
+        try { if (fs.existsSync(tempPng)) fs.unlinkSync(tempPng); } catch (_) { }
+        try { if (fs.existsSync(tempProfile)) fs.rmSync(tempProfile, { recursive: true, force: true }); } catch (_) { }
+    }
+});
+
 // ─── PRINT RECORD QUERY (STRICT: PLATE + BASH + TABLO + TODAY'S DATE) ─
 app.get('/api/register/print-record', requireAuth, async (req, res) => {
     try {
