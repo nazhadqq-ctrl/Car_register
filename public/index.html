@@ -5881,170 +5881,162 @@
     </div>
 
     <!-- 3. MODAL: SET HIJZ (ADD HIJZ - دانانی نیشانەی حجز لە سەر سوارڕەوەکان) -->
-    <div class="overlay" id="modalHijzAdd" style="background: rgba(0,0,0,0.65); z-index: 9999;">
+    <div class="overlay" id="modalHijzAdd" style="background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); z-index: 9999;">
         <div class="modal"
-            style="max-width: 820px; width: 95%; background: #ffdcb8; border: 2px solid #dfaa78; border-radius: 8px; padding: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.25); overflow: hidden; font-family: var(--ku);">
-            <!-- Top bar with close button -->
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 18px 0 18px;">
-                <div style="font-size: 13px; font-weight: 700; color: #7c2d12;">فۆڕمی فەرمی گلدانەوە و حیجز</div>
+            style="max-width: 920px; width: 96%; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 0; box-shadow: 0 24px 60px rgba(15,23,42,0.35); overflow: visible; font-family: var(--ku);">
+            <!-- Modern Executive Header -->
+            <div style="background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 55%, #b91c1c 100%); color: #fff; padding: 14px 22px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: center; font-size: 20px;">🔒</div>
+                    <div>
+                        <div style="font-size: 18px; font-weight: 900; letter-spacing: -0.2px;">دانانی نیشانەی حیجز و گلدانەوە لەسەر سوارڕەوەکان</div>
+                        <div style="font-size: 11.5px; color: rgba(255,255,255,0.85); font-weight: 600; margin-top: 2px;">فۆڕمی فەرمی گلدانەوە — تۆمارکردنی هاوکات لە هەردوو سێرڤەر (190 &amp; 90)</div>
+                    </div>
+                </div>
                 <button type="button" class="modal-close" onclick="closeOverlay('modalHijzAdd')"
-                    style="background: rgba(0,0,0,0.08); border: none; border-radius: 50%; width: 30px; height: 30px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #333;">✕</button>
+                    style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); border-radius: 50%; width: 34px; height: 34px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; transition: background 0.15s;">✕</button>
             </div>
 
-            <div style="padding: 10px 24px 24px 24px;">
-                <!-- Header title matching screenshot -->
-                <h1
-                    style="color: #dc2626; font-size: 26px; font-weight: 900; text-align: center; margin: 0 0 14px 0; letter-spacing: -0.5px;">
-                    دانانی نیشانەی حجز لە سەر سوارڕەوەکان</h1>
-
-                <!-- Section title matching screenshot -->
-                <div style="color: #1d4ed8; font-size: 18px; font-weight: 800; text-align: right; margin-bottom: 12px;">
-                    ووردەکاری ئوتومبێل</div>
-
-                <!-- Auto-fill notification status -->
-                <div id="hzStatusMsg"
-                    style="min-height: 22px; margin-bottom: 8px; font-size: 12.5px; text-align: right;"></div>
+            <div style="padding: 16px 20px 18px 20px; max-height: 82vh; overflow-y: auto;">
+                <!-- Live Search & Server Status Banner -->
+                <div id="hzStatusMsg" style="min-height: 8px; margin-bottom: 10px; font-size: 12.5px; text-align: right;"></div>
 
                 <form id="formHijzAdd" onsubmit="handleHijzSubmit(event)">
-                    <!-- Row 1: ژمارەی ئوتومبێل + پارێزگا + بەشی ئوتومبێل -->
-                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;">
-                        <!-- ژمارەی ئوتومبێل -->
-                        <div style="display: flex; align-items: center; gap: 8px; flex: 1.2; min-width: 220px;">
-                            <label for="hzAutoNo"
-                                style="font-size: 15px; font-weight: 800; white-space: nowrap; color: #000;">ژمارەی
-                                ئوتومبێل</label>
-                            <input type="text" id="hzAutoNo" class="c4-kurd" required placeholder="ژمارەی تابلۆ"
-                                oninput="debounceHijzSearch()" onchange="triggerHijzAutoFill()"
-                                onblur="triggerHijzAutoFill()"
-                                onkeydown="if(event.key==='Enter'){event.preventDefault();triggerHijzAutoFill();}"
-                                style="flex: 1; height: 34px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 4px 10px; font-size: 15px; font-weight: 700; text-align: center;">
+                    <!-- Card 1: Vehicle Identification & VA Search -->
+                    <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #f1f5f9;">
+                            <div style="display: flex; align-items: center; gap: 7px; color: #0f172a; font-size: 14px; font-weight: 900;">
+                                <span style="color: #dc2626;">🚗</span>
+                                <span>ووردەکاری ئوتومبێل و گەڕان لە تاقیگە (VA)</span>
+                            </div>
+                            <span style="font-size: 11px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 2px 9px; border-radius: 999px;">گەڕان بە تابلۆ یان ژمارەی شاسی</span>
                         </div>
 
-                        <!-- پارێزگا -->
-                        <div style="flex: 1; min-width: 170px;">
-                            <select id="hzPlace" onchange="triggerHijzAutoFill()"
-                                style="width: 100%; height: 34px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 4px 8px; font-size: 14.5px; font-weight: 700; font-family: var(--ku); cursor: pointer;">
-                                <option value="سلێمانی" selected>سلێمانی</option>
-                                <option value="هەولێر">هەولێر</option>
-                                <option value="دهۆک">دهۆک</option>
-                                <option value="کەرکوک">کەرکوک</option>
-                                <option value="هەڵەبجە">هەڵەبجە</option>
-                                <option value="گەرمیان">گەرمیان</option>
-                                <option value="ڕاپەڕین">ڕاپەڕین</option>
-                                <option value="بەغداد">بەغداد</option>
-                                <option value="نەینەوا">نەینەوا</option>
-                                <option value="بەسڕە">بەسڕە</option>
-                                <option value="سەلاحەدین">سەلاحەدین</option>
-                                <option value="دیالە">دیالە</option>
-                                <option value="ئەنبار">ئەنبار</option>
-                                <option value="بابل">بابل</option>
-                                <option value="واسط">واسط</option>
-                                <option value="کەربەلا">کەربەلا</option>
-                                <option value="نەجەف">نەجەف</option>
-                                <option value="قادسیە">قادسیە</option>
-                                <option value="موسەننا">موسەننا</option>
-                                <option value="میسان">میسان</option>
-                                <option value="زیقار">زیقار</option>
-                            </select>
+                        <!-- Row 1: Plate + Tablo Combobox + Bash Combobox + Search Button -->
+                        <div class="df-row" style="gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+                            <span class="df-label">ژمارەی ئوتومبێل</span>
+                            <input type="text" id="hzAutoNo" class="df-input df-plate auto-en-upper df-vin-font"
+                                required placeholder="ژمارەی تابلۆ" autocomplete="off"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();triggerHijzAutoFill('plate');}"
+                                style="width: 150px; height: 34px; font-size: 15px; text-align: center;">
+
+                            <span class="df-label">تابلۆی</span>
+                            <div class="df-combobox" id="hzPlaceWrapper" style="width: 195px;">
+                                <input type="text" id="hzPlace" class="df-input c4-kurd df-combo-input" autocomplete="off"
+                                    value="سلێمانی" placeholder="تابلۆ..." title="دەتوانیت بە نووسین یان بە هەڵبژاردن پڕی بکەیتەوە"
+                                    style="height: 34px;">
+                                <button type="button" class="df-combo-btn" id="hzPlaceBtn" tabindex="-1"
+                                    title="بینینی هەموو تابلۆکان">▼</button>
+                                <div class="df-combo-menu" id="hzPlaceMenu"></div>
+                            </div>
+
+                            <span class="df-label">بەشی ئوتومبێل</span>
+                            <div class="df-combobox" id="hzCarPletWrapper" style="width: 140px;">
+                                <input type="text" id="hzCarPlet" class="df-input c4-kurd df-combo-input" autocomplete="off"
+                                    value="تایبەت" placeholder="بەش..." title="هەڵبژاردنی بەشی ئوتومبێل"
+                                    style="height: 34px;">
+                                <button type="button" class="df-combo-btn" id="hzCarPletBtn" tabindex="-1"
+                                    title="بینینی هەموو بەشەکان">▼</button>
+                                <div class="df-combo-menu" id="hzCarPletMenu"></div>
+                            </div>
+
+                            <button type="button" id="hzBtnSearchPlate" class="df-btn-search"
+                                onclick="triggerHijzAutoFill('plate')"
+                                style="height: 34px; padding: 0 14px; font-size: 13px; margin-right: auto;"
+                                title="گەڕان لە تەیبڵی VA بەپێی ژمارەی ئوتومبێل و تابلۆ و بەش">
+                                <span>🔍 گەڕان</span>
+                            </button>
                         </div>
 
-                        <!-- بەشی ئوتومبێل (ئیڤێنتی هەڵبژاردنی بەش بۆ هێنانەوەی داتای ڤی ئەی) -->
-                        <div style="display: flex; align-items: center; gap: 8px; flex: 1.2; min-width: 200px;">
-                            <label for="hzCarPlet"
-                                style="font-size: 15px; font-weight: 800; white-space: nowrap; color: #000;">بەشی
-                                ئوتومبێل</label>
-                            <select id="hzCarPlet" onchange="triggerHijzAutoFill()" oninput="triggerHijzAutoFill()"
-                                onblur="triggerHijzAutoFill()"
-                                style="flex: 1; height: 34px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 4px 8px; font-size: 14.5px; font-weight: 700; font-family: var(--ku); cursor: pointer;">
-                                <option value="تایبەت" selected>تایبەت</option>
-                                <option value="کرێ">کرێ</option>
-                                <option value="بارهەڵگر">بارهەڵگر</option>
-                                <option value="کشتوکاڵ">کشتوکاڵ</option>
-                                <option value="بیناسازی">بیناسازی</option>
-                                <option value="ماتۆڕسکیل">ماتۆڕسکیل</option>
-                                <option value="پشکنین">پشکنین</option>
-                                <option value="حکومی">حکومی</option>
-                            </select>
-                        </div>
-                    </div>
+                        <!-- Row 2: Chassis (VIN) + Chassis Search Button + Detention Date -->
+                        <div class="df-row" style="gap: 8px; flex-wrap: wrap;">
+                            <span class="df-label">ژمارەی شاسی</span>
+                            <input type="text" id="hzRegName" class="df-input df-cyan df-vin-font" required
+                                placeholder="ژمارەی شاسی (VIN) بنووسە بۆ گەڕان یان تۆمار..." autocomplete="off"
+                                oninput="this.value = this.value.toUpperCase();"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();triggerHijzAutoFill('chassis');}"
+                                style="flex: 1; min-width: 250px; height: 34px; font-size: 14px; font-weight: 800; direction: ltr; text-align: left;">
 
-                    <!-- Row 2: ژمارەی شاسی + بەرواری ڕاگرتن -->
-                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;">
-                        <!-- ژمارەی شاسی -->
-                        <div style="display: flex; align-items: center; gap: 8px; flex: 1.8; min-width: 280px;">
-                            <label for="hzRegName"
-                                style="font-size: 15px; font-weight: 800; white-space: nowrap; color: #000;">ژمارەی
-                                شاسی</label>
-                            <input type="text" id="hzRegName" required placeholder="VIN / ژمارەی شاسی"
-                                style="flex: 1; height: 34px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 4px 10px; font-size: 14px; font-weight: 800; font-family: monospace; text-transform: uppercase;">
-                        </div>
+                            <button type="button" id="hzBtnSearchChassis" class="df-btn-search"
+                                onclick="triggerHijzAutoFill('chassis')"
+                                style="height: 34px; padding: 0 14px; font-size: 12.5px; background: linear-gradient(135deg, #0f766e, #0d9488); border-color: #0f766e;"
+                                title="گەڕان لە تەیبڵی VA بەپێی ژمارەی شاسی بۆ پڕکردنەوەی هەموو خانەکان">
+                                <span>🔍 گەڕان بە شاسی</span>
+                            </button>
 
-                        <!-- بەرواری ڕاگرتن -->
-                        <div style="display: flex; align-items: center; gap: 8px; flex: 1.2; min-width: 220px;">
-                            <label for="hzDateReleasing"
-                                style="font-size: 15px; font-weight: 800; white-space: nowrap; color: #000;">بەرواری
-                                ڕاگرتن</label>
-                            <input type="date" id="hzDateReleasing" required
-                                style="flex: 1; height: 34px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 4px 8px; font-size: 14.5px; font-weight: 700; font-family: var(--ku);">
+                            <span class="df-label">بەرواری ڕاگرتن</span>
+                            <input type="date" id="hzDateReleasing" class="df-input" required
+                                style="width: 155px; height: 34px; font-weight: 700;">
                         </div>
                     </div>
 
-                    <!-- Row 3: ناوی خاوەن سوارڕەو -->
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                        <label for="hzOwnerName"
-                            style="font-size: 15px; font-weight: 800; white-space: nowrap; color: #000; min-width: 140px;">ناوی
-                            خاوەن سوارڕەو</label>
-                        <input type="text" id="hzOwnerName" class="c4-kurd" placeholder="ناوی سیانی خاوەنی ئۆتۆمبێل"
-                            style="flex: 1; height: 34px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 4px 10px; font-size: 14.5px; font-weight: 700;">
+                    <!-- Card 2: Owner & Traffic Officers (Barad) -->
+                    <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
+                        <div style="display: flex; align-items: center; gap: 7px; color: #0f172a; font-size: 14px; font-weight: 900; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1.5px solid #f1f5f9;">
+                            <span style="color: #2563eb;">👤</span>
+                            <span>زانیاری خاوەن و ئەفسەرانی بەڕادی هاتووچۆ</span>
+                        </div>
+
+                        <div class="df-row" style="gap: 8px; margin-bottom: 10px;">
+                            <span class="df-label" style="min-width: 125px;">ناوی خاوەن سوارڕەو</span>
+                            <input type="text" id="hzOwnerName" class="df-input c4-kurd"
+                                placeholder="ناوی سیانی خاوەنی ئۆتۆمبێل..."
+                                style="flex: 1; height: 34px; font-size: 14px; font-weight: 700;">
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div class="df-row" style="gap: 8px;">
+                                <span class="df-label" style="min-width: 105px;">بەڕادی هاتووچۆ ١</span>
+                                <select id="hzBarad1" class="df-select" style="flex: 1; height: 34px; font-weight: 700;">
+                                    <option value="">-- هەڵبژاردنی ئەفسەری بەڕاد --</option>
+                                </select>
+                            </div>
+                            <div class="df-row" style="gap: 8px;">
+                                <span class="df-label" style="min-width: 105px;">بەڕادی هاتووچۆ ٢</span>
+                                <select id="hzBarad2" class="df-select" style="flex: 1; height: 34px; font-weight: 700;">
+                                    <option value="">-- ئەفسەری دووەم (ئارەزوومەندانە) --</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Row 4: بەڕادی هاتووچۆ (1) -->
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                        <label for="hzBarad1"
-                            style="font-size: 15px; font-weight: 800; white-space: nowrap; color: #000; min-width: 140px;">بەڕادی
-                            هاتووچۆ</label>
-                        <select id="hzBarad1"
-                            style="flex: 1; height: 34px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 4px 10px; font-size: 14px; font-weight: 700; font-family: var(--ku); cursor: pointer;">
-                            <option value="">-- هەڵبژاردنی ئەفسەری بەڕاد --</option>
-                        </select>
+                    <!-- Card 3: Detention Details (ووردەکاری ڕاگرتن) -->
+                    <div style="background: #ffffff; border: 1.5px solid #fecaca; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(220,38,38,0.05);">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                            <label for="hzCarNote" style="display: flex; align-items: center; gap: 7px; color: #991b1b; font-size: 14px; font-weight: 900;">
+                                <span>📝</span>
+                                <span>ووردەکاری ڕاگرتنی کار و هۆکاری حیجز *</span>
+                            </label>
+                            <span id="hzNoteCounter" style="font-size: 11.5px; font-weight: 700; color: #64748b; background: #f8fafc; padding: 2px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">0 / 200</span>
+                        </div>
+                        <textarea id="hzCarNote" class="df-input c4-kurd" rows="3" maxlength="200" required
+                            oninput="const c=document.getElementById('hzNoteCounter');if(c)c.textContent=this.value.length+' / 200';"
+                            placeholder="هۆکاری حیجزکردن، ژمارەی نووسراو، لایەنی داواکار و سەرجەم ووردەکارییەکانی ڕاگرتن لێرە بنووسە..."
+                            style="width: 100%; min-height: 92px; padding: 10px 12px; font-size: 14px; line-height: 1.6; resize: vertical; box-sizing: border-box; background: #fffafb; border-color: #fca5a5;"></textarea>
                     </div>
 
-                    <!-- Row 5: بەڕادی هاتووچۆ (2) -->
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                        <label for="hzBarad2"
-                            style="font-size: 15px; font-weight: 800; white-space: nowrap; color: #000; min-width: 140px;">بەڕادی
-                            هاتووچۆ</label>
-                        <select id="hzBarad2"
-                            style="flex: 1; height: 34px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 4px 10px; font-size: 14px; font-weight: 700; font-family: var(--ku); cursor: pointer;">
-                            <option value="">-- هەڵبژاردنی ئەفسەری دووەم (ئارەزوومەندانە) --</option>
-                        </select>
-                    </div>
-
-                    <!-- Row 6: ووردەکاری ڕاگرتنی کار -->
-                    <div
-                        style="color: #000; font-size: 16px; font-weight: 900; text-align: right; margin-top: 10px; margin-bottom: 6px;">
-                        ووردەکاری ڕاگرتنی کار</div>
-
-                    <!-- Row 7: Textarea -->
-                    <div style="margin-bottom: 14px;">
-                        <textarea id="hzCarNote" class="c4-kurd" rows="4"
-                            placeholder="هۆکاری حجزکردن و ڕاگرتنی کار و سەرجەم وردەکارییەکان لێرە بنووسە..."
-                            style="width: 100%; min-height: 110px; background: #fff; border: 1.5px solid #6b7280; border-radius: 3px; padding: 8px 12px; font-size: 14.5px; font-family: var(--ku); resize: vertical; box-sizing: border-box;"></textarea>
-                    </div>
-
-                    <!-- Row 8: Action & Footer matching screenshot -->
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 4px 0;">
-                        <div>
+                    <!-- Footer Actions & Dual-Server Badge -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 6px; border-top: 1.5px solid #e2e8f0;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
                             <button type="submit" id="btnHijzSubmit"
-                                style="background: #ffea00; color: #000000; font-weight: 900; font-size: 16px; border: 1.5px solid #b8a600; border-radius: 3px; padding: 6px 32px; cursor: pointer; font-family: var(--ku); box-shadow: 0 2px 4px rgba(0,0,0,0.12); transition: all 0.15s ease-in-out;">تۆمار
-                                کردن</button>
+                                style="background: linear-gradient(135deg, #dc2626, #991b1b); color: #ffffff; font-weight: 900; font-size: 15px; border: none; border-radius: 8px; padding: 10px 28px; cursor: pointer; font-family: var(--ku); box-shadow: 0 4px 12px rgba(220,38,38,0.28); transition: all 0.15s ease;">
+                                🔒 تۆمارکردنی حیجز
+                            </button>
+                            <button type="button" onclick="resetHijzAddForm()"
+                                style="background: #ffffff; color: #334155; font-weight: 800; font-size: 13.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 9px 18px; cursor: pointer; font-family: var(--ku);">
+                                🔄 بەتاڵکردنەوە
+                            </button>
                         </div>
-                        <div style="color: red; font-size: 26px; font-weight: 900; line-height: 1; user-select: none;">*
+
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 6px; background: #ecfdf5; border: 1px solid #86efac; color: #065f46; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 800;">
+                                <span>🗄️</span>
+                                <span>تۆمارکردنی هاوکات: 190 &amp; 90 (Hijz)</span>
+                            </div>
+                            <div id="hzBadgeDisplay" title="کۆدی بەکارهێنەر"
+                                style="font-weight: 900; font-size: 14px; color: #1e293b; background: #e2e8f0; border-radius: 8px; padding: 5px 11px; min-width: 32px; text-align: center;">
+                                9</div>
                         </div>
-                        <div id="hzBadgeDisplay"
-                            style="font-weight: 900; font-size: 22px; color: #111827; min-width: 24px; text-align: center;">
-                            9</div>
                     </div>
                 </form>
             </div>
@@ -11804,70 +11796,266 @@
             }
         }
 
-        function openHijzAddModal() {
-            // Reset fields
+        let _hijzCombosInitialized = false;
+
+        function setHijzPlaceValue(val) {
+            const input = document.getElementById('hzPlace');
+            if (!input) return;
+            const clean = (val || '').trim();
+            if (clean && Array.isArray(PARZ_ITEMS) && PARZ_ITEMS.length > 0) {
+                const found = PARZ_ITEMS.find(p => normKu(p) === normKu(clean));
+                if (found) { input.value = found; return; }
+            }
+            input.value = clean || 'سلێمانی';
+        }
+
+        function setHijzBashValue(val) {
+            const input = document.getElementById('hzCarPlet');
+            if (!input) return;
+            const clean = (val || '').trim();
+            if (clean && Array.isArray(BASH_ITEMS) && BASH_ITEMS.length > 0) {
+                const found = BASH_ITEMS.find(b => normKu(b) === normKu(clean));
+                if (found) { input.value = found; return; }
+            }
+            input.value = clean || 'تایبەت';
+        }
+
+        function initHijzCombobox(inputId, btnId, menuId, wrapperId, getItemsFn, nextFocusId) {
+            const input = document.getElementById(inputId);
+            const btn = document.getElementById(btnId);
+            const menu = document.getElementById(menuId);
+            if (!input || !menu) return;
+            let activeIdx = -1;
+
+            function renderMenu(filterText = '', showAll = false) {
+                const list = getItemsFn() || [];
+                const query = normKu(filterText);
+                let matches = [];
+                if (showAll || !query) {
+                    matches = list;
+                } else {
+                    const starts = [], contains = [];
+                    list.forEach(item => {
+                        const n = normKu(item);
+                        if (n.startsWith(query)) starts.push(item);
+                        else if (n.includes(query)) contains.push(item);
+                    });
+                    matches = [...starts, ...contains];
+                }
+                if (matches.length === 0) {
+                    menu.innerHTML = `<div class="df-combo-empty">⚠️ هیچ داتایەک بەم پیتانە نەدۆزرایەوە</div>`;
+                    activeIdx = -1;
+                } else {
+                    menu.innerHTML = matches.map((item, idx) => {
+                        let textHtml = escapeHtml(item);
+                        if (query) {
+                            const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                            textHtml = textHtml.replace(regex, '<mark>$1</mark>');
+                        }
+                        return `<div class="df-combo-item" data-value="${escapeHtml(item)}" data-index="${idx}">${textHtml}</div>`;
+                    }).join('');
+                    activeIdx = -1;
+                }
+                menu.style.display = 'block';
+            }
+
+            function hideMenu() {
+                menu.style.display = 'none';
+                activeIdx = -1;
+            }
+
+            function updateActive() {
+                const items = menu.querySelectorAll('.df-combo-item');
+                items.forEach((it, idx) => {
+                    if (idx === activeIdx) {
+                        it.classList.add('active');
+                        it.scrollIntoView({ block: 'nearest' });
+                    } else {
+                        it.classList.remove('active');
+                    }
+                });
+            }
+
+            function pickItem(val) {
+                input.value = val;
+                hideMenu();
+                if (nextFocusId) {
+                    setTimeout(() => {
+                        const nextEl = document.getElementById(nextFocusId);
+                        if (nextEl) { nextEl.focus(); if (nextEl.select) nextEl.select(); }
+                    }, 50);
+                }
+            }
+
+            input.addEventListener('input', () => renderMenu(input.value, false));
+            input.addEventListener('focus', () => renderMenu(input.value, true));
+            if (btn) {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (menu.style.display === 'block') hideMenu();
+                    else { renderMenu('', true); input.focus(); }
+                });
+            }
+            menu.addEventListener('mousedown', (e) => {
+                const target = e.target.closest('.df-combo-item');
+                if (target) {
+                    e.preventDefault();
+                    pickItem(target.getAttribute('data-value'));
+                }
+            });
+            input.addEventListener('keydown', (e) => {
+                if (menu.style.display === 'block') {
+                    const items = menu.querySelectorAll('.df-combo-item');
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (items.length > 0) { activeIdx = (activeIdx + 1) % items.length; updateActive(); }
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        if (items.length > 0) { activeIdx = (activeIdx - 1 + items.length) % items.length; updateActive(); }
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (activeIdx >= 0 && items[activeIdx]) {
+                            pickItem(items[activeIdx].getAttribute('data-value'));
+                        } else {
+                            hideMenu();
+                            if (nextFocusId) {
+                                const nextEl = document.getElementById(nextFocusId);
+                                if (nextEl) { nextEl.focus(); if (nextEl.select) nextEl.select(); }
+                            }
+                        }
+                    } else if (e.key === 'Tab') {
+                        if (activeIdx >= 0 && items[activeIdx]) {
+                            input.value = items[activeIdx].getAttribute('data-value');
+                        }
+                        hideMenu();
+                    } else if (e.key === 'Escape') {
+                        hideMenu();
+                    }
+                } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    renderMenu(input.value, true);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (nextFocusId) {
+                        const nextEl = document.getElementById(nextFocusId);
+                        if (nextEl) { nextEl.focus(); if (nextEl.select) nextEl.select(); }
+                    }
+                }
+            });
+            input.addEventListener('blur', () => setTimeout(hideMenu, 200));
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#' + wrapperId)) hideMenu();
+            });
+        }
+
+        async function ensureHijzComboDataLoaded() {
+            if (!_hijzCombosInitialized) {
+                _hijzCombosInitialized = true;
+                initHijzCombobox('hzPlace', 'hzPlaceBtn', 'hzPlaceMenu', 'hzPlaceWrapper', () => PARZ_ITEMS, 'hzCarPlet');
+                initHijzCombobox('hzCarPlet', 'hzCarPletBtn', 'hzCarPletMenu', 'hzCarPletWrapper', () => BASH_ITEMS, 'hzBtnSearchPlate');
+            }
+            if (!Array.isArray(PARZ_ITEMS) || PARZ_ITEMS.length === 0) {
+                try {
+                    const res = await fetch('/api/options');
+                    const d = await res.json();
+                    if (d && Array.isArray(d.tablo) && d.tablo.length > 0) PARZ_ITEMS = d.tablo;
+                    if (d && Array.isArray(d.bash) && d.bash.length > 0) BASH_ITEMS = d.bash;
+                } catch (err) {
+                    console.warn('Could not load Hijz combo options:', err);
+                }
+            }
+        }
+
+        function resetHijzAddForm() {
             const elAutoNo = document.getElementById('hzAutoNo');
             const elRegName = document.getElementById('hzRegName');
             const elOwner = document.getElementById('hzOwnerName');
             const elNote = document.getElementById('hzCarNote');
             const elDate = document.getElementById('hzDateReleasing');
-            const elPlace = document.getElementById('hzPlace');
-            const elPlet = document.getElementById('hzCarPlet');
             const elStatus = document.getElementById('hzStatusMsg');
-            const elBadge = document.getElementById('hzBadgeDisplay');
+            const elCounter = document.getElementById('hzNoteCounter');
+            const b1 = document.getElementById('hzBarad1');
+            const b2 = document.getElementById('hzBarad2');
 
             if (elAutoNo) elAutoNo.value = '';
             if (elRegName) elRegName.value = '';
             if (elOwner) elOwner.value = '';
             if (elNote) elNote.value = '';
-            if (elPlace) elPlace.value = 'سلێمانی';
-            if (elPlet) elPlet.value = 'تایبەت';
+            if (elCounter) elCounter.textContent = '0 / 200';
+            setHijzPlaceValue('سلێمانی');
+            setHijzBashValue('تایبەت');
+            if (b1) b1.value = '';
+            if (b2) b2.value = '';
             if (elStatus) elStatus.innerHTML = '';
             if (elDate) elDate.value = new Date().toISOString().slice(0, 10);
+            if (elAutoNo) elAutoNo.focus();
+        }
 
-            // Display user code or 9 badge
+        function openHijzAddModal() {
+            resetHijzAddForm();
+            const elBadge = document.getElementById('hzBadgeDisplay');
             if (elBadge) {
                 const u = (typeof currentUser !== 'undefined' && currentUser && currentUser.username) ? currentUser.username : '9';
                 elBadge.textContent = u;
             }
-
-            // Populate Barads comboboxes from table Barad
+            ensureHijzComboDataLoaded();
             loadHijzBarads();
-
             openOverlay('modalHijzAdd');
-            setTimeout(() => { if (elAutoNo) elAutoNo.focus(); }, 150);
+            setTimeout(() => {
+                const elAutoNo = document.getElementById('hzAutoNo');
+                if (elAutoNo) elAutoNo.focus();
+            }, 150);
         }
 
         function debounceHijzSearch() {
             clearTimeout(hijzSearchTimer);
-            hijzSearchTimer = setTimeout(triggerHijzAutoFill, 350);
+            hijzSearchTimer = setTimeout(() => triggerHijzAutoFill('plate'), 350);
         }
 
-        async function triggerHijzAutoFill() {
-            const autoNo = document.getElementById('hzAutoNo')?.value?.trim();
+        async function triggerHijzAutoFill(mode = 'auto') {
+            const autoNo = document.getElementById('hzAutoNo')?.value?.trim() || '';
             const place = document.getElementById('hzPlace')?.value?.trim() || 'سلێمانی';
             const plet = document.getElementById('hzCarPlet')?.value?.trim() || 'تایبەت';
+            const chassis = (document.getElementById('hzRegName')?.value || '').trim().toUpperCase();
             const statusEl = document.getElementById('hzStatusMsg');
 
-            if (!autoNo || autoNo.length < 1) {
-                if (statusEl) statusEl.innerHTML = '';
+            const useChassis = (mode === 'chassis') || (mode === 'auto' && !autoNo && !!chassis);
+            if (useChassis && !chassis) {
+                showToast('⚠️ تکایە سەرەتا ژمارەی شاسی بنووسە بۆ گەڕان لە VA', true);
+                document.getElementById('hzRegName')?.focus();
+                return;
+            }
+            if (!useChassis && !autoNo) {
+                showToast('⚠️ تکایە ژمارەی ئوتومبێل بنووسە بۆ گەڕان', true);
+                document.getElementById('hzAutoNo')?.focus();
                 return;
             }
 
             if (statusEl) {
-                statusEl.innerHTML = '<span style="color:#0284c7;font-weight:700;">🔄 گەڕان لە تاقیگە...</span>';
+                statusEl.innerHTML = '<div style="color:#0369a1;font-weight:800;background:#e0f2fe;padding:6px 12px;border-radius:8px;border:1px solid #7dd3fc;">🔄 خەریکی گەڕانە لە تەیبڵی تاقیگە (VA)...</div>';
             }
 
             try {
-                const url = `/api/hijz/search-va?car_n=${encodeURIComponent(autoNo)}&plet=${encodeURIComponent(place)}&bash=${encodeURIComponent(plet)}`;
+                let url;
+                if (useChassis) {
+                    url = `/api/hijz/search-va?chassis=${encodeURIComponent(chassis)}`;
+                } else {
+                    url = `/api/hijz/search-va?car_n=${encodeURIComponent(autoNo)}&plet=${encodeURIComponent(place)}&bash=${encodeURIComponent(plet)}`;
+                }
                 const res = await fetch(url);
                 const data = await res.json();
 
                 const car = data.car || data.data;
                 if (data.found && car) {
+                    const summaryParts = [car.car_type, car.model, car.color].filter(Boolean).join(' • ');
                     if (statusEl) {
-                        statusEl.innerHTML = '<span style="color:#15803d;font-weight:800;background:#dcfce7;padding:2px 8px;border-radius:4px;border:1px solid #86efac;">✅ زانیاری ئۆتۆمبێل لە تاقیگە دۆزرایەوە و خۆکارانە پڕکرایەوە</span>';
+                        statusEl.innerHTML = `<div style="color:#15803d;font-weight:800;background:#dcfce7;padding:6px 12px;border-radius:8px;border:1px solid #86efac;">✅ زانیاری ئۆتۆمبێل لە (${escapeHtml(data.source || 'VA')}) دۆزرایەوە و هەموو خانەکان پڕکرانەوە${summaryParts ? ` — <span style="color:#0f172a;">${escapeHtml(summaryParts)}</span>` : ''}</div>`;
                     }
+
+                    // Fill Plate, Tablo, Bash (especially important when searched by chassis!)
+                    const autoNoEl = document.getElementById('hzAutoNo');
+                    if (autoNoEl && car.auto_no) autoNoEl.value = String(car.auto_no).trim().toUpperCase();
+                    if (car.plet) setHijzPlaceValue(car.plet);
+                    if (car.bash) setHijzBashValue(car.bash);
 
                     // Fill Chassis (shassy)
                     const chassisEl = document.getElementById('hzRegName');
@@ -11904,14 +12092,18 @@
                             }
                         }
                     }
+                    showToast('✅ داتای ئۆتۆمبێل لە تاقیگە (VA) هێنرایەوە');
                 } else {
                     if (statusEl) {
-                        statusEl.innerHTML = '<span style="color:#b45309;font-weight:700;background:#fef3c7;padding:2px 8px;border-radius:4px;border:1px solid #fde68a;">ℹ️ داتای ئەم ئۆتۆمبێلە بەردەست نەبوو، تکایە خۆت بە دەستی پڕی بکەرەوە</span>';
+                        statusEl.innerHTML = '<div style="color:#b45309;font-weight:700;background:#fef3c7;padding:6px 12px;border-radius:8px;border:1px solid #fde68a;">ℹ️ داتای ئەم ئۆتۆمبێلە لە تەیبڵی VA بەردەست نەبوو، تکایە خۆت بە دەستی پڕی بکەرەوە</div>';
                     }
+                    showToast('⚠️ داتای ئەم ئۆتۆمبێلە لە VA نەدۆزرایەوە', true);
                 }
             } catch (err) {
                 console.error('Hijz search VA fetch error:', err);
-                if (statusEl) statusEl.innerHTML = '';
+                if (statusEl) {
+                    statusEl.innerHTML = '<div style="color:#991b1b;font-weight:700;background:#fee2e2;padding:6px 12px;border-radius:8px;border:1px solid #fca5a5;">⚠️ کێشەی پەیوەندی بە سێرڤەر لە کاتی گەڕان</div>';
+                }
             }
         }
 
@@ -11928,14 +12120,25 @@
             const barad2 = document.getElementById('hzBarad2')?.value?.trim();
             const carNote = document.getElementById('hzCarNote')?.value?.trim();
 
-            if (!autoNo && !regName) {
-                alert('تکایە بەلایەنی کەمەوە ژمارەی ئوتومبێل یان ژمارەی شاسی بنووسە!');
+            if (!autoNo) {
+                showToast('⚠️ تکایە ژمارەی ئوتومبێل بنووسە!', true);
+                document.getElementById('hzAutoNo')?.focus();
+                return;
+            }
+            if (!regName) {
+                showToast('⚠️ تکایە ژمارەی شاسی بنووسە!', true);
+                document.getElementById('hzRegName')?.focus();
+                return;
+            }
+            if (!carNote) {
+                showToast('⚠️ تکایە ووردەکاری ڕاگرتنی کار بنووسە!', true);
+                document.getElementById('hzCarNote')?.focus();
                 return;
             }
 
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = 'تۆمار دەکرێت...';
+                btn.textContent = '⏳ تۆمار دەکرێت لە هەردوو سێرڤەر...';
             }
 
             const payload = {
@@ -11957,19 +12160,23 @@
                     body: JSON.stringify(payload)
                 });
                 const d = await res.json();
-                if (d.success) {
-                    showToast('✅ ' + (d.message || 'نیشانەی حجز بە سەرکەوتوویی لەسەر سوارڕەوەکە دانرا'));
+                if (res.ok && d.success) {
+                    const s190 = d.servers && d.servers.server190 && d.servers.server190.success ? '190 ✅' : '190 ❌';
+                    const s90 = d.servers && d.servers.server90 && d.servers.server90.success ? '90 ✅' : '90 ⏳ (نۆرەی ناردن)';
+                    showToast(`✅ ${d.message || 'حیجز تۆمارکرا'} (${s190} | ${s90})`);
                     closeOverlay('modalHijzAdd');
                     if (typeof loadStats === 'function') loadStats();
                 } else {
-                    alert('⚠️ هەڵە لە تۆمارکردنی حجز: ' + (d.error || 'نەتوانرا تۆمار بکرێت'));
+                    const errMsg = d.message || d.error || 'نەتوانرا تۆمار بکرێت';
+                    showToast('⚠️ ' + errMsg, true);
+                    alert('⚠️ هەڵە لە تۆمارکردنی حجز: ' + errMsg);
                 }
             } catch (err) {
                 alert('⚠️ کێشەی پەیوەندی بە سێرڤەرەوە هەیە');
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = 'تۆمار کردن';
+                    btn.textContent = '🔒 تۆمارکردنی حیجز';
                 }
             }
         }

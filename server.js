@@ -1934,72 +1934,91 @@ app.get('/api/hijz', requireAuth, async (req, res) => {
     }
 });
 
-// ─── SEARCH IN VA FOR HIJZ FORM ──────────────────────────────────────
+// ─── SEARCH IN VA FOR HIJZ FORM (BY PLATE+TABLO+BASH OR BY CHASSIS) ───
 app.get('/api/hijz/search-va', requireAuth, async (req, res) => {
     try {
-        const { car_n, plet, bash } = req.query;
-        if (!car_n || !car_n.trim()) {
-            return res.status(400).json({ success: false, message: 'تکایە ژمارەی ئوتومبێل بنووسە' });
+        const { car_n, plet, bash, chassis } = req.query;
+        const rawChassis = (chassis || '').trim().toUpperCase();
+        const rawCarN = (car_n || '').trim();
+
+        if (!rawCarN && !rawChassis) {
+            return res.status(400).json({ success: false, message: 'تکایە ژمارەی ئوتومبێل یان ژمارەی شاسی بنووسە' });
         }
 
         const pool = await getPool();
-        const cleanCarN = car_n.trim()
+        const normKuJs = (s) => (s || '').trim()
+            .replace(/ى/g, 'ی')
+            .replace(/ي/g, 'ی')
+            .replace(/ك/g, 'ک')
+            .replace(/ه\u200C/g, 'ە');
+        const normKuSql = (col) =>
+            `REPLACE(REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(${col})), N'ى', N'ی'), N'ي', N'ی'), N'ك', N'ک'), N'ه' + NCHAR(0x200C), N'ە')`;
+
+        const cleanCarN = rawCarN
             .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
             .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
         const cleanCarNNoSpace = cleanCarN.replace(/\s+/g, '');
+        const cleanChassis = rawChassis
+            .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+            .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+        const cleanChassisNoSpace = cleanChassis.replace(/\s+/g, '');
         const cleanPlet = (plet || '').trim();
         const cleanBash = (bash || '').trim();
 
-        const request = pool.request()
-            .input('car_n', sql.NVarChar, cleanCarN)
-            .input('car_n_ns', sql.NVarChar, cleanCarNNoSpace);
+        let result;
+        if (cleanChassis && !cleanCarN) {
+            // Direct search in [Taqega].[dbo].[VA] by Chassis (ژمارەی شاسی)
+            result = await pool.request()
+                .input('ch', sql.NVarChar, cleanChassis)
+                .input('chNs', sql.NVarChar, cleanChassisNoSpace)
+                .query(`
+                    SELECT TOP 1 * FROM [Taqega].[dbo].[VA]
+                    WHERE UPPER(LTRIM(RTRIM(shassy))) = @ch
+                       OR REPLACE(UPPER(LTRIM(RTRIM(shassy))), ' ', '') = @chNs
+                    ORDER BY id DESC
+                `);
+        } else {
+            const request = pool.request()
+                .input('car_n', sql.NVarChar, cleanCarN)
+                .input('car_n_ns', sql.NVarChar, cleanCarNNoSpace);
 
-        let q = `
-            SELECT TOP 1 * FROM [Taqega].[dbo].[VA]
-            WHERE (
-                REPLACE(auto_no, ' ', '') = @car_n_ns
-                OR auto_no = @car_n
-                OR REPLACE(shassy, ' ', '') = @car_n_ns
-                OR shassy = @car_n
-            )
-        `;
+            let q = `
+                SELECT TOP 1 * FROM [Taqega].[dbo].[VA]
+                WHERE (
+                    REPLACE(LTRIM(RTRIM(auto_no)), ' ', '') = @car_n_ns
+                    OR LTRIM(RTRIM(auto_no)) = @car_n
+                    OR REPLACE(UPPER(LTRIM(RTRIM(shassy))), ' ', '') = UPPER(@car_n_ns)
+                    OR UPPER(LTRIM(RTRIM(shassy))) = UPPER(@car_n)
+                )
+            `;
 
-        if (cleanPlet && cleanPlet !== '*' && cleanPlet !== 'هەموو') {
-            request.input('plet', sql.NVarChar, cleanPlet);
-            request.input('pletLike', sql.NVarChar, `%${cleanPlet}%`);
-            request.input('pletClean', sql.NVarChar, `%${cleanPlet.replace(/ى/g, 'ی')}%`);
-            q += ` AND (
-                plet = @plet
-                OR REPLACE(REPLACE(plet, N'ى', N'ی'), N'ك', N'ک') = REPLACE(REPLACE(@plet, N'ى', N'ی'), N'ك', N'ک')
-                OR plet LIKE @pletLike
-                OR REPLACE(plet, N'ى', N'ی') LIKE @pletClean
-            ) `;
+            if (cleanPlet && cleanPlet !== '*' && cleanPlet !== 'هەموو') {
+                request.input('plet', sql.NVarChar, cleanPlet);
+                request.input('normPlet', sql.NVarChar, normKuJs(cleanPlet));
+                q += ` AND (LTRIM(RTRIM(plet)) = @plet OR ${normKuSql('plet')} = @normPlet) `;
+            }
+
+            if (cleanBash && cleanBash !== '*' && cleanBash !== 'هەموو') {
+                request.input('bash', sql.NVarChar, cleanBash);
+                request.input('normBash', sql.NVarChar, normKuJs(cleanBash));
+                q += ` AND (LTRIM(RTRIM(bash)) = @bash OR ${normKuSql('bash')} = @normBash) `;
+            }
+
+            q += ` ORDER BY id DESC `;
+            result = await request.query(q);
         }
 
-        if (cleanBash && cleanBash !== '*' && cleanBash !== 'هەموو') {
-            request.input('bash', sql.NVarChar, cleanBash);
-            request.input('bashLike', sql.NVarChar, `%${cleanBash}%`);
-            q += ` AND (
-                bash = @bash
-                OR REPLACE(REPLACE(bash, N'ى', N'ی'), N'ك', N'ک') = REPLACE(REPLACE(@bash, N'ى', N'ی'), N'ك', N'ک')
-                OR bash LIKE @bashLike
-            ) `;
-        }
-
-        q += ` ORDER BY id DESC `;
-
-        const result = await request.query(q);
         if (result.recordset && result.recordset.length > 0) {
             const row = result.recordset[0];
             const carData = {
-                auto_no: row.auto_no || cleanCarN,
-                plet: (row.plet || cleanPlet).replace(/ى/g, 'ی'),
-                bash: row.bash || cleanBash,
-                shassy: (row.shassy || '').trim().toUpperCase(),
+                auto_no: (row.auto_no || cleanCarN || '').trim(),
+                plet: normKuJs(row.plet || cleanPlet || 'سلێمانی'),
+                bash: normKuJs(row.bash || cleanBash || 'تایبەت'),
+                shassy: (row.shassy || cleanChassis || '').trim().toUpperCase(),
                 owner: (row.Name_ || '').trim(),
                 barad: (row.AA || '').trim(),
                 car_type: (row.car_type || '').trim(),
-                model: (row.Model || '').trim(),
+                model: String(row.Model || '').trim(),
                 color: (row.color || '').trim(),
                 resulat: (row.resulat || '').trim()
             };
@@ -2012,19 +2031,32 @@ app.get('/api/hijz/search-va', requireAuth, async (req, res) => {
             });
         }
 
-        // Fallback search in T1
-        let rT1 = await pool.request()
-            .input('plate', sql.NVarChar, cleanCarN)
-            .query(`SELECT TOP 1 * FROM T1 WHERE A = @plate OR R = @plate ORDER BY id DESC`);
+        // Fallback search in T1 (by chassis or plate)
+        let rT1;
+        if (cleanChassis && !cleanCarN) {
+            rT1 = await pool.request()
+                .input('ch', sql.NVarChar, cleanChassis)
+                .input('chNs', sql.NVarChar, cleanChassisNoSpace)
+                .query(`SELECT TOP 1 * FROM T1 WHERE UPPER(LTRIM(RTRIM(R))) = @ch OR REPLACE(UPPER(LTRIM(RTRIM(R))), ' ', '') = @chNs ORDER BY id DESC`);
+        } else {
+            rT1 = await pool.request()
+                .input('plate', sql.NVarChar, cleanCarN)
+                .input('plateNs', sql.NVarChar, cleanCarNNoSpace)
+                .query(`SELECT TOP 1 * FROM T1 WHERE LTRIM(RTRIM(A)) = @plate OR REPLACE(LTRIM(RTRIM(A)), ' ', '') = @plateNs OR UPPER(LTRIM(RTRIM(R))) = UPPER(@plate) ORDER BY id DESC`);
+        }
+
         if (rT1.recordset && rT1.recordset.length > 0) {
             const row = rT1.recordset[0];
             const carData = {
-                auto_no: row.A || cleanCarN,
-                plet: (row.B || cleanPlet).replace(/ى/g, 'ی'),
-                bash: row.C || cleanBash,
-                shassy: (row.R || '').trim().toUpperCase(),
-                owner: (row.E || '').trim(),
-                barad: (row.GG || '').trim()
+                auto_no: (row.A || cleanCarN || '').trim(),
+                plet: normKuJs(row.B || cleanPlet || 'سلێمانی'),
+                bash: normKuJs(row.C || cleanBash || 'تایبەت'),
+                shassy: (row.R || cleanChassis || '').trim().toUpperCase(),
+                owner: (row.G || '').trim(),
+                barad: (row.E || row.GG || '').trim(),
+                car_type: (row.I || '').trim(),
+                model: String(row.P || '').trim(),
+                color: (row.L || '').trim()
             };
             return res.json({
                 success: true,
@@ -2038,7 +2070,7 @@ app.get('/api/hijz/search-va', requireAuth, async (req, res) => {
         return res.json({
             success: true,
             found: false,
-            message: 'ئەم ئۆتۆمبێلە لە زانیارییەکانی تاقیگە نەدۆزرایەوە، تکایە خۆت بە دەستی پڕی بکەرەوە.'
+            message: 'ئەم ئۆتۆمبێلە لە زانیارییەکانی تاقیگە (VA) نەدۆزرایەوە، تکایە خۆت بە دەستی پڕی بکەرەوە.'
         });
     } catch (err) {
         console.error('Hijz search VA error:', err);
