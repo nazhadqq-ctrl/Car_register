@@ -4241,6 +4241,11 @@
             transition: all 0.2s ease !important;
         }
 
+        #page-dashboard .suite-card.suite-card-hidden,
+        .suite-card.suite-card-hidden {
+            display: none !important;
+        }
+
         #page-dashboard .suite-card-icon,
         #page-dashboard .suite-card img,
         #page-dashboard .suite-card svg,
@@ -4572,7 +4577,7 @@
                     </div>
 
                     <!-- هەڵەکان و دووبارە (تایبەت بە یوزەری CC لە پەناڵی یوزەر) -->
-                    <div class="suite-card" id="userCardDuplicates" style="display:none;" onclick="openDuplicatesModal()"
+                    <div class="suite-card suite-card-hidden" id="userCardDuplicates" style="display:none;" onclick="openDuplicatesModal()"
                         title="پێداچوونەوەی دووبارە و کەم و کورتی">
                         <div class="suite-card-top">
                             <div class="suite-card-icon"
@@ -4585,7 +4590,7 @@
                     </div>
 
                     <!-- کارمەند و بەشەکان (تایبەت بە یوزەری CC لە پەناڵی یوزەر) -->
-                    <div class="suite-card" id="userCardStaff" style="display:none;" onclick="openStaffModal()"
+                    <div class="suite-card suite-card-hidden" id="userCardStaff" style="display:none;" onclick="openStaffModal()"
                         title="بەڕێوەبردنی کارمەندان، تاقیکەکان و ڕۆڵەکان">
                         <div class="suite-card-top">
                             <div class="suite-card-icon"
@@ -7133,10 +7138,12 @@
             const showCCUserCards = isCC && !isManager;
             const userCardDuplicates = document.getElementById('userCardDuplicates');
             if (userCardDuplicates) {
+                userCardDuplicates.classList.toggle('suite-card-hidden', !showCCUserCards);
                 userCardDuplicates.style.display = showCCUserCards ? '' : 'none';
             }
             const userCardStaff = document.getElementById('userCardStaff');
             if (userCardStaff) {
+                userCardStaff.classList.toggle('suite-card-hidden', !showCCUserCards);
                 userCardStaff.style.display = showCCUserCards ? '' : 'none';
             }
         }
