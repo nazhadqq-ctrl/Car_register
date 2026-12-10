@@ -37,8 +37,23 @@ function createFallbackSecurity() {
             fs.appendFileSync(logPath, JSON.stringify({ ts: new Date().toISOString(), event, ...details }) + '\n', 'utf8');
         } catch (e) { }
     };
-    const isManagerUser = (user) => {
+    const normalizeKurdishForAuth = (text) => {
+        if (!text) return '';
+        return String(text)
+            .replace(/\u064A/g, '\u06CC')
+            .replace(/\u0649/g, '\u06CC')
+            .replace(/\u0643/g, '\u06A9')
+            .replace(/\u0629/g, '\u06D5')
+            .replace(/\u0647\u200C/g, '\u06D5')
+            .replace(/\u0640/g, '')
+            .trim();
+    };
+    const isKajwanUser = (user) => {
         if (!user || typeof user !== 'object') return false;
+        return normalizeKurdishForAuth(user.username || user.name || '') === 'کاژوان';
+    };
+    const isManagerUser = (user) => {
+        if (!user || typeof user !== 'object' || isKajwanUser(user)) return false;
         const perm = String(user.permission || '').trim().toUpperCase();
         return Boolean(perm === 'MANAGER' || perm === 'ADMIN' || String(user.place || '').trim() === '*' || String(user.username || '').trim() === '9');
     };
@@ -385,12 +400,7 @@ app.get('/api/search', requireAuth, async (req, res) => {
         const pool = await getPool();
         const term = `%${q}%`;
         const currentUser = req.session?.user || req.user || {};
-        const isAdmin = Boolean(
-            String(currentUser.username || '').trim() === '9' ||
-            currentUser.permission === 'MANAGER' ||
-            currentUser.place === '*' ||
-            String(currentUser.permission || '').toUpperCase() === 'ADMIN'
-        );
+        const isAdmin = isManagerUser(currentUser);
         const userName = (currentUser.name || currentUser.username || '').trim();
         const isUserTodayOnly = !isAdmin && scope === 'user';
         let scopeFilter = '';
@@ -595,10 +605,7 @@ app.get('/api/stats/full', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
         const cu = req.session.user || {};
-        const isManager = Boolean(
-            cu.permission === 'MANAGER' || cu.place === '*' || cu.username === '9' ||
-            String(cu.permission || '').toUpperCase() === 'ADMIN'
-        );
+        const isManager = isManagerUser(cu);
         if (!isManager) {
             return res.status(403).json({ error: 'دەسەڵات نیە' });
         }
@@ -635,10 +642,7 @@ app.get('/api/stats/detailed', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
         const cu = req.session.user || {};
-        const isManager = Boolean(
-            cu.permission === 'MANAGER' || cu.place === '*' || cu.username === '9' ||
-            String(cu.permission || '').toUpperCase() === 'ADMIN'
-        );
+        const isManager = isManagerUser(cu);
         if (!isManager) return res.status(403).json({ error: 'دەسەڵات نیە' });
 
         const { from, to } = req.query;
@@ -715,10 +719,7 @@ app.get('/api/stats/gomrg', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
         const cu = req.session.user || {};
-        const isManager = Boolean(
-            cu.permission === 'MANAGER' || cu.place === '*' || cu.username === '9' ||
-            String(cu.permission || '').toUpperCase() === 'ADMIN'
-        );
+        const isManager = isManagerUser(cu);
         if (!isManager) return res.status(403).json({ error: 'دەسەڵات نیە' });
 
         const { from, to } = req.query;
@@ -779,12 +780,7 @@ app.get('/api/stats', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
         const currentUser = req.session.user || {};
-        const isManager = Boolean(
-            currentUser.permission === 'MANAGER' ||
-            currentUser.place === '*' ||
-            currentUser.username === '9' ||
-            String(currentUser.permission || '').toUpperCase() === 'ADMIN'
-        );
+        const isManager = isManagerUser(currentUser);
 
         // Optional query param: ?scope=all or ?scope=user (defaults to user)
         const requestedScope = req.query.scope; // 'all' or 'user'
@@ -863,12 +859,7 @@ app.get('/api/dashboard/today-records', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
         const currentUser = req.session.user || {};
-        const isManager = Boolean(
-            currentUser.permission === 'MANAGER' ||
-            currentUser.place === '*' ||
-            currentUser.username === '9' ||
-            String(currentUser.permission || '').toUpperCase() === 'ADMIN'
-        );
+        const isManager = isManagerUser(currentUser);
 
         const category = String(req.query.category || 'registration').toLowerCase();
         const requestedScope = req.query.scope; // 'all' or 'user'
@@ -2421,12 +2412,7 @@ app.get('/api/register/print-record', requireAuth, async (req, res) => {
         const normBash = cleanBash.replace(/ى/g, 'ی').replace(/ك/g, 'ک');
 
         const currentUser = req.session?.user || req.user || {};
-        const isAdmin = Boolean(
-            String(currentUser.username || '').trim() === '9' ||
-            currentUser.permission === 'MANAGER' ||
-            currentUser.place === '*' ||
-            String(currentUser.permission || '').toUpperCase() === 'ADMIN'
-        );
+        const isAdmin = isManagerUser(currentUser);
         const dateFilter = isAdmin ? '' : 'AND (CAST(DD as date) = CAST(GETDATE() as date) OR CAST(EE as date) = CAST(GETDATE() as date))';
 
         // STRICT TODAY'S DATE FILTER: ( ژمارەی ئوتومبێل + بەش + تابلۆ یان پارێزگا + بەرواری ئەمڕۆ ) - bypassed for admin/user 9
@@ -4407,7 +4393,7 @@ app.get('/api/staff-list', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
         const perm = String((req.session.user && req.session.user.permission) || '').toUpperCase();
-        const isMgr = isManagerUser(req.session.user) || perm === 'CC';
+        const isMgr = isManagerUser(req.session.user) || perm === 'CC' || isKajwanUser(req.session.user);
         const [users, places] = await Promise.all([
             isMgr
                 ? pool.request().query(`SELECT id, User_id, Place_, Permission, AA FROM Tbl_User WHERE UU = N'User_' ORDER BY User_id`)
@@ -4428,7 +4414,7 @@ app.post('/api/staff/update-place', requireAuth, async (req, res) => {
     try {
         const user = req.session.user || {};
         const perm = String(user.permission || '').toUpperCase();
-        if (!isManagerUser(user) && perm !== 'CC') {
+        if (!isManagerUser(user) && perm !== 'CC' && !isKajwanUser(user)) {
             return res.status(403).json({ success: false, message: 'دەسەڵاتت نییە بۆ گۆڕینی شوێنی کارکردن!' });
         }
         const id = req.body && req.body.id !== undefined && req.body.id !== null && req.body.id !== '' ? req.body.id : null;
@@ -4461,12 +4447,7 @@ app.get('/api/advanced-search', requireAuth, async (req, res) => {
     try {
         const { plate, chassis, model, color, fuel, cylinders, year, province, type, owner, scope } = req.query;
         const currentUser = req.session.user || {};
-        const isManager = Boolean(
-            currentUser.permission === 'MANAGER' ||
-            currentUser.place === '*' ||
-            currentUser.username === '9' ||
-            String(currentUser.permission || '').toUpperCase() === 'ADMIN'
-        );
+        const isManager = isManagerUser(currentUser);
         const pool = await getPool();
         const request = pool.request();
         let conditions = [];

@@ -4570,6 +4570,32 @@
                         <div class="suite-card-desc">تۆماری تایبەت بە کارمەند و ئاماری خۆت</div>
                         <div class="suite-card-action">کردنەوە ←</div>
                     </div>
+
+                    <!-- هەڵەکان و دووبارە (تایبەت بە یوزەری کاژوان لە پەناڵی یوزەر) -->
+                    <div class="suite-card" id="userCardDuplicates" style="display:none;" onclick="openDuplicatesModal()"
+                        title="پێداچوونەوەی دووبارە و کەم و کورتی">
+                        <div class="suite-card-top">
+                            <div class="suite-card-icon"
+                                style="color:#d97706; background:#fffbeb; border-color:#fde68a;">🚫</div>
+                            <span class="suite-card-tag" style="background:#fef3c7; color:#b45309;">🔒 پشکنین</span>
+                        </div>
+                        <div class="suite-card-title">هەڵەکان و دووبارە</div>
+                        <div class="suite-card-desc">پێداچوونەوەی دووبارە و کەم و کورتی</div>
+                        <div class="suite-card-action">کردنەوە ←</div>
+                    </div>
+
+                    <!-- کارمەند و بەشەکان (تایبەت بە یوزەری کاژوان لە پەناڵی یوزەر) -->
+                    <div class="suite-card" id="userCardStaff" style="display:none;" onclick="openStaffModal()"
+                        title="بەڕێوەبردنی کارمەندان، تاقیکەکان و ڕۆڵەکان">
+                        <div class="suite-card-top">
+                            <div class="suite-card-icon"
+                                style="color:#7c3aed; background:#f5f3ff; border-color:#ddd6fe;">👥</div>
+                            <span class="suite-card-tag" style="background:#ede9fe; color:#6d28d9;">👥 کارمەندان</span>
+                        </div>
+                        <div class="suite-card-title">کارمەند و بەشەکان</div>
+                        <div class="suite-card-desc">بەڕێوەبردنی کارمەندان، تاقیکەکان و ڕۆڵەکان</div>
+                        <div class="suite-card-action">کردنەوە ←</div>
+                    </div>
                 </div>
             </div>
 
@@ -7086,11 +7112,18 @@
         init();
 
         // ─── PERMISSIONS UI ─────────────────────────────────────────────────
+        function isKajwanUser(user) {
+            if (!user) return false;
+            const raw = String(user.username || user.name || '').trim();
+            return normalizeKurdishText(raw) === 'کاژوان';
+        }
+
         function applyPermissionsUI() {
             if (!currentUser) return;
             const perm = String(currentUser.permission || '').toUpperCase();
+            const isKajwan = isKajwanUser(currentUser);
             const isCC = perm === 'CC';
-            const isManager = Boolean(
+            const isManager = !isKajwan && Boolean(
                 perm === 'MANAGER' || currentUser.place === '*' ||
                 currentUser.username === '9' ||
                 perm === 'ADMIN'
@@ -7102,6 +7135,15 @@
             const cardHijz = document.getElementById('cardStatHijz');
             if (cardHijz) {
                 cardHijz.style.display = (isManager || isCC) ? '' : 'none';
+            }
+
+            const userCardDuplicates = document.getElementById('userCardDuplicates');
+            if (userCardDuplicates) {
+                userCardDuplicates.style.display = isKajwan ? '' : 'none';
+            }
+            const userCardStaff = document.getElementById('userCardStaff');
+            if (userCardStaff) {
+                userCardStaff.style.display = isKajwan ? '' : 'none';
             }
 
             if (isCC && !isManager) {
@@ -12242,7 +12284,7 @@
         // ─── 5. MODULE: ADVANCED SEARCH (گەڕانی وورد - تایبەت بە یوزەر و ئیشی ئەمڕۆ) ──
         function openAdvSearchModal() {
             const isManager = Boolean(
-                typeof currentUser !== 'undefined' && currentUser && (
+                typeof currentUser !== 'undefined' && currentUser && !isKajwanUser(currentUser) && (
                     currentUser.permission === 'MANAGER' ||
                     currentUser.place === '*' ||
                     currentUser.username === '9' ||
@@ -14021,7 +14063,7 @@
             if (searchEl) searchEl.value = '';
 
             // Check if hijz tab should be shown (managers/admins only)
-            const isManager = currentUser && (
+            const isManager = currentUser && !isKajwanUser(currentUser) && (
                 currentUser.permission === 'MANAGER' ||
                 currentUser.place === '*' ||
                 currentUser.username === '9' ||
