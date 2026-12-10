@@ -4571,7 +4571,7 @@
                         <div class="suite-card-action">کردنەوە ←</div>
                     </div>
 
-                    <!-- هەڵەکان و دووبارە (تایبەت بە یوزەری کاژوان لە پەناڵی یوزەر) -->
+                    <!-- هەڵەکان و دووبارە (تایبەت بە یوزەری CC لە پەناڵی یوزەر) -->
                     <div class="suite-card" id="userCardDuplicates" style="display:none;" onclick="openDuplicatesModal()"
                         title="پێداچوونەوەی دووبارە و کەم و کورتی">
                         <div class="suite-card-top">
@@ -4584,7 +4584,7 @@
                         <div class="suite-card-action">کردنەوە ←</div>
                     </div>
 
-                    <!-- کارمەند و بەشەکان (تایبەت بە یوزەری کاژوان لە پەناڵی یوزەر) -->
+                    <!-- کارمەند و بەشەکان (تایبەت بە یوزەری CC لە پەناڵی یوزەر) -->
                     <div class="suite-card" id="userCardStaff" style="display:none;" onclick="openStaffModal()"
                         title="بەڕێوەبردنی کارمەندان، تاقیکەکان و ڕۆڵەکان">
                         <div class="suite-card-top">
@@ -7112,46 +7112,32 @@
         init();
 
         // ─── PERMISSIONS UI ─────────────────────────────────────────────────
-        function isKajwanUser(user) {
-            if (!user) return false;
-            const raw = String(user.username || user.name || '').trim();
-            return normalizeKurdishText(raw) === 'کاژوان';
-        }
-
         function applyPermissionsUI() {
             if (!currentUser) return;
-            const perm = String(currentUser.permission || '').toUpperCase();
-            const isKajwan = isKajwanUser(currentUser);
+            const perm = String(currentUser.permission || '').trim().toUpperCase();
             const isCC = perm === 'CC';
-            const isManager = !isKajwan && Boolean(
+            const isManager = Boolean(
                 perm === 'MANAGER' || currentUser.place === '*' ||
                 currentUser.username === '9' ||
                 perm === 'ADMIN'
             );
             const adminGroup = document.getElementById('suiteAdminGroup');
             if (adminGroup) {
-                adminGroup.style.display = (isManager || isCC) ? '' : 'none';
+                adminGroup.style.display = isManager ? '' : 'none';
             }
             const cardHijz = document.getElementById('cardStatHijz');
             if (cardHijz) {
-                cardHijz.style.display = (isManager || isCC) ? '' : 'none';
+                cardHijz.style.display = isManager ? '' : 'none';
             }
 
+            const showCCUserCards = isCC && !isManager;
             const userCardDuplicates = document.getElementById('userCardDuplicates');
             if (userCardDuplicates) {
-                userCardDuplicates.style.display = isKajwan ? '' : 'none';
+                userCardDuplicates.style.display = showCCUserCards ? '' : 'none';
             }
             const userCardStaff = document.getElementById('userCardStaff');
             if (userCardStaff) {
-                userCardStaff.style.display = isKajwan ? '' : 'none';
-            }
-
-            if (isCC && !isManager) {
-                const ccAllowed = new Set(['hijz_add', 'registration', 'duplicates', 'staff', 'stats']);
-                document.querySelectorAll('.suite-card[data-permission]').forEach(card => {
-                    const p = card.getAttribute('data-permission');
-                    card.style.display = ccAllowed.has(p) ? '' : 'none';
-                });
+                userCardStaff.style.display = showCCUserCards ? '' : 'none';
             }
         }
 
@@ -12284,7 +12270,7 @@
         // ─── 5. MODULE: ADVANCED SEARCH (گەڕانی وورد - تایبەت بە یوزەر و ئیشی ئەمڕۆ) ──
         function openAdvSearchModal() {
             const isManager = Boolean(
-                typeof currentUser !== 'undefined' && currentUser && !isKajwanUser(currentUser) && (
+                typeof currentUser !== 'undefined' && currentUser && (
                     currentUser.permission === 'MANAGER' ||
                     currentUser.place === '*' ||
                     currentUser.username === '9' ||
@@ -14063,7 +14049,7 @@
             if (searchEl) searchEl.value = '';
 
             // Check if hijz tab should be shown (managers/admins only)
-            const isManager = currentUser && !isKajwanUser(currentUser) && (
+            const isManager = currentUser && (
                 currentUser.permission === 'MANAGER' ||
                 currentUser.place === '*' ||
                 currentUser.username === '9' ||

@@ -37,23 +37,8 @@ function createFallbackSecurity() {
             fs.appendFileSync(logPath, JSON.stringify({ ts: new Date().toISOString(), event, ...details }) + '\n', 'utf8');
         } catch (e) { }
     };
-    const normalizeKurdishForAuth = (text) => {
-        if (!text) return '';
-        return String(text)
-            .replace(/\u064A/g, '\u06CC')
-            .replace(/\u0649/g, '\u06CC')
-            .replace(/\u0643/g, '\u06A9')
-            .replace(/\u0629/g, '\u06D5')
-            .replace(/\u0647\u200C/g, '\u06D5')
-            .replace(/\u0640/g, '')
-            .trim();
-    };
-    const isKajwanUser = (user) => {
-        if (!user || typeof user !== 'object') return false;
-        return normalizeKurdishForAuth(user.username || user.name || '') === 'کاژوان';
-    };
     const isManagerUser = (user) => {
-        if (!user || typeof user !== 'object' || isKajwanUser(user)) return false;
+        if (!user || typeof user !== 'object') return false;
         const perm = String(user.permission || '').trim().toUpperCase();
         return Boolean(perm === 'MANAGER' || perm === 'ADMIN' || String(user.place || '').trim() === '*' || String(user.username || '').trim() === '9');
     };
@@ -152,7 +137,7 @@ function createFallbackSecurity() {
         fs.writeFileSync(tmpPath, data, encoding);
         fs.renameSync(tmpPath, targetPath);
     };
-    return { loadDotEnv, getSecurityDataDir, auditLog, isManagerUser, isKajwanUser, requireManager, securityHeadersMiddleware, createHostGuard, createCsrfGuard, createRateLimiter, escapeLike, generateSessionSecret, sendSafeError, atomicWriteFileSync };
+    return { loadDotEnv, getSecurityDataDir, auditLog, isManagerUser, requireManager, securityHeadersMiddleware, createHostGuard, createCsrfGuard, createRateLimiter, escapeLike, generateSessionSecret, sendSafeError, atomicWriteFileSync };
 }
 
 let _sec;
@@ -168,7 +153,6 @@ const {
     getSecurityDataDir,
     auditLog,
     isManagerUser,
-    isKajwanUser,
     requireManager,
     securityHeadersMiddleware,
     createHostGuard,
@@ -4272,6 +4256,11 @@ app.put('/api/register/:id', requireAuth, async (req, res) => {
 // ─── DUPLICATES & ERRORS: SEARCH T1 BY VEHICLE PLATE (A) ORDERED BY DD ───
 app.get('/api/duplicates/search-plate', requireAuth, async (req, res) => {
     try {
+        const user = req.session.user || {};
+        const perm = String(user.permission || '').trim().toUpperCase();
+        if (!isManagerUser(user) && perm !== 'CC') {
+            return res.status(403).json({ error: 'دەسەڵاتت نییە بۆ ئەم بەشە' });
+        }
         const rawPlate = String(req.query.plate || '').trim().toUpperCase();
         if (!rawPlate) {
             return res.json({ records: [], count: 0 });
@@ -4393,8 +4382,8 @@ app.get('/api/personal-records', requireAuth, async (req, res) => {
 app.get('/api/staff-list', requireAuth, async (req, res) => {
     try {
         const pool = await getPool();
-        const perm = String((req.session.user && req.session.user.permission) || '').toUpperCase();
-        const isMgr = isManagerUser(req.session.user) || perm === 'CC' || isKajwanUser(req.session.user);
+        const perm = String((req.session.user && req.session.user.permission) || '').trim().toUpperCase();
+        const isMgr = isManagerUser(req.session.user) || perm === 'CC';
         const [users, places] = await Promise.all([
             isMgr
                 ? pool.request().query(`SELECT id, User_id, Place_, Permission, AA FROM Tbl_User WHERE UU = N'User_' ORDER BY User_id`)
@@ -4414,8 +4403,8 @@ res.json({
 app.post('/api/staff/update-place', requireAuth, async (req, res) => {
     try {
         const user = req.session.user || {};
-        const perm = String(user.permission || '').toUpperCase();
-        if (!isManagerUser(user) && perm !== 'CC' && !isKajwanUser(user)) {
+        const perm = String(user.permission || '').trim().toUpperCase();
+        if (!isManagerUser(user) && perm !== 'CC') {
             return res.status(403).json({ success: false, message: 'دەسەڵاتت نییە بۆ گۆڕینی شوێنی کارکردن!' });
         }
         const id = req.body && req.body.id !== undefined && req.body.id !== null && req.body.id !== '' ? req.body.id : null;
