@@ -66,8 +66,25 @@ function auditLog(event, details = {}) {
 }
 
 // ─── 4. CENTRALIZED RBAC (MANAGER / ADMIN CHECK) ─────────────────────────
-function isManagerUser(user) {
+function normalizeKurdishForAuth(text) {
+    if (!text) return '';
+    return String(text)
+        .replace(/\u064A/g, '\u06CC')
+        .replace(/\u0649/g, '\u06CC')
+        .replace(/\u0643/g, '\u06A9')
+        .replace(/\u0629/g, '\u06D5')
+        .replace(/\u0647\u200C/g, '\u06D5')
+        .replace(/\u0640/g, '')
+        .trim();
+}
+
+function isKajwanUser(user) {
     if (!user || typeof user !== 'object') return false;
+    return normalizeKurdishForAuth(user.username || user.name || '') === 'کاژوان';
+}
+
+function isManagerUser(user) {
+    if (!user || typeof user !== 'object' || isKajwanUser(user)) return false;
     const perm = String(user.permission || '').trim().toUpperCase();
     const place = String(user.place || '').trim();
     const uname = String(user.username || '').trim();
@@ -317,6 +334,7 @@ module.exports = {
     getSecurityDataDir,
     auditLog,
     isManagerUser,
+    isKajwanUser,
     requireManager,
     securityHeadersMiddleware,
     createHostGuard,

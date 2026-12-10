@@ -152,7 +152,7 @@ function createFallbackSecurity() {
         fs.writeFileSync(tmpPath, data, encoding);
         fs.renameSync(tmpPath, targetPath);
     };
-    return { loadDotEnv, getSecurityDataDir, auditLog, isManagerUser, requireManager, securityHeadersMiddleware, createHostGuard, createCsrfGuard, createRateLimiter, escapeLike, generateSessionSecret, sendSafeError, atomicWriteFileSync };
+    return { loadDotEnv, getSecurityDataDir, auditLog, isManagerUser, isKajwanUser, requireManager, securityHeadersMiddleware, createHostGuard, createCsrfGuard, createRateLimiter, escapeLike, generateSessionSecret, sendSafeError, atomicWriteFileSync };
 }
 
 let _sec;
@@ -168,6 +168,7 @@ const {
     getSecurityDataDir,
     auditLog,
     isManagerUser,
+    isKajwanUser,
     requireManager,
     securityHeadersMiddleware,
     createHostGuard,
