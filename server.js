@@ -329,6 +329,73 @@ app.get('/api/users', usersListLimiter.middleware, async (req, res) => {
     }
 });
 
+// ─── CHANGE PASSWORD (ALL AUTHENTICATED USERS) ──────────────────────
+app.post('/api/change-password', requireAuth, async (req, res) => {
+    try {
+        const rawUser = req.body?.username;
+        const rawOldPass = req.body?.oldPassword;
+        const rawNewPass = req.body?.newPassword;
+
+        if (
+            typeof rawUser !== 'string' || !rawUser.trim() ||
+            typeof rawOldPass !== 'string' || !rawOldPass.trim() ||
+            typeof rawNewPass !== 'string' || !rawNewPass.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'تکایە ناوی یوزەر، پاسۆردی پێشوو و پاسۆردی نوێ بە تەواوی بنووسە'
+            });
+        }
+
+        const cleanUser = rawUser.trim().slice(0, 100);
+        const cleanOldPass = rawOldPass.trim().slice(0, 128);
+        const cleanNewPass = rawNewPass.trim().slice(0, 128);
+
+        if (cleanOldPass === cleanNewPass) {
+            return res.status(400).json({
+                success: false,
+                message: 'پاسۆردی نوێ نابێت هەمان پاسۆردی پێشوو بێت'
+            });
+        }
+
+        const pool = await getPool();
+        const checkRes = await pool.request()
+            .input('uid', sql.NVarChar, cleanUser)
+            .input('oldPwd', sql.NVarChar, cleanOldPass)
+            .query(`SELECT id, User_id FROM Tbl_User WHERE User_id = @uid AND Password = @oldPwd AND AA = 'Yes'`);
+
+        if (checkRes.recordset.length === 0) {
+            auditLog('PASSWORD_CHANGE_FAILED', {
+                targetUser: cleanUser,
+                byUser: req.session?.user?.username || '',
+                ip: req.ip
+            });
+            return res.status(401).json({
+                success: false,
+                message: 'ناوی یوزەر یان پاسۆردی پێشوو هەڵەیە!'
+            });
+        }
+
+        const targetId = checkRes.recordset[0].id;
+        await pool.request()
+            .input('id', targetId)
+            .input('uid', sql.NVarChar, cleanUser)
+            .input('oldPwd', sql.NVarChar, cleanOldPass)
+            .input('newPwd', sql.NVarChar, cleanNewPass)
+            .query(`UPDATE Tbl_User SET Password = @newPwd WHERE id = @id AND User_id = @uid AND Password = @oldPwd AND AA = 'Yes'`);
+
+        auditLog('PASSWORD_CHANGED', {
+            targetUser: cleanUser,
+            byUser: req.session?.user?.username || '',
+            ip: req.ip
+        });
+
+        res.json({ success: true, message: 'پاسۆرد بە سەرکەوتوویی گۆڕدرا' });
+    } catch (err) {
+        return sendSafeError(res, err, 'کێشە لە گۆڕینی پاسۆرد');
+    }
+});
+
 // ─── GET ALL PLACES (from Tbl_User, Gomrg, RAP, T1) ─────────────────
 app.get('/api/places', requireAuth, async (req, res) => {
     try {
