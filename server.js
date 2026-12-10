@@ -248,8 +248,16 @@ app.get(['/index.html', '/preview_gomrg.html'], (req, res, next) => {
     next();
 });
 
-// Serve static files without default index.html taking over /
-app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+// Serve static files without default index.html taking over /; never cache HTML so updates apply immediately
+app.use(express.static(path.join(__dirname, 'public'), {
+    index: false,
+    setHeaders: (res, filePath) => {
+        if (/\.html?$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+        }
+    }
+}));
 
 // ─── AUTH MIDDLEWARE ────────────────────────────────────────────────
 function requireAuth(req, res, next) {
@@ -4570,6 +4578,8 @@ app.get('/api/advanced-search', requireAuth, async (req, res) => {
 
 // ─── SYSTEM AUTO-UPDATER & VERSION API ──────────────────────────────
 app.get('/api/system/version', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
     try {
         let updater;
         try { updater = require('./auto-updater'); } catch (e) { }
@@ -4654,11 +4664,13 @@ function downloadFileFromGitHub(relPath, destPath) {
 function restartServerProcess() {
     try {
         console.log('🔄 Closing HTTP listener to release port...');
-        if (httpServer && typeof httpServer.close === 'function') {
-            try { httpServer.close(); } catch (e) { }
+        if (httpServer) {
+            try { if (typeof httpServer.closeAllConnections === 'function') httpServer.closeAllConnections(); } catch (e) { }
+            try { if (typeof httpServer.close === 'function') httpServer.close(); } catch (e) { }
         }
-        if (httpServerV6 && typeof httpServerV6.close === 'function') {
-            try { httpServerV6.close(); } catch (e) { }
+        if (httpServerV6) {
+            try { if (typeof httpServerV6.closeAllConnections === 'function') httpServerV6.closeAllConnections(); } catch (e) { }
+            try { if (typeof httpServerV6.close === 'function') httpServerV6.close(); } catch (e) { }
         }
         setTimeout(() => {
             const { spawn } = require('child_process');
@@ -4672,8 +4684,8 @@ function restartServerProcess() {
             child.unref();
             setTimeout(() => {
                 process.exit(0);
-            }, 600);
-        }, 400);
+            }, 250);
+        }, 350);
     } catch (spawnErr) {
         console.error('Auto-restart spawn error:', spawnErr);
         process.exit(0);
@@ -4779,50 +4791,66 @@ app.get('/api/internet-date', async (req, res) => {
 });
 
 // ─── START SERVER (LOOPBACK-BOUND IPv4 + IPv6 FOR ZERO-DELAY LOCALHOST) ──
-httpServer = app.listen(PORT, HOST, () => {
-    console.log(`🛡️ TrafficCheck Secure Server running on http://${HOST}:${PORT}`);
-    if (HOST === '127.0.0.1') {
-        try {
-            httpServerV6 = http.createServer(app);
-            httpServerV6.on('error', () => { }); // Ignore if IPv6 loopback unavailable
-            httpServerV6.listen(PORT, '::1');
-        } catch (e) { }
-    }
-
-    // Silent check for updates 7 seconds after startup
-    setTimeout(async () => {
-        try {
-            const updaterPath = path.join(__dirname, 'auto-updater.js');
-            if (!fs.existsSync(updaterPath)) {
-                await restoreFileFromDatabase('auto-updater.js', updaterPath);
-            }
-            const updater = require('./auto-updater');
-            const chk = await updater.checkForUpdates(false);
-            if (chk && chk.success && chk.hasUpdate) {
-                console.log('🌟 [Auto-Update] New update detected on startup. Restarting server...');
-                restartServerProcess();
-            }
-        } catch (e) {
-            // Silently ignore startup network issues
+let listenRetries = 0;
+function startListening() {
+    httpServer = app.listen(PORT, HOST, () => {
+        console.log(`🛡️ TrafficCheck Secure Server running on http://${HOST}:${PORT}`);
+        if (HOST === '127.0.0.1') {
+            try {
+                httpServerV6 = http.createServer(app);
+                httpServerV6.on('error', () => { }); // Ignore if IPv6 loopback unavailable
+                httpServerV6.listen(PORT, '::1');
+            } catch (e) { }
         }
-    }, 7000);
 
-    // Periodic check every 30 minutes
-    setInterval(async () => {
-        try {
-            const updaterPath = path.join(__dirname, 'auto-updater.js');
-            if (!fs.existsSync(updaterPath)) {
-                await restoreFileFromDatabase('auto-updater.js', updaterPath);
+        // Silent check for updates 7 seconds after startup
+        setTimeout(async () => {
+            try {
+                const updaterPath = path.join(__dirname, 'auto-updater.js');
+                if (!fs.existsSync(updaterPath)) {
+                    await restoreFileFromDatabase('auto-updater.js', updaterPath);
+                }
+                const updater = require('./auto-updater');
+                const chk = await updater.checkForUpdates(false);
+                if (chk && chk.success && chk.hasUpdate) {
+                    console.log('🌟 [Auto-Update] New update detected on startup. Restarting server...');
+                    restartServerProcess();
+                }
+            } catch (e) {
+                // Silently ignore startup network issues
             }
-            const updater = require('./auto-updater');
-            const chk = await updater.checkForUpdates(false);
-            if (chk && chk.success && chk.hasUpdate) {
-                console.log('🌟 [Auto-Update] Periodic update applied. Restarting server...');
-                restartServerProcess();
-            }
-        } catch (e) { }
+        }, 7000);
 
-    }, 30 * 60 * 1000);
-});
+        // Periodic check every 30 minutes
+        setInterval(async () => {
+            try {
+                const updaterPath = path.join(__dirname, 'auto-updater.js');
+                if (!fs.existsSync(updaterPath)) {
+                    await restoreFileFromDatabase('auto-updater.js', updaterPath);
+                }
+                delete require.cache[require.resolve('./auto-updater')];
+                const updater = require('./auto-updater');
+                const chk = await updater.checkForUpdates(false);
+                if (chk && chk.success && chk.hasUpdate) {
+                    console.log('🌟 [Auto-Update] Periodic update applied. Restarting server...');
+                    restartServerProcess();
+                }
+            } catch (e) { }
+
+        }, 30 * 60 * 1000);
+    });
+
+    httpServer.on('error', (err) => {
+        if (err && err.code === 'EADDRINUSE' && listenRetries < 12) {
+            listenRetries++;
+            console.warn(`⚠️ Port ${PORT} busy during restart, retrying (${listenRetries}/12)...`);
+            setTimeout(startListening, 400);
+        } else {
+            console.error('❌ Server listen error:', err);
+            process.exit(1);
+        }
+    });
+}
+startListening();
 
 

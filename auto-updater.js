@@ -72,6 +72,7 @@ const FILES_TO_UPDATE = [
   'public/traffic-it-logo.jpg',
   'public/app-icon.png',
   'public/img/w_nawxo2.jpg',
+  'public/img/eagle_clean.png',
   'verify-syntax.js'
 ];
 
@@ -97,7 +98,16 @@ function atomicWrite(targetPath, data) {
   }
   const tmpPath = `${targetPath}.upd.${process.pid}.${Date.now()}`;
   fs.writeFileSync(tmpPath, data);
-  fs.renameSync(tmpPath, targetPath);
+  try {
+    fs.renameSync(tmpPath, targetPath);
+  } catch (err) {
+    // Windows Defender / file-lock fallback: overwrite in place and clean temp file
+    try {
+      fs.writeFileSync(targetPath, data);
+    } finally {
+      try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (_) {}
+    }
+  }
 }
 
 function fetchUrl(url, timeoutMs = 12000, redirects = 0) {
