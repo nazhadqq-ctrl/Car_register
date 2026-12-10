@@ -351,6 +351,13 @@ app.post('/api/change-password', requireAuth, async (req, res) => {
         const cleanOldPass = rawOldPass.trim().slice(0, 128);
         const cleanNewPass = rawNewPass.trim().slice(0, 128);
 
+        if (cleanNewPass.length > 10) {
+            return res.status(400).json({
+                success: false,
+                message: 'پاسۆردی نوێ نابێت لە ١٠ پیت یان ژمارە زیاتر بێت'
+            });
+        }
+
         if (cleanOldPass === cleanNewPass) {
             return res.status(400).json({
                 success: false,
@@ -362,7 +369,7 @@ app.post('/api/change-password', requireAuth, async (req, res) => {
         const checkRes = await pool.request()
             .input('uid', sql.NVarChar, cleanUser)
             .input('oldPwd', sql.NVarChar, cleanOldPass)
-            .query(`SELECT id, User_id FROM Tbl_User WHERE User_id = @uid AND Password = @oldPwd AND AA = 'Yes'`);
+            .query(`SELECT id, User_id FROM Tbl_User WHERE LTRIM(RTRIM(User_id)) = @uid AND LTRIM(RTRIM(Password)) = @oldPwd AND LTRIM(RTRIM(AA)) = 'Yes'`);
 
         if (checkRes.recordset.length === 0) {
             auditLog('PASSWORD_CHANGE_FAILED', {
@@ -377,12 +384,18 @@ app.post('/api/change-password', requireAuth, async (req, res) => {
         }
 
         const targetId = checkRes.recordset[0].id;
-        await pool.request()
-            .input('id', targetId)
+        const updateRes = await pool.request()
+            .input('id', sql.Int, targetId)
             .input('uid', sql.NVarChar, cleanUser)
-            .input('oldPwd', sql.NVarChar, cleanOldPass)
-            .input('newPwd', sql.NVarChar, cleanNewPass)
-            .query(`UPDATE Tbl_User SET Password = @newPwd WHERE id = @id AND User_id = @uid AND Password = @oldPwd AND AA = 'Yes'`);
+            .input('newPwd', sql.NVarChar(10), cleanNewPass)
+            .query(`UPDATE Tbl_User SET Password = @newPwd WHERE id = @id AND LTRIM(RTRIM(User_id)) = @uid AND LTRIM(RTRIM(AA)) = 'Yes'`);
+
+        if (!updateRes.rowsAffected || updateRes.rowsAffected[0] === 0) {
+            return res.status(500).json({
+                success: false,
+                message: 'پاسۆردەکە ئەپدەیت نەکرا، تکایە دووبارە هەوڵبدەرەوە'
+            });
+        }
 
         auditLog('PASSWORD_CHANGED', {
             targetUser: cleanUser,

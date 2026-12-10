@@ -187,15 +187,25 @@ async function checkForUpdates(force = false) {
   let remoteGitHubVer = null;
 
   try {
-    let verData = null;
+    let parsedVer = null;
     try {
       const apiVerUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/version.json?ref=${BRANCH}&t=${Date.now()}`;
-      verData = await fetchUrl(apiVerUrl, 10000);
-    } catch (_) {
+      const apiData = await fetchUrl(apiVerUrl, 10000);
+      const apiJson = JSON.parse(apiData.toString('utf8'));
+      if (apiJson && typeof apiJson.content === 'string' && apiJson.encoding === 'base64') {
+        parsedVer = JSON.parse(Buffer.from(apiJson.content, 'base64').toString('utf8'));
+      } else if (apiJson && (apiJson.version || apiJson.build)) {
+        parsedVer = apiJson;
+      }
+    } catch (_) {}
+
+    if (!parsedVer) {
       const verUrl = `${BASE_RAW_URL}/version.json?t=${Date.now()}`;
-      verData = await fetchUrl(verUrl, 10000);
+      const verData = await fetchUrl(verUrl, 10000);
+      parsedVer = JSON.parse(verData.toString('utf8'));
     }
-    remoteGitHubVer = JSON.parse(verData.toString('utf8'));
+
+    remoteGitHubVer = parsedVer;
     const gitHubBuild = parseInt(remoteGitHubVer.build, 10) || 0;
 
     console.log(`🌐 وەشانی بەردەست لە GitHub: v${remoteGitHubVer.version} (Build: ${gitHubBuild})`);

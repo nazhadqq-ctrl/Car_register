@@ -4384,6 +4384,12 @@
                 <div class="user-place" id="topUserPlace">–</div>
             </div>
             <div class="avatar">👤</div>
+            <button class="btn-update-topbar" id="btnTopbarChangePass" onclick="openChangePasswordModal()"
+                title="گۆڕینی پاسۆرد"
+                style="background:linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.45)); border-color:#34d399;">
+                <span>🔑</span>
+                <span>پاسۆرد بگۆڕە</span>
+            </button>
             <button class="btn-topbar-about" id="btnTopbarAbout" onclick="openAboutMeModal()"
                 title="دەربارەی پەرەپێدەری سیستم (نەژاد قادر محمد)">
                 <img src="/profile-avatar.jpg" alt="نەژاد قادر"
@@ -4408,6 +4414,8 @@
         <a class="nav-tab" data-page="raport"><span class="tab-icon">📄</span> فۆڕمی ڕاپۆرت</a>
         <a class="nav-tab" data-page="search"><span class="tab-icon">🔍</span> گەڕانی ئوتومبێل</a>
         <a class="nav-tab" data-page="reports"><span class="tab-icon">📋</span> ڕاپۆرت و ئامار</a>
+        <a class="nav-tab" data-page="change-password" onclick="openChangePasswordModal(); return false;"
+            title="گۆڕینی پاسۆرد"><span class="tab-icon">🔑</span> پاسۆرد بگۆڕە</a>
         <a class="nav-tab" data-page="update" onclick="openSystemUpdateModal(); return false;"><span
                 class="tab-icon">🔄</span> ئەپدەیت (نوێکردنەوە)</a>
         <a class="nav-tab" data-page="about" onclick="openAboutMeModal(); return false;"
@@ -4490,7 +4498,7 @@
                         <span style="font-size:18px;">📝</span>
                         <span>هۆبەی پشکنین و تۆمارکردنی ئوتومبێل</span>
                     </div>
-                    <span class="suite-badge" style="background:#e0f2fe; color:#0369a1;">٥ بەشی سەرەکی</span>
+                    <span class="suite-badge" style="background:#e0f2fe; color:#0369a1;">٦ بەشی سەرەکی</span>
                 </div>
                 <div class="suite-grid">
                     <!-- 1. تۆمار کردن -->
@@ -4583,7 +4591,8 @@
                         <div class="suite-card-top">
                             <div class="suite-card-icon"
                                 style="color:#0284c7; background:#e0f2fe; border-color:#bae6fd;">🔑</div>
-                            <span class="suite-card-tag" style="background:#e0f2fe; color:#0369a1; font-weight:800;">✓ هەموو یوزەرەکان</span>
+                            <span class="suite-card-tag" style="background:#e0f2fe; color:#0369a1; font-weight:800;">✓
+                                هەموو یوزەرەکان</span>
                         </div>
                         <div class="suite-card-title" style="color:#0369a1;">پاسۆرد بگۆڕە</div>
                         <div class="suite-card-desc">گۆڕینی پاسۆرد بە هەڵبژاردنی ناوی یوزەر و پاسۆردی پێشوو</div>
@@ -4591,8 +4600,8 @@
                     </div>
 
                     <!-- هەڵەکان و دووبارە (تایبەت بە یوزەری CC لە پەناڵی یوزەر) -->
-                    <div class="suite-card suite-card-hidden" id="userCardDuplicates" style="display:none;" onclick="openDuplicatesModal()"
-                        title="پێداچوونەوەی دووبارە و کەم و کورتی">
+                    <div class="suite-card suite-card-hidden" id="userCardDuplicates" style="display:none;"
+                        onclick="openDuplicatesModal()" title="پێداچوونەوەی دووبارە و کەم و کورتی">
                         <div class="suite-card-top">
                             <div class="suite-card-icon"
                                 style="color:#d97706; background:#fffbeb; border-color:#fde68a;">🚫</div>
@@ -4604,8 +4613,8 @@
                     </div>
 
                     <!-- کارمەند و بەشەکان (تایبەت بە یوزەری CC لە پەناڵی یوزەر) -->
-                    <div class="suite-card suite-card-hidden" id="userCardStaff" style="display:none;" onclick="openStaffModal()"
-                        title="بەڕێوەبردنی کارمەندان، تاقیکەکان و ڕۆڵەکان">
+                    <div class="suite-card suite-card-hidden" id="userCardStaff" style="display:none;"
+                        onclick="openStaffModal()" title="بەڕێوەبردنی کارمەندان، تاقیکەکان و ڕۆڵەکان">
                         <div class="suite-card-top">
                             <div class="suite-card-icon"
                                 style="color:#7c3aed; background:#f5f3ff; border-color:#ddd6fe;">👥</div>
@@ -5397,7 +5406,8 @@
                         <span class="df-label">تابلۆی</span>
                         <div class="df-combobox" id="dfBWrapper" style="width:220px;">
                             <input type="text" id="dfB" class="df-input c4-kurd df-combo-input" autocomplete="off"
-                                value="سلێمانی" placeholder="تابلۆ..." title="دەتوانیت بە نووسین یان بە هەڵبژاردن پڕی بکەیتەوە">
+                                value="سلێمانی" placeholder="تابلۆ..."
+                                title="دەتوانیت بە نووسین یان بە هەڵبژاردن پڕی بکەیتەوە">
                             <button type="button" class="df-combo-btn" id="dfBBtn" tabindex="-1"
                                 title="بینینی هەموو تابلۆکان">▼</button>
                             <div class="df-combo-menu" id="dfBMenu"></div>
@@ -5579,8 +5589,7 @@
                     <div class="df-row" style="width:100%;gap:8px;">
                         <span class="df-label">ژمارەی شاسی</span>
                         <input type="text" id="dfR" class="df-input df-cyan df-vin-font"
-                            style="flex:2.8;min-width:380px;height:29px;" maxlength="150"
-                            placeholder="ژمارەی شاسی"
+                            style="flex:2.8;min-width:380px;height:29px;" maxlength="150" placeholder="ژمارەی شاسی"
                             oninput="this.value = this.value.toUpperCase(); updateKeyLength();" required>
 
                         <input type="text" id="dfKeyLength" class="df-input df-vin-font"
@@ -5666,8 +5675,7 @@
                             <button type="button" class="btn-df btn-df-purple" onclick="dfResetNew()">
                                 <span>✨ تۆماری نوێ</span>
                             </button>
-                            <button type="button" id="dfBtnUpdate" class="btn-df btn-df-orange"
-                                style="display:none;"
+                            <button type="button" id="dfBtnUpdate" class="btn-df btn-df-orange" style="display:none;"
                                 onclick="dfUpdateVehicle()"
                                 title="ڕاستکردنەوەی زانیاری هەڵەی تۆمارکراو تەنها بۆ تۆمارەکانی ئەمڕۆ">
                                 <span>✏️ راست كردنه‌وه‌ و ئه‌پده‌یت</span>
@@ -5926,16 +5934,23 @@
     </div>
 
     <!-- 3. MODAL: SET HIJZ (ADD HIJZ - دانانی نیشانەی حجز لە سەر سوارڕەوەکان) -->
-    <div class="overlay" id="modalHijzAdd" style="background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); z-index: 9999;">
+    <div class="overlay" id="modalHijzAdd"
+        style="background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); z-index: 9999;">
         <div class="modal"
             style="max-width: 920px; width: 96%; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 0; box-shadow: 0 24px 60px rgba(15,23,42,0.35); overflow: visible; font-family: var(--ku);">
             <!-- Modern Executive Header -->
-            <div style="background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 55%, #b91c1c 100%); color: #fff; padding: 14px 22px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <div
+                style="background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 55%, #b91c1c 100%); color: #fff; padding: 14px 22px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: center; font-size: 20px;">🔒</div>
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                        🔒</div>
                     <div>
-                        <div style="font-size: 18px; font-weight: 900; letter-spacing: -0.2px;">دانانی نیشانەی حیجز و گلدانەوە لەسەر سوارڕەوەکان</div>
-                        <div style="font-size: 11.5px; color: rgba(255,255,255,0.85); font-weight: 600; margin-top: 2px;">فۆڕمی فەرمی گلدانەوە — تۆمارکردنی هاوکات لە هەردوو سێرڤەر (190 &amp; 90)</div>
+                        <div style="font-size: 18px; font-weight: 900; letter-spacing: -0.2px;">دانانی نیشانەی حیجز و
+                            گلدانەوە لەسەر سوارڕەوەکان</div>
+                        <div
+                            style="font-size: 11.5px; color: rgba(255,255,255,0.85); font-weight: 600; margin-top: 2px;">
+                            فۆڕمی فەرمی گلدانەوە — تۆمارکردنی هاوکات لە هەردوو سێرڤەر (190 &amp; 90)</div>
                     </div>
                 </div>
                 <button type="button" class="modal-close" onclick="closeOverlay('modalHijzAdd')"
@@ -5944,17 +5959,23 @@
 
             <div style="padding: 16px 20px 18px 20px; max-height: 82vh; overflow-y: auto;">
                 <!-- Live Search & Server Status Banner -->
-                <div id="hzStatusMsg" style="min-height: 8px; margin-bottom: 10px; font-size: 12.5px; text-align: right;"></div>
+                <div id="hzStatusMsg"
+                    style="min-height: 8px; margin-bottom: 10px; font-size: 12.5px; text-align: right;"></div>
 
                 <form id="formHijzAdd" onsubmit="handleHijzSubmit(event)">
                     <!-- Card 1: Vehicle Identification & VA Search -->
-                    <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #f1f5f9;">
-                            <div style="display: flex; align-items: center; gap: 7px; color: #0f172a; font-size: 14px; font-weight: 900;">
+                    <div
+                        style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #f1f5f9;">
+                            <div
+                                style="display: flex; align-items: center; gap: 7px; color: #0f172a; font-size: 14px; font-weight: 900;">
                                 <span style="color: #dc2626;">🚗</span>
                                 <span>ووردەکاری ئوتومبێل و گەڕان لە تاقیگە (VA)</span>
                             </div>
-                            <span style="font-size: 11px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 2px 9px; border-radius: 999px;">گەڕان بە تابلۆ یان ژمارەی شاسی</span>
+                            <span
+                                style="font-size: 11px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 2px 9px; border-radius: 999px;">گەڕان
+                                بە تابلۆ یان ژمارەی شاسی</span>
                         </div>
 
                         <!-- Row 1: Plate + Tablo Combobox + Bash Combobox + Search Button -->
@@ -5967,9 +5988,9 @@
 
                             <span class="df-label">تابلۆی</span>
                             <div class="df-combobox" id="hzPlaceWrapper" style="width: 195px;">
-                                <input type="text" id="hzPlace" class="df-input c4-kurd df-combo-input" autocomplete="off"
-                                    value="سلێمانی" placeholder="تابلۆ..." title="دەتوانیت بە نووسین یان بە هەڵبژاردن پڕی بکەیتەوە"
-                                    style="height: 34px;">
+                                <input type="text" id="hzPlace" class="df-input c4-kurd df-combo-input"
+                                    autocomplete="off" value="سلێمانی" placeholder="تابلۆ..."
+                                    title="دەتوانیت بە نووسین یان بە هەڵبژاردن پڕی بکەیتەوە" style="height: 34px;">
                                 <button type="button" class="df-combo-btn" id="hzPlaceBtn" tabindex="-1"
                                     title="بینینی هەموو تابلۆکان">▼</button>
                                 <div class="df-combo-menu" id="hzPlaceMenu"></div>
@@ -5977,9 +5998,9 @@
 
                             <span class="df-label">بەشی ئوتومبێل</span>
                             <div class="df-combobox" id="hzCarPletWrapper" style="width: 140px;">
-                                <input type="text" id="hzCarPlet" class="df-input c4-kurd df-combo-input" autocomplete="off"
-                                    value="تایبەت" placeholder="بەش..." title="هەڵبژاردنی بەشی ئوتومبێل"
-                                    style="height: 34px;">
+                                <input type="text" id="hzCarPlet" class="df-input c4-kurd df-combo-input"
+                                    autocomplete="off" value="تایبەت" placeholder="بەش..."
+                                    title="هەڵبژاردنی بەشی ئوتومبێل" style="height: 34px;">
                                 <button type="button" class="df-combo-btn" id="hzCarPletBtn" tabindex="-1"
                                     title="بینینی هەموو بەشەکان">▼</button>
                                 <div class="df-combo-menu" id="hzCarPletMenu"></div>
@@ -6016,8 +6037,10 @@
                     </div>
 
                     <!-- Card 2: Owner & Traffic Officers (Barad) -->
-                    <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
-                        <div style="display: flex; align-items: center; gap: 7px; color: #0f172a; font-size: 14px; font-weight: 900; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1.5px solid #f1f5f9;">
+                    <div
+                        style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
+                        <div
+                            style="display: flex; align-items: center; gap: 7px; color: #0f172a; font-size: 14px; font-weight: 900; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1.5px solid #f1f5f9;">
                             <span style="color: #2563eb;">👤</span>
                             <span>زانیاری خاوەن و ئەفسەرانی بەڕادی هاتووچۆ</span>
                         </div>
@@ -6032,13 +6055,15 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                             <div class="df-row" style="gap: 8px;">
                                 <span class="df-label" style="min-width: 105px;">بەڕادی هاتووچۆ ١</span>
-                                <select id="hzBarad1" class="df-select" style="flex: 1; height: 34px; font-weight: 700;">
+                                <select id="hzBarad1" class="df-select"
+                                    style="flex: 1; height: 34px; font-weight: 700;">
                                     <option value="">-- هەڵبژاردنی ئەفسەری بەڕاد --</option>
                                 </select>
                             </div>
                             <div class="df-row" style="gap: 8px;">
                                 <span class="df-label" style="min-width: 105px;">بەڕادی هاتووچۆ ٢</span>
-                                <select id="hzBarad2" class="df-select" style="flex: 1; height: 34px; font-weight: 700;">
+                                <select id="hzBarad2" class="df-select"
+                                    style="flex: 1; height: 34px; font-weight: 700;">
                                     <option value="">-- ئەفسەری دووەم (ئارەزوومەندانە) --</option>
                                 </select>
                             </div>
@@ -6046,13 +6071,18 @@
                     </div>
 
                     <!-- Card 3: Detention Details (ووردەکاری ڕاگرتن) -->
-                    <div style="background: #ffffff; border: 1.5px solid #fecaca; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(220,38,38,0.05);">
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                            <label for="hzCarNote" style="display: flex; align-items: center; gap: 7px; color: #991b1b; font-size: 14px; font-weight: 900;">
+                    <div
+                        style="background: #ffffff; border: 1.5px solid #fecaca; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(220,38,38,0.05);">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                            <label for="hzCarNote"
+                                style="display: flex; align-items: center; gap: 7px; color: #991b1b; font-size: 14px; font-weight: 900;">
                                 <span>📝</span>
                                 <span>ووردەکاری ڕاگرتنی کار و هۆکاری حیجز *</span>
                             </label>
-                            <span id="hzNoteCounter" style="font-size: 11.5px; font-weight: 700; color: #64748b; background: #f8fafc; padding: 2px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">0 / 200</span>
+                            <span id="hzNoteCounter"
+                                style="font-size: 11.5px; font-weight: 700; color: #64748b; background: #f8fafc; padding: 2px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">0
+                                / 200</span>
                         </div>
                         <textarea id="hzCarNote" class="df-input c4-kurd" rows="3" maxlength="200" required
                             oninput="const c=document.getElementById('hzNoteCounter');if(c)c.textContent=this.value.length+' / 200';"
@@ -6061,7 +6091,8 @@
                     </div>
 
                     <!-- Footer Actions & Dual-Server Badge -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 6px; border-top: 1.5px solid #e2e8f0;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 6px; border-top: 1.5px solid #e2e8f0;">
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <button type="submit" id="btnHijzSubmit"
                                 style="background: linear-gradient(135deg, #dc2626, #991b1b); color: #ffffff; font-weight: 900; font-size: 15px; border: none; border-radius: 8px; padding: 10px 28px; cursor: pointer; font-family: var(--ku); box-shadow: 0 4px 12px rgba(220,38,38,0.28); transition: all 0.15s ease;">
@@ -6074,7 +6105,8 @@
                         </div>
 
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <div style="display: flex; align-items: center; gap: 6px; background: #ecfdf5; border: 1px solid #86efac; color: #065f46; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 800;">
+                            <div
+                                style="display: flex; align-items: center; gap: 6px; background: #ecfdf5; border: 1px solid #86efac; color: #065f46; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 800;">
                                 <span>🗄️</span>
                                 <span>تۆمارکردنی هاوکات: 190 &amp; 90 (Hijz)</span>
                             </div>
@@ -6571,10 +6603,10 @@
                 <div>
                     <label for="cpNewPassword"
                         style="display:block; font-weight:800; font-size:13px; color:#34d399; margin-bottom:6px;">
-                        🆕 پاسۆردی نوێ
+                        🆕 پاسۆردی نوێ (زۆرترین ١٠ پیت یان ژمارە)
                     </label>
                     <div style="position:relative; display:flex; align-items:center;">
-                        <input type="password" id="cpNewPassword" required autocomplete="new-password"
+                        <input type="password" id="cpNewPassword" required maxlength="10" autocomplete="new-password"
                             placeholder="پاسۆردی نوێ بنووسە..."
                             style="width:100%; height:44px; padding:0 12px 0 42px; background:#1e293b; color:#f8fafc; border:1.5px solid #334155; border-radius:8px; font-size:14px; font-family:inherit; outline:none;">
                         <button type="button" onclick="toggleCpPasswordVisibility('cpNewPassword', this)"
@@ -14906,7 +14938,7 @@
 
         async function loadSystemVersion() {
             try {
-                const res = await fetch('/api/system/version');
+                const res = await fetch('/api/system/version?t=' + Date.now(), { cache: 'no-store' });
                 if (res.ok) {
                     const data = await res.json();
                     currentAppVersion = data.version || '1.5.4';
@@ -15020,6 +15052,10 @@
             }
             if (!newPassword) {
                 showCpFeedback('تکایە پاسۆردی نوێ بنووسە', true);
+                return;
+            }
+            if (newPassword.length > 10) {
+                showCpFeedback('پاسۆردی نوێ نابێت لە ١٠ پیت یان ژمارە زیاتر بێت', true);
                 return;
             }
             if (oldPassword === newPassword) {
