@@ -989,7 +989,7 @@ async function checkLoginWorkHours() {
                     : '⛔ کاتی دەوام ڕاگیراوە — سیستەم کار ناکات';
             }
             if (msgEl && data.message) {
-                msgEl.textContent = data.message + ' (تەنها بەکارهێنەری MANAGER دەتوانێت بچێتە ژوورەوە)';
+                msgEl.textContent = data.message;
             }
             if (metaEl) {
                 const endLabel = data.isHoliday ? 'پشوو' : (data.endTime || '–');
