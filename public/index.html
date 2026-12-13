@@ -5660,9 +5660,10 @@
                             readonly value="0" title="Key Length (ژمارەی پیتەکان - دەبێت 17 بێت)">
 
                         <span class="df-label">ژمارەی قەمەرە</span>
-                        <input type="text" id="dfS" class="df-input df-cyan auto-en-upper df-vin-font"
-                            style="flex:1.2;min-width:130px;height:29px;color:#0e7490;" maxlength="17"
-                            placeholder="قەمەرە (17 پیت)" value="*">
+                        <input type="text" id="dfS" class="df-input df-cyan df-vin-font"
+                            style="flex:1.2;min-width:130px;height:29px;color:#0e7490;" maxlength="150"
+                            placeholder="ژمارەی قەمەرە" value="*"
+                            oninput="this.value = this.value.toUpperCase();">
 
                         <input type="hidden" id="dfBarcode" value="">
                         <input type="hidden" id="dfStar" value="*">
@@ -7664,8 +7665,8 @@
                     } else if (e.target.id === 'rapG') {
                         // Report Chassis / VIN: strictly max 17 uppercase alphanumeric chars
                         converted = converted.replace(/[^A-Z0-9]/g, '').slice(0, 17);
-                    } else if (e.target.id === 'dfS' || e.target.id === 'dfW' || e.target.id === 'dfAA') {
-                        // Cabin / Trailers: strictly max 17 uppercase alphanumeric chars or *
+                    } else if (e.target.id === 'dfW' || e.target.id === 'dfAA') {
+                        // Trailers: strictly max 17 uppercase alphanumeric chars or *
                         converted = converted.replace(/[^A-Z0-9*]/g, '').slice(0, 17);
                     } else {
                         converted = converted.replace(/[^A-Z0-9 *_-]/g, '');
