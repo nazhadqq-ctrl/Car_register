@@ -5652,8 +5652,8 @@
                     <div class="df-row" style="width:100%;gap:8px;">
                         <span class="df-label">ژمارەی شاسی</span>
                         <input type="text" id="dfR" class="df-input df-cyan df-vin-font"
-                            style="flex:2.8;min-width:380px;height:29px;" maxlength="150" placeholder="ژمارەی شاسی"
-                            oninput="this.value = this.value.toUpperCase(); updateKeyLength();" required>
+                            style="flex:2.8;min-width:380px;height:29px;" maxlength="17" placeholder="ژمارەی شاسی"
+                            oninput="this.value = this.value.toUpperCase().slice(0, 17); updateKeyLength();" required>
 
                         <input type="text" id="dfKeyLength" class="df-input df-vin-font"
                             style="width:48px;height:29px;text-align:center;background:#fef9c3;border:1.5px solid #fde047;color:#854d0e;cursor:default;border-radius:6px;font-weight:800;"
@@ -5661,9 +5661,9 @@
 
                         <span class="df-label">ژمارەی قەمەرە</span>
                         <input type="text" id="dfS" class="df-input df-cyan df-vin-font"
-                            style="flex:1.2;min-width:130px;height:29px;color:#0e7490;" maxlength="150"
+                            style="flex:1.2;min-width:130px;height:29px;color:#0e7490;" maxlength="17"
                             placeholder="ژمارەی قەمەرە" value="*"
-                            oninput="this.value = this.value.toUpperCase();">
+                            oninput="this.value = this.value.toUpperCase().slice(0, 17);">
 
                         <input type="hidden" id="dfBarcode" value="">
                         <input type="hidden" id="dfStar" value="*">
@@ -7660,8 +7660,8 @@
                     if (e.target.id === 'dfA' || e.target.id === 'dupPlateInput' || e.target.id === 'rapA' || e.target.id === 'gomrgSearchCarN' || e.target.id === 'gomrgCarN' || e.target.id === 'rapSearchCarNo') {
                         converted = converted.replace(/[^A-Z0-9 ]/g, '');
                     } else if (e.target.id === 'dfR') {
-                        // Chassis / VIN: accept all text up to 150 chars
-                        converted = rawVal.toUpperCase().slice(0, 150);
+                        // Chassis / VIN: accept text up to 17 chars, uppercase English letters
+                        converted = rawVal.toUpperCase().slice(0, 17);
                     } else if (e.target.id === 'rapG') {
                         // Report Chassis / VIN: strictly max 17 uppercase alphanumeric chars
                         converted = converted.replace(/[^A-Z0-9]/g, '').slice(0, 17);
