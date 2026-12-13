@@ -988,25 +988,15 @@ async function checkLoginWorkHours() {
                     ? `⛔ ئەمڕۆ (${data.dayName || ''}) پشووە — سیستەم ڕاگیراوە`
                     : '⛔ کاتی دەوام ڕاگیراوە — سیستەم کار ناکات';
             }
-            if (msgEl && data.message) msgEl.textContent = data.message;
+            if (msgEl && data.message) {
+                msgEl.textContent = data.message + ' (تەنها بەکارهێنەری MANAGER دەتوانێت بچێتە ژوورەوە)';
+            }
             if (metaEl) {
                 const endLabel = data.isHoliday ? 'پشوو' : (data.endTime || '–');
                 metaEl.textContent = `📅 ${data.dayName || '–'} (${data.currentDate || '–'}) | 🕒 ${data.currentTime || '–'} | ⏱️ کۆتایی دەوام: ${endLabel}`;
             }
-            if (loginBtn) {
-                loginBtn.disabled = true;
-                loginBtn.style.opacity = '0.45';
-                loginBtn.style.pointerEvents = 'none';
-                loginBtn.style.cursor = 'not-allowed';
-            }
         } else {
             if (panel) panel.style.display = 'none';
-            if (loginBtn) {
-                loginBtn.disabled = false;
-                loginBtn.style.opacity = '';
-                loginBtn.style.pointerEvents = '';
-                loginBtn.style.cursor = '';
-            }
         }
     } catch (_) { }
 }

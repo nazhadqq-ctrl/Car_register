@@ -504,11 +504,13 @@ const WORK_HOURS_EXEMPT_PATHS = new Set([
     '/internet-date',
     '/me',
     '/logout',
-    '/users'
+    '/users',
+    '/login'
 ]);
 
 app.use('/api/', async (req, res, next) => {
     if (WORK_HOURS_EXEMPT_PATHS.has(req.path)) return next();
+    if (req.session && req.session.user && isManagerUser(req.session.user)) return next();
     try {
         const status = await evaluateWorkHoursStatus();
         if (status.isLocked) {
@@ -618,6 +620,21 @@ app.post('/api/login', async (req, res) => {
             place: user.Place_ || ''
         };
         sessionUser.isManager = isManagerUser(sessionUser);
+
+        // Enforce working hours for non-MANAGER users (MANAGER always has access)
+        if (!sessionUser.isManager) {
+            try {
+                const whStatus = await evaluateWorkHoursStatus();
+                if (whStatus.isLocked) {
+                    return res.status(423).json({
+                        success: false,
+                        workHoursLocked: true,
+                        message: whStatus.message,
+                        workHours: whStatus
+                    });
+                }
+            } catch (_) { }
+        }
 
         // Prevent Session Fixation by regenerating session ID upon authentication
         req.session.regenerate((regenErr) => {
@@ -5056,7 +5073,17 @@ app.post('/api/system/check-update', requireAuth, async (req, res) => {
 app.get('/api/system/work-hours', async (req, res) => {
     try {
         const status = await evaluateWorkHoursStatus();
-        res.json({ success: true, ...status });
+        const isManager = Boolean(req.session && req.session.user && isManagerUser(req.session.user));
+        if (isManager) {
+            return res.json({
+                success: true,
+                ...status,
+                isLocked: false,
+                actualIsLocked: status.isLocked,
+                managerBypass: true
+            });
+        }
+        res.json({ success: true, ...status, managerBypass: false });
     } catch (err) {
         console.error('Work hours endpoint error:', err);
         res.status(500).json({ success: false, error: err.message });
