@@ -228,9 +228,9 @@ const DEFAULT_WORK_HOURS_SCHEDULE = [
     { DayOfWeek: 5, DayName: 'هەینی', EndTime: null, IsHoliday: true }
 ];
 
-let internetTimeOffsetMs = 0;
-let lastInternetSyncAt = 0;
-let internetTimeSource = 'local-fallback';
+let syncedBaseEpochMs = null;
+let syncedBaseMonoMs = 0;
+let internetTimeSource = 'untrusted';
 let internetSyncInFlight = null;
 
 let cachedWorkSchedule = null;
@@ -239,13 +239,20 @@ let workScheduleSource = 'default-fallback';
 let autoCreateAttempted = false;
 
 async function syncInternetTime(force = false) {
-    const nowLocal = Date.now();
-    if (!force && lastInternetSyncAt > 0 && (nowLocal - lastInternetSyncAt) < 3 * 60 * 1000) {
-        return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+    const monoNow = performance.now();
+    if (!force && syncedBaseEpochMs !== null && (monoNow - syncedBaseMonoMs) < 3 * 60 * 1000) {
+        return { epochMs: syncedBaseEpochMs + (monoNow - syncedBaseMonoMs), source: internetTimeSource };
     }
     if (internetSyncInFlight) return internetSyncInFlight;
 
     internetSyncInFlight = (async () => {
+        const recordTrustedTime = (epochMs, source) => {
+            syncedBaseEpochMs = epochMs;
+            syncedBaseMonoMs = performance.now();
+            internetTimeSource = source;
+            return { epochMs, source };
+        };
+
         const tryHeadDate = async (url) => {
             const c = new AbortController();
             const t = setTimeout(() => c.abort(), 2500);
@@ -277,10 +284,7 @@ async function syncInternetTime(force = false) {
                         const isoStr = data.dateTime.endsWith('Z') || data.dateTime.includes('+') ? data.dateTime : `${data.dateTime}+03:00`;
                         const parsed = new Date(isoStr);
                         if (!isNaN(parsed.getTime())) {
-                            internetTimeOffsetMs = parsed.getTime() - Date.now();
-                            lastInternetSyncAt = Date.now();
-                            internetTimeSource = 'internet';
-                            return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+                            return recordTrustedTime(parsed.getTime(), 'internet');
                         }
                     }
                 }
@@ -290,22 +294,31 @@ async function syncInternetTime(force = false) {
 
             const googleMs = await tryHeadDate('https://www.google.com');
             if (googleMs !== null) {
-                internetTimeOffsetMs = googleMs - Date.now();
-                lastInternetSyncAt = Date.now();
-                internetTimeSource = 'internet';
-                return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+                return recordTrustedTime(googleMs, 'internet');
             }
 
             const cfMs = await tryHeadDate('https://www.cloudflare.com');
             if (cfMs !== null) {
-                internetTimeOffsetMs = cfMs - Date.now();
-                lastInternetSyncAt = Date.now();
-                internetTimeSource = 'internet';
-                return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+                return recordTrustedTime(cfMs, 'internet');
             }
+
+            // Secondary trusted source: remote central SQL Server clock (never user's PC clock)
+            try {
+                const pool = await getPool();
+                const dbRes = await pool.request().query("SELECT DATEDIFF_BIG(millisecond, '1970-01-01T00:00:00Z', SYSUTCDATETIME()) AS utc_ms");
+                const utcMs = Number(dbRes.recordset && dbRes.recordset[0] && dbRes.recordset[0].utc_ms);
+                if (Number.isFinite(utcMs) && utcMs > 0) {
+                    return recordTrustedTime(utcMs, 'sql-server');
+                }
+            } catch (_) { }
         } catch (_) { }
 
-        return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+        // If last trusted sync is older than 30 minutes and all remote sources failed, mark untrusted
+        if (syncedBaseEpochMs !== null && (performance.now() - syncedBaseMonoMs) > 30 * 60 * 1000) {
+            syncedBaseEpochMs = null;
+            internetTimeSource = 'untrusted';
+        }
+        return { epochMs: null, source: internetTimeSource };
     })();
 
     try {
@@ -316,12 +329,21 @@ async function syncInternetTime(force = false) {
 }
 
 async function getEffectiveInternetNow() {
-    if (lastInternetSyncAt === 0 || (Date.now() - lastInternetSyncAt) >= 3 * 60 * 1000) {
+    const monoNow = performance.now();
+    if (syncedBaseEpochMs === null || (monoNow - syncedBaseMonoMs) >= 3 * 60 * 1000) {
         await syncInternetTime(false);
     }
+    if (syncedBaseEpochMs !== null) {
+        return {
+            date: new Date(syncedBaseEpochMs + (performance.now() - syncedBaseMonoMs)),
+            source: internetTimeSource,
+            trusted: true
+        };
+    }
     return {
-        date: new Date(Date.now() + internetTimeOffsetMs),
-        source: internetTimeSource
+        date: new Date(),
+        source: 'untrusted',
+        trusted: false
     };
 }
 
@@ -423,7 +445,7 @@ async function getWorkHoursSchedule() {
 }
 
 async function evaluateWorkHoursStatus() {
-    const [{ date: nowDate, source: timeSource }, { schedule, source: scheduleSource }] = await Promise.all([
+    const [{ date: nowDate, source: timeSource, trusted: timeTrusted }, { schedule, source: scheduleSource }] = await Promise.all([
         getEffectiveInternetNow(),
         getWorkHoursSchedule()
     ]);
@@ -436,7 +458,11 @@ async function evaluateWorkHoursStatus() {
     let reason = 'active';
     let message = '';
 
-    if (todayRule && todayRule.IsHoliday) {
+    if (!timeTrusted) {
+        isLocked = true;
+        reason = 'untrusted_time';
+        message = 'نەتوانرا کاتی ڕاستەقینە لە ئینتەرنێت یان سێرڤەری ناوەندی وەربگیرێت. سیستەم متمانە بە کاتی کۆمپیوتەری بەکارهێنەر ناکات و تا گەڕانەوەی ئینتەرنێت ڕاگیراوە.';
+    } else if (todayRule && todayRule.IsHoliday) {
         isLocked = true;
         reason = 'holiday';
         message = `ئەمڕۆ (${todayRule.DayName}) پشووە و کاتی دەوام ڕاگیراوە. سیستەم لە ئێستادا کار ناکات، تکایە کارەکان بۆ بەیانی تەواو بکەن.`;
