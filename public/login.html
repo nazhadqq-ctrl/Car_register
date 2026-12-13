@@ -463,6 +463,40 @@
         .footer {
             text-align: center; margin-top: 24px; color: rgba(255, 255, 255, 0.45); font-size: 13px; font-weight: 600;
         }
+
+        .workhours-lock-panel {
+            display: none;
+            margin-bottom: 18px;
+            padding: 18px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #7f1d1d 100%);
+            border: 2.5px solid #fecaca;
+            box-shadow: 0 10px 28px rgba(185, 28, 28, 0.55);
+            color: #ffffff;
+            text-align: center;
+        }
+        .workhours-lock-title {
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+        .workhours-lock-msg {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #fef2f2;
+            line-height: 1.65;
+            margin-bottom: 8px;
+        }
+        .workhours-lock-meta {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(254, 202, 202, 0.4);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #fde68a;
+        }
     </style>
 </head>
 <body>
@@ -490,6 +524,14 @@
 
     <div class="card">
         <div class="card-title">چوونەژوورەوە بۆ سیستم</div>
+
+        <div id="workHoursLockPanel" class="workhours-lock-panel" role="alert">
+            <div class="workhours-lock-title" id="workHoursLockTitle">⛔ کاتی دەوام ڕاگیراوە — سیستەم کار ناکات</div>
+            <div class="workhours-lock-msg" id="workHoursLockMsg">
+                کاتی دەوام کۆتایی هاتووە و سیستەم لە ئێستادا کار ناکات. تکایە کارەکان بۆ بەیانی تەواو بکەن.
+            </div>
+            <div class="workhours-lock-meta" id="workHoursLockMeta"></div>
+        </div>
 
         <div class="error-box" id="errBox">
             <span style="font-size: 18px;">⚠️</span>
@@ -928,6 +970,48 @@ document.addEventListener('click', function autoFsOnFirstClick(e) {
 
 // Initialize on page load - always show login screen
 loadUsersData();
+
+async function checkLoginWorkHours() {
+    try {
+        const res = await fetch('/api/system/work-hours', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const panel = document.getElementById('workHoursLockPanel');
+        const titleEl = document.getElementById('workHoursLockTitle');
+        const msgEl = document.getElementById('workHoursLockMsg');
+        const metaEl = document.getElementById('workHoursLockMeta');
+        const loginBtn = document.getElementById('loginBtn');
+        if (data && data.success && data.isLocked) {
+            if (panel) panel.style.display = 'block';
+            if (titleEl) {
+                titleEl.textContent = data.isHoliday
+                    ? `⛔ ئەمڕۆ (${data.dayName || ''}) پشووە — سیستەم ڕاگیراوە`
+                    : '⛔ کاتی دەوام ڕاگیراوە — سیستەم کار ناکات';
+            }
+            if (msgEl && data.message) msgEl.textContent = data.message;
+            if (metaEl) {
+                const endLabel = data.isHoliday ? 'پشوو' : (data.endTime || '–');
+                metaEl.textContent = `📅 ${data.dayName || '–'} (${data.currentDate || '–'}) | 🕒 ${data.currentTime || '–'} | ⏱️ کۆتایی دەوام: ${endLabel}`;
+            }
+            if (loginBtn) {
+                loginBtn.disabled = true;
+                loginBtn.style.opacity = '0.45';
+                loginBtn.style.pointerEvents = 'none';
+                loginBtn.style.cursor = 'not-allowed';
+            }
+        } else {
+            if (panel) panel.style.display = 'none';
+            if (loginBtn) {
+                loginBtn.disabled = false;
+                loginBtn.style.opacity = '';
+                loginBtn.style.pointerEvents = '';
+                loginBtn.style.cursor = '';
+            }
+        }
+    } catch (_) { }
+}
+checkLoginWorkHours();
+setInterval(checkLoginWorkHours, 30000);
 </script>
 
 </body>

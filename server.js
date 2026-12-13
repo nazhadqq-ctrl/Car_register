@@ -217,6 +217,288 @@ const usersListLimiter = createRateLimiter({
 
 app.use('/api/', apiFloodLimiter.middleware);
 
+// ─── WORKING HOURS SCHEDULE & INTERNET TIME ENFORCEMENT ─────────────────
+const DEFAULT_WORK_HOURS_SCHEDULE = [
+    { DayOfWeek: 6, DayName: 'شەممە', EndTime: null, IsHoliday: true },
+    { DayOfWeek: 0, DayName: 'یەک شەممە', EndTime: '13:00', IsHoliday: false },
+    { DayOfWeek: 1, DayName: 'دوو شەممە', EndTime: '13:00', IsHoliday: false },
+    { DayOfWeek: 2, DayName: 'سێ شەممە', EndTime: '13:00', IsHoliday: false },
+    { DayOfWeek: 3, DayName: 'چوار شەممە', EndTime: '13:00', IsHoliday: false },
+    { DayOfWeek: 4, DayName: 'پێنج شەممە', EndTime: '12:00', IsHoliday: false },
+    { DayOfWeek: 5, DayName: 'هەینی', EndTime: null, IsHoliday: true }
+];
+
+let internetTimeOffsetMs = 0;
+let lastInternetSyncAt = 0;
+let internetTimeSource = 'local-fallback';
+let internetSyncInFlight = null;
+
+let cachedWorkSchedule = null;
+let lastScheduleFetchAt = 0;
+let workScheduleSource = 'default-fallback';
+let autoCreateAttempted = false;
+
+async function syncInternetTime(force = false) {
+    const nowLocal = Date.now();
+    if (!force && lastInternetSyncAt > 0 && (nowLocal - lastInternetSyncAt) < 3 * 60 * 1000) {
+        return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+    }
+    if (internetSyncInFlight) return internetSyncInFlight;
+
+    internetSyncInFlight = (async () => {
+        const tryHeadDate = async (url) => {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), 2500);
+            try {
+                const r = await fetch(url, { method: 'HEAD', signal: c.signal });
+                clearTimeout(t);
+                const hdrDate = r.headers.get('date');
+                if (hdrDate) {
+                    const parsed = new Date(hdrDate);
+                    if (!isNaN(parsed.getTime())) {
+                        return parsed.getTime();
+                    }
+                }
+            } catch (_) {
+                clearTimeout(t);
+            }
+            return null;
+        };
+
+        try {
+            const c1 = new AbortController();
+            const t1 = setTimeout(() => c1.abort(), 2500);
+            try {
+                const r1 = await fetch('https://timeapi.io/api/time/current/zone?timeZone=Asia/Baghdad', { signal: c1.signal });
+                clearTimeout(t1);
+                if (r1.ok) {
+                    const data = await r1.json();
+                    if (data && data.dateTime) {
+                        const isoStr = data.dateTime.endsWith('Z') || data.dateTime.includes('+') ? data.dateTime : `${data.dateTime}+03:00`;
+                        const parsed = new Date(isoStr);
+                        if (!isNaN(parsed.getTime())) {
+                            internetTimeOffsetMs = parsed.getTime() - Date.now();
+                            lastInternetSyncAt = Date.now();
+                            internetTimeSource = 'internet';
+                            return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+                        }
+                    }
+                }
+            } catch (_) {
+                clearTimeout(t1);
+            }
+
+            const googleMs = await tryHeadDate('https://www.google.com');
+            if (googleMs !== null) {
+                internetTimeOffsetMs = googleMs - Date.now();
+                lastInternetSyncAt = Date.now();
+                internetTimeSource = 'internet';
+                return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+            }
+
+            const cfMs = await tryHeadDate('https://www.cloudflare.com');
+            if (cfMs !== null) {
+                internetTimeOffsetMs = cfMs - Date.now();
+                lastInternetSyncAt = Date.now();
+                internetTimeSource = 'internet';
+                return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+            }
+        } catch (_) { }
+
+        return { offsetMs: internetTimeOffsetMs, source: internetTimeSource };
+    })();
+
+    try {
+        return await internetSyncInFlight;
+    } finally {
+        internetSyncInFlight = null;
+    }
+}
+
+async function getEffectiveInternetNow() {
+    if (lastInternetSyncAt === 0 || (Date.now() - lastInternetSyncAt) >= 3 * 60 * 1000) {
+        await syncInternetTime(false);
+    }
+    return {
+        date: new Date(Date.now() + internetTimeOffsetMs),
+        source: internetTimeSource
+    };
+}
+
+function getBaghdadTimeParts(dateObj) {
+    const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Baghdad',
+        weekday: 'short',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+    });
+    const parts = {};
+    for (const p of fmt.formatToParts(dateObj)) {
+        if (p.type !== 'literal') parts[p.type] = p.value;
+    }
+    const hour = parseInt(parts.hour, 10) % 24;
+    const minute = parseInt(parts.minute, 10);
+    const second = parseInt(parts.second, 10);
+    const dayOfWeek = weekdayMap[parts.weekday] !== undefined ? weekdayMap[parts.weekday] : dateObj.getDay();
+    return {
+        dayOfWeek,
+        year: parts.year,
+        month: parts.month,
+        day: parts.day,
+        dateStr: `${parts.year}-${parts.month}-${parts.day}`,
+        hour,
+        minute,
+        second,
+        timeStr: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+        timeFullStr: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`
+    };
+}
+
+async function getWorkHoursSchedule() {
+    const nowMs = Date.now();
+    if (cachedWorkSchedule && (nowMs - lastScheduleFetchAt) < 60 * 1000) {
+        return { schedule: cachedWorkSchedule, source: workScheduleSource };
+    }
+    try {
+        const pool = await getPool();
+        const result = await pool.request().query(`
+            SELECT DayOfWeek, DayName, EndTime, IsHoliday
+            FROM dbo.Tbl_WorkHours
+            ORDER BY CASE WHEN DayOfWeek = 6 THEN 0 ELSE DayOfWeek + 1 END
+        `);
+        if (result.recordset && result.recordset.length > 0) {
+            cachedWorkSchedule = result.recordset.map(r => ({
+                DayOfWeek: Number(r.DayOfWeek),
+                DayName: String(r.DayName || '').trim(),
+                EndTime: r.EndTime ? String(r.EndTime).trim() : null,
+                IsHoliday: Boolean(r.IsHoliday)
+            }));
+            lastScheduleFetchAt = nowMs;
+            workScheduleSource = 'database';
+            return { schedule: cachedWorkSchedule, source: workScheduleSource };
+        }
+    } catch (err) {
+        const msg = String(err && err.message || '');
+        if (!autoCreateAttempted && /Invalid object name/i.test(msg)) {
+            autoCreateAttempted = true;
+            try {
+                const pool = await getPool();
+                await pool.request().query(`
+                    IF OBJECT_ID('dbo.Tbl_WorkHours', 'U') IS NULL
+                    BEGIN
+                        CREATE TABLE dbo.Tbl_WorkHours (
+                            DayOfWeek INT NOT NULL PRIMARY KEY,
+                            DayName NVARCHAR(50) NOT NULL,
+                            EndTime VARCHAR(5) NULL,
+                            IsHoliday BIT NOT NULL DEFAULT 0
+                        );
+                        INSERT INTO dbo.Tbl_WorkHours (DayOfWeek, DayName, EndTime, IsHoliday) VALUES
+                            (6, N'شەممە', NULL, 1),
+                            (0, N'یەک شەممە', '13:00', 0),
+                            (1, N'دوو شەممە', '13:00', 0),
+                            (2, N'سێ شەممە', '13:00', 0),
+                            (3, N'چوار شەممە', '13:00', 0),
+                            (4, N'پێنج شەممە', '12:00', 0),
+                            (5, N'هەینی', NULL, 1);
+                    END
+                `);
+                lastScheduleFetchAt = 0;
+                return getWorkHoursSchedule();
+            } catch (_) {
+                console.warn('⚠️ Tbl_WorkHours not found in DB (NA lacks CREATE TABLE); using default schedule. Run create_work_hours_table.sql as DB admin.');
+            }
+        }
+    }
+
+    cachedWorkSchedule = DEFAULT_WORK_HOURS_SCHEDULE;
+    lastScheduleFetchAt = nowMs;
+    workScheduleSource = 'default-fallback';
+    return { schedule: cachedWorkSchedule, source: workScheduleSource };
+}
+
+async function evaluateWorkHoursStatus() {
+    const [{ date: nowDate, source: timeSource }, { schedule, source: scheduleSource }] = await Promise.all([
+        getEffectiveInternetNow(),
+        getWorkHoursSchedule()
+    ]);
+
+    const parts = getBaghdadTimeParts(nowDate);
+    const todayRule = schedule.find(r => r.DayOfWeek === parts.dayOfWeek)
+        || DEFAULT_WORK_HOURS_SCHEDULE.find(r => r.DayOfWeek === parts.dayOfWeek);
+
+    let isLocked = false;
+    let reason = 'active';
+    let message = '';
+
+    if (todayRule && todayRule.IsHoliday) {
+        isLocked = true;
+        reason = 'holiday';
+        message = `ئەمڕۆ (${todayRule.DayName}) پشووە و کاتی دەوام ڕاگیراوە. سیستەم لە ئێستادا کار ناکات، تکایە کارەکان بۆ بەیانی تەواو بکەن.`;
+    } else if (todayRule && todayRule.EndTime) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(todayRule.EndTime);
+        if (m) {
+            const endHour = parseInt(m[1], 10);
+            const endMin = parseInt(m[2], 10);
+            const nowTotal = parts.hour * 60 + parts.minute;
+            const endTotal = endHour * 60 + endMin;
+            if (nowTotal >= endTotal) {
+                isLocked = true;
+                reason = 'after_hours';
+                message = `کاتی دەوام بۆ ڕۆژی ${todayRule.DayName} (تا کاتژمێر ${todayRule.EndTime}) کۆتایی هاتووە و سیستەم ڕاگیراوە. تکایە کارەکان بۆ بەیانی تەواو بکەن.`;
+            }
+        }
+    }
+
+    return {
+        isLocked,
+        reason,
+        message,
+        dayOfWeek: parts.dayOfWeek,
+        dayName: todayRule ? todayRule.DayName : '',
+        endTime: todayRule ? todayRule.EndTime : null,
+        isHoliday: todayRule ? Boolean(todayRule.IsHoliday) : false,
+        currentDate: parts.dateStr,
+        currentTime: parts.timeStr,
+        currentTimeFull: parts.timeFullStr,
+        timeSource,
+        scheduleSource,
+        schedule
+    };
+}
+
+const WORK_HOURS_EXEMPT_PATHS = new Set([
+    '/system/work-hours',
+    '/system/version',
+    '/internet-date',
+    '/me',
+    '/logout',
+    '/users'
+]);
+
+app.use('/api/', async (req, res, next) => {
+    if (WORK_HOURS_EXEMPT_PATHS.has(req.path)) return next();
+    try {
+        const status = await evaluateWorkHoursStatus();
+        if (status.isLocked) {
+            return res.status(423).json({
+                success: false,
+                workHoursLocked: true,
+                message: status.message,
+                workHours: status
+            });
+        }
+    } catch (err) {
+        console.error('Work hours check error:', err);
+    }
+    next();
+});
+
 // ─── KURDISH / ARABIC BARCODE KEYBOARD DECODER ─────────────────────────
 const kurdishBarcodeKeyMap = {
     'ب': 'B', 'ن': 'N', 'ل': 'L', 'ڵ': 'L', 'م': 'M', 'ت': 'T', 'د': 'D',
@@ -4744,50 +5026,27 @@ app.post('/api/system/check-update', requireAuth, async (req, res) => {
     }
 });
 
+// ─── WORKING HOURS STATUS API (INTERNET TIME + Tbl_WorkHours) ──────────
+app.get('/api/system/work-hours', async (req, res) => {
+    try {
+        const status = await evaluateWorkHoursStatus();
+        res.json({ success: true, ...status });
+    } catch (err) {
+        console.error('Work hours endpoint error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 // ─── INTERNET TODAY DATE (Asia/Baghdad) ──────────────────────────────────
 app.get('/api/internet-date', async (req, res) => {
-    const formatBaghdadDate = (d) => new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Baghdad',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-    }).format(d);
-
     try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2500);
-        try {
-            const r = await fetch('https://timeapi.io/api/time/current/zone?timeZone=Asia/Baghdad', { signal: controller.signal });
-            clearTimeout(timer);
-            if (r.ok) {
-                const data = await r.json();
-                if (data && data.year && data.month && data.day) {
-                    const iso = `${data.year}-${String(data.month).padStart(2, '0')}-${String(data.day).padStart(2, '0')}`;
-                    return res.json({ success: true, date: iso, source: 'internet' });
-                }
-            }
-        } catch (_) {
-            clearTimeout(timer);
-        }
-
-        const c2 = new AbortController();
-        const t2 = setTimeout(() => c2.abort(), 2500);
-        try {
-            const r2 = await fetch('https://www.google.com', { method: 'HEAD', signal: c2.signal });
-            clearTimeout(t2);
-            const hdrDate = r2.headers.get('date');
-            if (hdrDate) {
-                const parsed = new Date(hdrDate);
-                if (!isNaN(parsed.getTime())) {
-                    return res.json({ success: true, date: formatBaghdadDate(parsed), source: 'internet' });
-                }
-            }
-        } catch (_) {
-            clearTimeout(t2);
-        }
-    } catch (_) {}
-
-    return res.json({ success: true, date: formatBaghdadDate(new Date()), source: 'local-fallback' });
+        const { date, source } = await getEffectiveInternetNow();
+        const parts = getBaghdadTimeParts(date);
+        return res.json({ success: true, date: parts.dateStr, time: parts.timeStr, source });
+    } catch (_) {
+        const parts = getBaghdadTimeParts(new Date());
+        return res.json({ success: true, date: parts.dateStr, time: parts.timeStr, source: 'local-fallback' });
+    }
 });
 
 // ─── START SERVER (LOOPBACK-BOUND IPv4 + IPv6 FOR ZERO-DELAY LOCALHOST) ──
@@ -4802,6 +5061,10 @@ function startListening() {
                 httpServerV6.listen(PORT, '::1');
             } catch (e) { }
         }
+
+        // Sync internet time on startup and every 3 minutes
+        syncInternetTime(true).catch(() => { });
+        setInterval(() => { syncInternetTime(true).catch(() => { }); }, 3 * 60 * 1000);
 
         // Silent check for updates 7 seconds after startup
         setTimeout(async () => {

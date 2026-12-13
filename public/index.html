@@ -4354,6 +4354,60 @@
         #page-dashboard .stat-card-modern .slabel {
             color: #f8fafc !important;
         }
+
+        /* ══ WORKING HOURS LOCK PANEL & DISABLED BUTTONS ══ */
+        .workhours-lock-panel {
+            display: none;
+            margin: 14px 18px 8px 18px;
+            padding: 20px 26px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #7f1d1d 100%);
+            border: 3px solid #fecaca;
+            box-shadow: 0 12px 32px rgba(185, 28, 28, 0.45), 0 0 0 4px rgba(220, 38, 38, 0.25);
+            color: #ffffff;
+            text-align: center;
+            position: relative;
+            z-index: 9500;
+            animation: whPulse 2.2s ease-in-out infinite;
+        }
+        @keyframes whPulse {
+            0%, 100% { box-shadow: 0 12px 32px rgba(185, 28, 28, 0.45), 0 0 0 4px rgba(220, 38, 38, 0.25); }
+            50% { box-shadow: 0 14px 38px rgba(220, 38, 38, 0.7), 0 0 0 8px rgba(239, 68, 68, 0.35); }
+        }
+        .workhours-lock-title {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+        .workhours-lock-msg {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fef2f2;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+        .workhours-lock-meta {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(254, 202, 202, 0.45);
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #fde68a;
+        }
+        .workhours-disabled-btn {
+            opacity: 0.42 !important;
+            pointer-events: none !important;
+            cursor: not-allowed !important;
+            filter: grayscale(0.6) !important;
+        }
     </style>
 </head>
 
@@ -4405,6 +4459,15 @@
             <button class="btn-out" id="logoutBtn">⬅ دەرچوون</button>
         </div>
     </header>
+
+    <!-- ══ WORKING HOURS LOCK WARNING PANEL ══════════════════════════════ -->
+    <div id="workHoursLockPanel" class="workhours-lock-panel" role="alert" aria-live="assertive">
+        <div class="workhours-lock-title" id="workHoursLockTitle">⛔ کاتی دەوام ڕاگیراوە — سیستەم کار ناکات</div>
+        <div class="workhours-lock-msg" id="workHoursLockMsg">
+            کاتی دەوام کۆتایی هاتووە و سیستەم لە ئێستادا ڕاگیراوە. تکایە کارەکان بۆ بەیانی تەواو بکەن.
+        </div>
+        <div class="workhours-lock-meta" id="workHoursLockMeta"></div>
+    </div>
 
     <!-- ══ NAV TABS ═════════════════════════════════════════════════════ -->
     <nav class="nav-tabs" id="navTabs">
@@ -15313,6 +15376,80 @@
         setTimeout(loadSystemVersion, 500);
         setTimeout(initRegisterTheme, 300);
         setTimeout(initRaportTheme, 300);
+
+        // ─── WORKING HOURS ENFORCEMENT (INTERNET TIME + DB TABLE) ─────────
+        window.__workHoursLocked = false;
+        let __workHoursObserver = null;
+
+        function setButtonsWorkHoursState(locked) {
+            const selectors = 'button, input[type="submit"], input[type="button"]';
+            document.querySelectorAll(selectors).forEach(el => {
+                if (el.id === 'logoutBtn') return;
+                if (locked) {
+                    if (!el.disabled) {
+                        el.dataset.workhoursLocked = '1';
+                        el.disabled = true;
+                    }
+                    el.classList.add('workhours-disabled-btn');
+                } else {
+                    if (el.dataset.workhoursLocked === '1') {
+                        el.disabled = false;
+                        delete el.dataset.workhoursLocked;
+                    }
+                    el.classList.remove('workhours-disabled-btn');
+                }
+            });
+        }
+
+        function applyWorkHoursStatusUI(status) {
+            const panel = document.getElementById('workHoursLockPanel');
+            const titleEl = document.getElementById('workHoursLockTitle');
+            const msgEl = document.getElementById('workHoursLockMsg');
+            const metaEl = document.getElementById('workHoursLockMeta');
+            const locked = Boolean(status && status.isLocked);
+            window.__workHoursLocked = locked;
+
+            if (locked) {
+                if (panel) panel.style.display = 'block';
+                if (titleEl) {
+                    titleEl.textContent = status.isHoliday
+                        ? `⛔ ئەمڕۆ (${status.dayName || ''}) پشووە — سیستەم ڕاگیراوە`
+                        : '⛔ کاتی دەوام ڕاگیراوە — سیستەم کار ناکات';
+                }
+                if (msgEl) {
+                    msgEl.textContent = status.message || 'کاتی دەوام کۆتایی هاتووە و سیستەم لە ئێستادا کار ناکات. تکایە کارەکان بۆ بەیانی تەواو بکەن.';
+                }
+                if (metaEl) {
+                    const endLabel = status.isHoliday ? 'پشوو' : (status.endTime || '–');
+                    const srcLabel = status.timeSource === 'internet' ? 'کاتی ئینتەرنێت 🌐' : 'کاتی سیستەم';
+                    metaEl.textContent = `📅 ڕۆژ: ${status.dayName || '–'} (${status.currentDate || '–'})  |  🕒 کات: ${status.currentTime || '–'} (${srcLabel})  |  ⏱️ کۆتایی دەوام: ${endLabel}`;
+                }
+                setButtonsWorkHoursState(true);
+                if (!__workHoursObserver && document.body) {
+                    __workHoursObserver = new MutationObserver(() => {
+                        if (window.__workHoursLocked) setButtonsWorkHoursState(true);
+                    });
+                    __workHoursObserver.observe(document.body, { childList: true, subtree: true });
+                }
+            } else {
+                if (panel) panel.style.display = 'none';
+                setButtonsWorkHoursState(false);
+            }
+        }
+
+        async function checkWorkHoursStatus() {
+            try {
+                const res = await fetch('/api/system/work-hours', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.success) {
+                    applyWorkHoursStatusUI(data);
+                }
+            } catch (_) { }
+        }
+
+        checkWorkHoursStatus();
+        setInterval(checkWorkHoursStatus, 30000);
     </script>
 </body>
 
