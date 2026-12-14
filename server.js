@@ -2694,6 +2694,7 @@ app.post('/api/print/direct', express.json({ limit: '2mb' }), requireAuth, async
 
     const rawHtml = req.body && typeof req.body.html === 'string' ? req.body.html : '';
     const landscape = req.body && req.body.landscape !== undefined ? Boolean(req.body.landscape) : true;
+    const copies = Math.max(1, Math.min(5, parseInt(req.body && req.body.copies, 10) || 1));
     if (!rawHtml.trim()) {
         return res.status(400).json({ success: false, error: 'ناوەڕۆکی چاپکردن بەتاڵە' });
     }
@@ -2763,7 +2764,17 @@ app.post('/api/print/direct', express.json({ limit: '2mb' }), requireAuth, async
             '  $e.Graphics.DrawImage($img, $x, $y, $w, $h);',
             '  $e.HasMorePages = $false;',
             '});',
-            'try { $doc.Print(); Write-Output $doc.PrinterSettings.PrinterName; } finally { $img.Dispose(); $doc.Dispose(); }'
+            'try {',
+            '  $reqCopies = [int]$env:TC_PRINT_COPIES;',
+            '  if ($reqCopies -lt 1) { $reqCopies = 1; }',
+            '  if ($doc.PrinterSettings.MaximumCopies -ge $reqCopies) {',
+            '    $doc.PrinterSettings.Copies = $reqCopies;',
+            '    $doc.Print();',
+            '  } else {',
+            '    for ($c = 0; $c -lt $reqCopies; $c++) { $doc.Print(); }',
+            '  }',
+            '  Write-Output $doc.PrinterSettings.PrinterName;',
+            '} finally { $img.Dispose(); $doc.Dispose(); }'
         ].join(' ');
 
         const { stdout } = await execFileAsync('powershell.exe', [
@@ -2775,7 +2786,8 @@ app.post('/api/print/direct', express.json({ limit: '2mb' }), requireAuth, async
             env: {
                 ...process.env,
                 TC_PRINT_IMG: tempPng,
-                TC_PRINT_LANDSCAPE: landscape ? '1' : '0'
+                TC_PRINT_LANDSCAPE: landscape ? '1' : '0',
+                TC_PRINT_COPIES: String(copies)
             }
         });
 

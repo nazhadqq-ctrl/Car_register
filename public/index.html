@@ -11902,8 +11902,29 @@
     `;
         }
 
+        async function sendDirectPrint(html, landscape = false, copies = 1) {
+            try {
+                const directRes = await fetch('/api/print/direct', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ html, landscape, copies })
+                });
+                const directData = await directRes.json().catch(() => ({}));
+                if (directRes.ok && directData && directData.success) {
+                    if (typeof showToast === 'function') {
+                        showToast(`🖨️ بە سەرکەوتوویی نێردرا بۆ پرنتەر${directData.printer ? ` (${directData.printer})` : ''}`);
+                    }
+                    return true;
+                }
+                console.warn('Direct print failed, falling back to browser print:', directData && directData.error);
+            } catch (directErr) {
+                console.warn('Direct print request error, falling back to browser print:', directErr);
+            }
+            return false;
+        }
+
         let gomrgIsPrinting = false;
-        function gomrgPrintForm(customData) {
+        async function gomrgPrintForm(customData) {
             if (gomrgIsPrinting) return;
             gomrgIsPrinting = true;
             setTimeout(() => { gomrgIsPrinting = false; }, 2500);
@@ -11932,15 +11953,28 @@
 
             const singleDoc = renderSingleGomrgDocument(d);
 
-            // TWO PAGES (COPIES) AS REQUESTED: "دوو پەڕەی ڕابکێشە"
-            const fullHtml = `
-    <!DOCTYPE html>
+            const fullHtml = `<!DOCTYPE html>
     <html lang="ckb" dir="rtl">
     <head>
-    <body><div class="page-container">${singleDoc}</div></body></html>
-    `;
+        <meta charset="UTF-8">
+        <style>
+            @font-face { font-family: 'Speda'; src: local('Speda'), local('Speda Bold'), url('/fonts/Speda.ttf') format('truetype'); font-weight: normal; font-style: normal; }
+            @font-face { font-family: 'Speda'; src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
+            @font-face { font-family: 'Speda-Bold'; src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
+            @page { size: A4 portrait; margin: 5mm 8mm; }
+            * { box-sizing: border-box; }
+            html, body { margin: 0; padding: 0; background: #fff; color: #000; direction: rtl; font-family: 'Speda', 'Speda-Bold', Arial, sans-serif; }
+            .page-container { width: 100%; }
+        </style>
+    </head>
+    <body><div class="page-container">${singleDoc}</div></body></html>`;
 
-            // Print via hidden iframe
+            // ─── DIRECT SILENT PRINT TO WINDOWS DEFAULT PRINTER (2 COPIES) ──────
+            if (await sendDirectPrint(fullHtml, false, 2)) {
+                return;
+            }
+
+            // ─── FALLBACK: PRINTING VIA HIDDEN IFRAME ─────────────────────────
             let printFrame = document.getElementById('rdlcPrintFrame');
             if (printFrame) {
                 printFrame.remove();
@@ -11948,11 +11982,14 @@
             printFrame = document.createElement('iframe');
             printFrame.id = 'rdlcPrintFrame';
             printFrame.style.position = 'fixed';
-            printFrame.style.top = '-9999px';
-            printFrame.style.left = '-9999px';
-            printFrame.style.width = '0px';
-            printFrame.style.height = '0px';
+            printFrame.style.right = '0';
+            printFrame.style.bottom = '0';
+            printFrame.style.width = '1000px';
+            printFrame.style.height = '800px';
+            printFrame.style.opacity = '0.001';
+            printFrame.style.pointerEvents = 'none';
             printFrame.style.border = 'none';
+            printFrame.style.zIndex = '-9999';
             document.body.appendChild(printFrame);
 
             const frameDoc = printFrame.contentWindow.document;
@@ -14158,7 +14195,7 @@
             }
         }
 
-        function doPrintRaportDocument() {
+        async function doPrintRaportDocument() {
             const plate = (document.getElementById('pDocPlateNo')?.textContent || '').trim();
             const tablo = (document.getElementById('pDocTablo')?.textContent || '').trim();
             const bash = (document.getElementById('pDocBash')?.textContent || '').trim();
@@ -14169,11 +14206,33 @@
                 return;
             }
 
+            const docEl = document.getElementById('raportPrintableDoc');
+            if (docEl) {
+                const raportHtml = `<!DOCTYPE html>
+    <html lang="ku" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <style>
+            @font-face { font-family: 'Speda'; src: local('Speda'), local('Speda Bold'), url('/fonts/Speda.ttf') format('truetype'); font-weight: normal; font-style: normal; }
+            @font-face { font-family: 'Speda'; src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
+            @font-face { font-family: 'Speda-Bold'; src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
+            @page { size: A4 portrait; margin: 5mm 8mm; }
+            * { box-sizing: border-box; }
+            html, body { margin: 0; padding: 0; background: #fff; color: #000; direction: rtl; font-family: 'Speda', Tahoma, Arial, sans-serif; }
+        </style>
+    </head>
+    <body>${docEl.outerHTML}</body></html>`;
+
+                if (await sendDirectPrint(raportHtml, false, 1)) {
+                    return;
+                }
+            }
+
             document.body.classList.add('printing-raport');
             window.print();
             setTimeout(() => {
                 document.body.classList.remove('printing-raport');
-            }, 1000);
+            }, 3000);
         }
 
         // ─── SUSPICIOUS (RAP) ──────────────────────────────────────────────────
