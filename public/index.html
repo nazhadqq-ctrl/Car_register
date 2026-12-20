@@ -6405,13 +6405,13 @@
                     style="font-size:14.5px;font-weight:900;color:#0f172a;display:flex;align-items:center;gap:6px;">
                     <span>🚗 ژمارەی ئوتومبێل :</span>
                 </label>
-                <input type="text" id="dupPlateInput" name="dup_car_number_en_upper"
-                    class="df-input auto-en-upper df-vin-font" dir="ltr"
-                    placeholder="ژمارەی ئۆتۆمبێل (ئینگلیزی کەپیتاڵ)"
-                    title="تەنها پیت و ژمارەی ئینگلیزی کەپیتاڵ (A-Z, 0-9)" autocomplete="new-password" autocorrect="off"
+                <input type="text" id="dupPlateInput" name="dup_car_number"
+                    class="df-input c4-kurd df-vin-font" dir="auto"
+                    placeholder="ژمارەی ئۆتۆمبێل (کوردی یان ئینگلیزی)"
+                    title="دەتوانیت بە کوردی، ئینگلیزی یان ژمارە بنووسیت" autocomplete="new-password" autocorrect="off"
                     autocapitalize="characters" spellcheck="false"
                     onkeydown="if(event.key==='Enter'){event.preventDefault();searchDuplicatesByPlate();}"
-                    style="width:260px;height:42px;font-size:18px;font-weight:900;text-align:center;letter-spacing:1.5px;text-transform:uppercase;background:#f8fafc;border:2px solid #0284c7;border-radius:9px;color:#0f172a;padding:0 12px;">
+                    style="width:260px;height:42px;font-size:18px;font-weight:900;text-align:center;letter-spacing:0.5px;background:#f8fafc;border:2px solid #0284c7;border-radius:9px;color:#0f172a;padding:0 12px;">
                 <button type="button" id="dupBtnSearch" onclick="searchDuplicatesByPlate()"
                     style="height:42px;padding:0 24px;border-radius:9px;border:none;background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#ffffff;font-family:var(--ku),sans-serif;font-size:14.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(2,132,199,0.3);">
                     <span>🔍</span>
@@ -6424,7 +6424,7 @@
                 </button>
                 <div
                     style="margin-right:auto;font-size:12px;color:#475569;font-weight:700;background:#eff6ff;border:1px solid #bfdbfe;padding:6px 12px;border-radius:8px;">
-                    ⌨️ کیبۆرد خۆکارانە دەگۆڕێت بۆ ئینگلیزی کەپیتاڵ (CAPITALS)
+                    ⌨️ دەتوانیت بە کوردی، ئینگلیزی یان ژمارە بگەڕێیت
                 </div>
             </div>
 
@@ -7657,7 +7657,7 @@
                     let converted = toEnglishUppercase(rawVal);
 
                     // Field specific character filtering and upper-casing
-                    if (e.target.id === 'dfA' || e.target.id === 'dupPlateInput' || e.target.id === 'rapA' || e.target.id === 'gomrgSearchCarN' || e.target.id === 'gomrgCarN' || e.target.id === 'rapSearchCarNo') {
+                    if (e.target.id === 'dfA' || e.target.id === 'rapA' || e.target.id === 'gomrgSearchCarN' || e.target.id === 'gomrgCarN' || e.target.id === 'rapSearchCarNo') {
                         converted = converted.replace(/[^A-Z0-9 ]/g, '');
                     } else if (e.target.id === 'dfR') {
                         // Chassis / VIN: accept text up to 17 chars, uppercase English letters
@@ -12975,8 +12975,8 @@
             const btn = document.getElementById('dupBtnSearch');
             if (!inp || !wrap) return;
 
-            // Force strict English Uppercase before querying
-            const normalizedPlate = toEnglishUppercase(inp.value || '').replace(/[^A-Z0-9 ]/g, '').trim();
+            // Allow Kurdish, English (uppercase), and digits before querying
+            const normalizedPlate = (inp.value || '').trim().toUpperCase();
             inp.value = normalizedPlate;
 
             if (!normalizedPlate) {
