@@ -6,26 +6,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>هۆبەی پشکنین – هاتووچۆی سلێمانی</title>
+    <script>
+        (function () {
+            var base = window.location.pathname.indexOf('/kashf') === 0 ? '/kashf' : '';
+            window.__APP_BASE__ = base;
+            if (!base) return;
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+                if (typeof input === 'string' && input.charAt(0) === '/' && input.indexOf('/kashf/') !== 0) {
+                    input = base + input;
+                }
+                return origFetch(input, init);
+            };
+        })();
+    </script>
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800;900&family=Libre+Barcode+128&family=Libre+Barcode+128+Text&display=swap">
     <style>
         @font-face {
             font-family: 'Speda';
-            src: local('Speda'), local('Speda Bold'), url('/fonts/Speda.ttf') format('truetype');
+            src: local('Speda'), local('Speda Bold'), url('fonts/Speda.ttf') format('truetype');
             font-weight: normal;
             font-style: normal;
         }
 
         @font-face {
             font-family: 'Speda';
-            src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype');
+            src: local('Speda-Bold'), local('Speda Bold'), url('fonts/Speda-Bold.ttf') format('truetype');
             font-weight: bold;
             font-style: normal;
         }
 
         @font-face {
             font-family: 'Speda-Bold';
-            src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype');
+            src: local('Speda-Bold'), local('Speda Bold'), url('fonts/Speda-Bold.ttf') format('truetype');
             font-weight: bold;
             font-style: normal;
         }
@@ -4572,7 +4586,7 @@
             </button>
             <button class="btn-topbar-about" id="btnTopbarAbout" onclick="openAboutMeModal()"
                 title="دەربارەی پەرەپێدەری سیستم (نەژاد قادر محمد)">
-                <img src="/profile-avatar.jpg" alt="نەژاد قادر"
+                <img src="profile-avatar.jpg" alt="نەژاد قادر"
                     style="width:20px;height:20px;border-radius:50%;object-fit:cover;border:1.5px solid #38bdf8;display:inline-block;">
                 <span>دەربارەی من</span>
             </button>
@@ -4906,7 +4920,7 @@
                         style="border-color: #38bdf8; background: linear-gradient(135deg, #090e17 0%, #0f1d38 100%); color: #ffffff; cursor: pointer;"
                         title="دەربارەی پەرەپێدەری سیستم">
                         <div class="suite-card-top">
-                            <img src="/profile-avatar.jpg" alt="نەژاد قادر"
+                            <img src="profile-avatar.jpg" alt="نەژاد قادر"
                                 style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; box-shadow:0 0 10px rgba(56, 189, 248, 0.4);">
                             <span class="suite-card-tag"
                                 style="background:rgba(56, 189, 248, 0.2); color:#38bdf8; border:1px solid rgba(56, 189, 248, 0.4); font-weight:800;">👨‍💻
@@ -6732,7 +6746,7 @@
                 <div id="updateModalDevCard"
                     style="margin-top: 14px; background: linear-gradient(135deg, #090e17 0%, #111e38 100%); border: 1.5px solid rgba(56, 189, 248, 0.4); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff;">
                     <div style="display:flex; align-items:center; gap:12px;">
-                        <img src="/profile-avatar.jpg" alt="نەژاد قادر"
+                        <img src="profile-avatar.jpg" alt="نەژاد قادر"
                             style="width:46px; height:46px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; box-shadow:0 0 10px rgba(56, 189, 248, 0.4);">
                         <div style="text-align:right;">
                             <div style="font-size:13.5px; font-weight:800; color:#38bdf8;">پەرەپێدەری سیستم: نەژاد قادر
@@ -6846,7 +6860,7 @@
                     <!-- Hero Card -->
                     <div class="about-me-hero-card">
                         <div class="about-avatar-box">
-                            <img src="/profile-avatar.jpg" alt="نەژاد قادر محمد" class="about-avatar-img">
+                            <img src="profile-avatar.jpg" alt="نەژاد قادر محمد" class="about-avatar-img">
                             <span class="about-avatar-status">چالاک</span>
                         </div>
 
@@ -6930,7 +6944,7 @@
                     <div
                         style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #94a3b8;">
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <img src="/traffic-it-logo.jpg" alt="Logo"
+                            <img src="traffic-it-logo.jpg" alt="Logo"
                                 style="width:28px; height:28px; border-radius:50%; object-fit:cover; border:1px solid #38bdf8;"
                                 onerror="this.style.display='none'">
                             <span>هۆبەی ئای تی و پشکنین — بەڕێوەبەرایەتی هاتووچۆی سلێمانی</span>
@@ -7400,7 +7414,7 @@
             try {
                 const r = await fetch('/api/me');
                 const d = await r.json();
-                if (!d.loggedIn) { window.location.href = '/login.html'; return; }
+                if (!d.loggedIn) { window.location.href = (window.__APP_BASE__ || '') + '/login.html'; return; }
                 currentUser = d.user;
                 document.getElementById('topUserName').textContent = currentUser.name || currentUser.username || '-';
                 document.getElementById('topUserPlace').textContent = currentUser.permission ? `${currentUser.permission}` : (currentUser.place || '-');
@@ -7476,7 +7490,7 @@
                 localStorage.removeItem('activeUser');
             } catch (e) { }
             await fetch('/api/logout', { method: 'POST' });
-            window.location.href = '/login.html';
+            window.location.href = (window.__APP_BASE__ || '') + '/login.html';
         });
 
         // ─── C4KURD KEYBOARD NORMALIZER ─────────────────────────────────────────
@@ -11897,7 +11911,7 @@
 
             <!-- Center Column (Emblem + English) -->
             <div style="text-align: center; width: 34%;">
-                <img src="/img/kurdistan_traffic_logo.png" style="height: 72px; object-fit: contain; margin-bottom: 3px;" alt="Logo">
+                <img src="${window.location.origin}${window.__APP_BASE__ || ''}/img/kurdistan_traffic_logo.png" style="height: 72px; object-fit: contain; margin-bottom: 3px;" alt="Logo">
                 <div style="font-family: Arial, sans-serif; font-size: 10.5px; font-weight: 700; line-height: 1.3; direction: ltr;">
                     <div>Ministry of InteriorGeneral Directorate of Traffic</div>
                     <div>Sulaimany Traffic Directorate</div>
@@ -12099,9 +12113,9 @@
     <head>
         <meta charset="UTF-8">
         <style>
-            @font-face { font-family: 'Speda'; src: local('Speda'), local('Speda Bold'), url('/fonts/Speda.ttf') format('truetype'); font-weight: normal; font-style: normal; }
-            @font-face { font-family: 'Speda'; src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
-            @font-face { font-family: 'Speda-Bold'; src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
+            @font-face { font-family: 'Speda'; src: local('Speda'), local('Speda Bold'), url('${window.location.origin}${window.__APP_BASE__ || ''}/fonts/Speda.ttf') format('truetype'); font-weight: normal; font-style: normal; }
+            @font-face { font-family: 'Speda'; src: local('Speda-Bold'), local('Speda Bold'), url('${window.location.origin}${window.__APP_BASE__ || ''}/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
+            @font-face { font-family: 'Speda-Bold'; src: local('Speda-Bold'), local('Speda Bold'), url('${window.location.origin}${window.__APP_BASE__ || ''}/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
             @page { size: A4 portrait; margin: 5mm 8mm; }
             * { box-sizing: border-box; }
             html, body { margin: 0; padding: 0; background: #fff; color: #000; direction: rtl; font-family: 'Speda', 'Speda-Bold', Arial, sans-serif; }
@@ -14364,9 +14378,9 @@
     <head>
         <meta charset="UTF-8">
         <style>
-            @font-face { font-family: 'Speda'; src: local('Speda'), local('Speda Bold'), url('/fonts/Speda.ttf') format('truetype'); font-weight: normal; font-style: normal; }
-            @font-face { font-family: 'Speda'; src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
-            @font-face { font-family: 'Speda-Bold'; src: local('Speda-Bold'), local('Speda Bold'), url('/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
+            @font-face { font-family: 'Speda'; src: local('Speda'), local('Speda Bold'), url('${window.location.origin}${window.__APP_BASE__ || ''}/fonts/Speda.ttf') format('truetype'); font-weight: normal; font-style: normal; }
+            @font-face { font-family: 'Speda'; src: local('Speda-Bold'), local('Speda Bold'), url('${window.location.origin}${window.__APP_BASE__ || ''}/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
+            @font-face { font-family: 'Speda-Bold'; src: local('Speda-Bold'), local('Speda Bold'), url('${window.location.origin}${window.__APP_BASE__ || ''}/fonts/Speda-Bold.ttf') format('truetype'); font-weight: bold; font-style: normal; }
             @page { size: A4 portrait; margin: 5mm 8mm; }
             * { box-sizing: border-box; }
             html, body { margin: 0; padding: 0; background: #fff; color: #000; direction: rtl; font-family: 'Speda', Tahoma, Arial, sans-serif; }
@@ -15456,7 +15470,7 @@
                     <div style="font-size:12.5px; color:#7f1d1d; margin-bottom:8px;">
                         تکایە سەرلەنوێ بچۆ ژوورەوە (Login) بۆ ئەوەی بتوانیت نوێکاری ئەنجام بدەیت.
                     </div>
-                    <button type="button" onclick="window.location.href='/login.html'" style="background:#dc2626; color:#fff; border:none; border-radius:6px; padding:6px 14px; font-weight:800; cursor:pointer;">
+                    <button type="button" onclick="window.location.href=(window.__APP_BASE__ || '') + '/login.html'" style="background:#dc2626; color:#fff; border:none; border-radius:6px; padding:6px 14px; font-weight:800; cursor:pointer;">
                         🔑 چوونەژوورەوە (Login)
                     </button>
                 `;

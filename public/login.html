@@ -4,6 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>چوونەژوورەوە – بەڕێوەبەرایەتی هاتووچۆی سلێمانی</title>
+    <script>
+        (function () {
+            var base = window.location.pathname.indexOf('/kashf') === 0 ? '/kashf' : '';
+            window.__APP_BASE__ = base;
+            if (!base) return;
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+                if (typeof input === 'string' && input.charAt(0) === '/' && input.indexOf('/kashf/') !== 0) {
+                    input = base + input;
+                }
+                return origFetch(input, init);
+            };
+        })();
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -876,7 +890,7 @@ async function doLogin(e) {
             btn.innerHTML = '✅ بەسەرکەوتوویی چووینەژوورەوە';
             btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
             setTimeout(() => {
-                window.location.href = '/index.html';
+                window.location.href = (window.__APP_BASE__ || '') + '/index.html';
             }, 600);
         } else {
             showError(data.message || 'ناوی یوزەر یان پاسۆردەکە هەڵەیە');

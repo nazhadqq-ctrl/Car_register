@@ -170,6 +170,20 @@ const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = process.env.HOST || '127.0.0.1';
 
+// Support hosting cleanly behind /kashf subpath (e.g. http://62.201.232.190:3002/kashf/) as well as /
+app.use((req, res, next) => {
+    if (req.url === '/kashf') {
+        return res.redirect(301, '/kashf/');
+    }
+    if (req.url.startsWith('/kashf/')) {
+        req.baseSubpath = '/kashf';
+        req.url = req.url.slice(6) || '/';
+    } else {
+        req.baseSubpath = '';
+    }
+    next();
+});
+
 // ─── CYBERSECURITY HARDENING LAYER ──────────────────────────────────────
 app.disable('x-powered-by');
 app.use(securityHeadersMiddleware);
@@ -547,13 +561,13 @@ function decodeKurdishBarcode(str) {
 
 // Route / to login.html by default
 app.get('/', (req, res) => {
-    res.redirect('/login.html');
+    res.redirect((req.baseSubpath || '') + '/login.html');
 });
 
 // Protect /index.html & /preview_gomrg.html: if not logged in, redirect to login.html
 app.get(['/index.html', '/preview_gomrg.html'], (req, res, next) => {
     if (!req.session || !req.session.user) {
-        return res.redirect('/login.html');
+        return res.redirect((req.baseSubpath || '') + '/login.html');
     }
     next();
 });
