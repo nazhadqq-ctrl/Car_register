@@ -5,7 +5,7 @@ using System.Net;
 using System.Windows.Forms;
 
 public class TrafficCheckRemoteClient {
-    private const string DEFAULT_SERVER_URL = "http://62.201.232.190:3002/login.html";
+    private const string DEFAULT_SERVER_URL = "http://62.201.232.190:3443/login.html";
 
     [STAThread]
     public static void Main(string[] args) {
@@ -16,7 +16,7 @@ public class TrafficCheckRemoteClient {
             if (!IsServerReachable(url)) {
                 DialogResult ans = MessageBox.Show(
                     "ناتوانرێت پەیوەندی بە سێرڤەرەوە بکرێت:\n" + url +
-                    "\n\nدڵنیابە لە بوونی ئینتەرنێت و کارکردنی سێرڤەر لەسەر پۆرتی 3002.\nئایا دەتەوێت هەر بیکەیتەوە؟",
+                    "\n\nدڵنیابە لە بوونی ئینتەرنێت و کارکردنی سێرڤەر لەسەر پۆرتی 3443.\nئایا دەتەوێت هەر بیکەیتەوە؟",
                     "سیستەمی پشکنینی هاتووچۆ - TrafficCheck",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning
@@ -28,7 +28,7 @@ public class TrafficCheckRemoteClient {
 
             string browser = FindBrowserExecutable();
             string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string profileDir = Path.Combine(localAppData, "TrafficCheck", "RemoteWebViewProfile3002");
+            string profileDir = Path.Combine(localAppData, "TrafficCheck", "RemoteWebViewProfile3443");
             if (!Directory.Exists(profileDir)) {
                 try { Directory.CreateDirectory(profileDir); } catch { }
             }
