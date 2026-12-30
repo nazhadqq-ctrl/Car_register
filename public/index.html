@@ -4408,6 +4408,132 @@
             cursor: not-allowed !important;
             filter: grayscale(0.6) !important;
         }
+
+        /* ══ MOBILE & TABLET RESPONSIVE ADAPTATIONS (DESKTOP > 1024px UNCHANGED) ══ */
+        @media (max-width: 1024px) {
+            .topbar {
+                padding: 8px 14px;
+                flex-wrap: wrap;
+                gap: 8px;
+                height: auto;
+            }
+            .topbar-user {
+                flex-wrap: wrap;
+                gap: 8px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            .nav-tabs {
+                padding: 0 10px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .nav-tab {
+                padding: 10px 12px;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .modal-desktop {
+                width: 98vw !important;
+                max-width: 98vw !important;
+                height: auto !important;
+                max-height: 96vh !important;
+            }
+            .desktop-body-wrapper {
+                overflow-y: auto !important;
+                -webkit-overflow-scrolling: touch;
+                padding: 10px !important;
+            }
+            .df-top-banner,
+            .df-barcode-scanner-bar,
+            .df-row,
+            .df-actions-row,
+            .df-actions-group {
+                flex-wrap: wrap !important;
+            }
+            .df-input,
+            .df-select,
+            .df-combobox {
+                max-width: 100% !important;
+            }
+            #dfR {
+                min-width: 220px !important;
+            }
+            .table-wrap,
+            .data-table-wrap {
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .topbar-brand .title { font-size: 13px; }
+            .topbar-place-box { width: 100%; justify-content: space-between; }
+            #topActivePlaceInput { flex: 1; width: auto !important; min-width: 120px; }
+            .btn-update-topbar, .btn-topbar-about, .btn-out { padding: 6px 10px; font-size: 11.5px; }
+            .suite-grid { grid-template-columns: 1fr !important; }
+            .modal, .modal-desktop {
+                width: 100vw !important;
+                max-width: 100vw !important;
+                height: 100dvh !important;
+                max-height: 100dvh !important;
+                border-radius: 0 !important;
+            }
+            .desktop-window-titlebar {
+                height: auto;
+                min-height: 40px;
+                padding: 6px 10px;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .df-top-banner {
+                gap: 8px;
+                justify-content: center !important;
+                text-align: center;
+            }
+            .df-row {
+                gap: 6px !important;
+                margin-bottom: 10px !important;
+            }
+            .df-row > .df-label {
+                flex: 1 1 100%;
+                margin-top: 2px;
+            }
+            .df-row > .df-input,
+            .df-row > .df-select,
+            .df-row > .df-combobox,
+            #dfBarcodeVA,
+            #dfR,
+            #dfS,
+            #dfT,
+            #dfW,
+            #dfAA {
+                width: 100% !important;
+                min-width: 0 !important;
+                flex: 1 1 100% !important;
+                height: 38px !important;
+                font-size: 15px !important;
+            }
+            .df-combo-input {
+                height: 38px !important;
+                font-size: 15px !important;
+            }
+            .df-btn-search,
+            .btn-df {
+                min-height: 38px !important;
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+            #dfKeyLength {
+                width: 60px !important;
+                flex: 0 0 60px !important;
+                height: 38px !important;
+            }
+            .df-barcode-card {
+                width: 100%;
+                justify-content: center;
+                margin-top: 6px;
+            }
+        }
     </style>
 </head>
 
@@ -5450,6 +5576,11 @@
                             <button type="button" onclick="onBarcodeVAChange()" class="df-btn-search"
                                 style="height:32px; padding:0 18px; font-size:13px;">
                                 <span>🔍 گەڕان بە بارکۆد</span>
+                            </button>
+                            <button type="button" id="dfBtnCamBarcode" onclick="if(window.AndroidBridge && window.AndroidBridge.scanBarcode){ window.AndroidBridge.scanBarcode(); }"
+                                class="df-btn-search"
+                                style="display:none; height:32px; padding:0 14px; font-size:13px; background:linear-gradient(135deg,#059669,#047857);">
+                                <span>📷 سکان بە کامێرا</span>
                             </button>
                         </div>
                         <div id="dfBarcodeVASpinner"
@@ -11224,6 +11355,16 @@
                 }
             }
 
+            // ─── ANDROID WEBVIEW PRINT BRIDGE ──────────────────────────────────────
+            if (window.AndroidBridge && typeof window.AndroidBridge.printHtml === 'function') {
+                try {
+                    window.AndroidBridge.printHtml(reportHtml, 'TrafficCheck Inspection');
+                    return;
+                } catch (abErr) {
+                    console.warn('AndroidBridge printHtml failed, falling back:', abErr);
+                }
+            }
+
             // ─── FALLBACK: PRINTING VIA HIDDEN IFRAME ──────────────────────────────
             let printFrame = document.getElementById('rdlcPrintFrame');
             if (printFrame) {
@@ -11972,6 +12113,16 @@
             // ─── DIRECT SILENT PRINT TO WINDOWS DEFAULT PRINTER (2 COPIES) ──────
             if (await sendDirectPrint(fullHtml, false, 2)) {
                 return;
+            }
+
+            // ─── ANDROID WEBVIEW PRINT BRIDGE ─────────────────────────────────
+            if (window.AndroidBridge && typeof window.AndroidBridge.printHtml === 'function') {
+                try {
+                    window.AndroidBridge.printHtml(fullHtml, 'TrafficCheck Gomrg');
+                    return;
+                } catch (abErr) {
+                    console.warn('AndroidBridge printHtml failed, falling back:', abErr);
+                }
             }
 
             // ─── FALLBACK: PRINTING VIA HIDDEN IFRAME ─────────────────────────
@@ -15510,6 +15661,35 @@
 
         checkWorkHoursStatus();
         setInterval(checkWorkHoursStatus, 30000);
+
+        // ─── ANDROID WEBVIEW BRIDGE (BARCODE SCANNER + PRINT) ────────────
+        (function initAndroidBridge() {
+            if (!window.AndroidBridge) return;
+            const camBtn = document.getElementById('dfBtnCamBarcode');
+            if (camBtn && typeof window.AndroidBridge.scanBarcode === 'function') {
+                camBtn.style.display = 'inline-flex';
+            }
+            if (typeof window.AndroidBridge.printPage === 'function') {
+                const origPrint = window.print ? window.print.bind(window) : null;
+                window.print = function () {
+                    try {
+                        window.AndroidBridge.printPage();
+                    } catch (e) {
+                        if (origPrint) origPrint();
+                    }
+                };
+            }
+        })();
+
+        window.onNativeBarcodeScanned = function (scannedCode) {
+            const clean = String(scannedCode || '').trim();
+            if (!clean) return;
+            const bcEl = document.getElementById('dfBarcodeVA');
+            if (bcEl) {
+                bcEl.value = clean;
+                if (typeof onBarcodeVAChange === 'function') onBarcodeVAChange();
+            }
+        };
     </script>
 </body>
 
