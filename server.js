@@ -3505,41 +3505,30 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
 
         // 2. SEARCH BY VEHICLE (PLATE + PROVINCE + BASH) - 100% STRICT EXACT MATCH
         if (cleanPlate) {
-            // A. Search in [Taqega].[dbo].[VA]
-            const reqVa = pool.request().input('plate', sql.NVarChar, cleanPlate);
-            let vaQuery = `
-                SELECT TOP 1 * FROM [Taqega].[dbo].[VA]
+            // A. Search in [Taqega].[dbo].[RR] by (Plate + Province + Bash)
+            const reqRr = pool.request().input('plate', sql.NVarChar, cleanPlate);
+            let rrQuery = `
+                SELECT TOP 1 model, Mobile, Name_, car_type, Auto_no, Gear, shassy, qamara, Celender, Color, Feul, [Group], bash, plet
+                FROM [Taqega].[dbo].[RR]
                 WHERE (
-                    LTRIM(RTRIM(auto_no)) = @plate
-                    OR REPLACE(LTRIM(RTRIM(auto_no)), ' ', '') = REPLACE(@plate, ' ', '')
-                    OR Barcod = @plate
-                    OR REPLACE(Barcod, ' ', '') = REPLACE(@plate, ' ', '')
-                    OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate)
-                    OR NN = @plate
-                    OR REPLACE(NN, ' ', '') = REPLACE(@plate, ' ', '')
-                    OR UPPER(LTRIM(RTRIM(NN))) = UPPER(@plate)
-                    OR shassy = @plate
-                    OR REPLACE(shassy, ' ', '') = REPLACE(@plate, ' ', '')
+                    LTRIM(RTRIM(Auto_no)) = @plate
+                    OR REPLACE(LTRIM(RTRIM(Auto_no)), ' ', '') = REPLACE(@plate, ' ', '')
                 )
             `;
 
             if (cleanTablo) {
-                reqVa.input('tablo', sql.NVarChar, cleanTablo);
-                reqVa.input('normTablo', sql.NVarChar, normKuJs(cleanTablo));
-                vaQuery += ` AND (LTRIM(RTRIM(plet)) = @tablo OR ${normKuSql('plet')} = @normTablo OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate) OR NN = @plate) `;
+                reqRr.input('tablo', sql.NVarChar, cleanTablo);
+                reqRr.input('normTablo', sql.NVarChar, normKuJs(cleanTablo));
+                rrQuery += ` AND (LTRIM(RTRIM(plet)) = @tablo OR ${normKuSql('plet')} = @normTablo) `;
             }
 
             if (cleanBash) {
-                reqVa.input('bash', sql.NVarChar, cleanBash);
-                reqVa.input('normBash', sql.NVarChar, normKuJs(cleanBash));
-                vaQuery += ` AND (LTRIM(RTRIM(bash)) = @bash OR ${normKuSql('bash')} = @normBash OR Barcod = @plate OR UPPER(LTRIM(RTRIM(Barcod))) = UPPER(@plate) OR NN = @plate) `;
+                reqRr.input('bash', sql.NVarChar, cleanBash);
+                reqRr.input('normBash', sql.NVarChar, normKuJs(cleanBash));
+                rrQuery += ` AND (LTRIM(RTRIM(bash)) = @bash OR ${normKuSql('bash')} = @normBash) `;
             }
 
-            vaQuery += ` AND (
-                LTRIM(RTRIM(resulat)) LIKE N'دەرچوو%'
-                OR ${normKuSql('resulat')} LIKE N'دەرچوو%'
-            ) ORDER BY id DESC `;
-            const vaResult = await reqVa.query(vaQuery);
+            const vaResult = await reqRr.query(rrQuery);
 
             if (vaResult.recordset.length > 0) {
                 const r = vaResult.recordset[0];
@@ -3571,10 +3560,10 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                 // Check if already registered in T1
                 let isAlreadyInT1 = false;
                 let dupT1 = null;
-                const chkPlate = (r.auto_no || cleanPlate || '').trim();
-                const chkTablo = (r.plet ? r.plet.replace(/ى/g, 'ی') : (cleanTablo || 'سلێمانی')).trim();
+                const chkPlate = (r.Auto_no || cleanPlate || '').trim();
+                const chkTablo = (r.plet ? String(r.plet).replace(/ى/g, 'ی') : (cleanTablo || 'سلێمانی')).trim();
                 const chkBash = (r.bash || (cleanBash || 'تایبەت')).trim();
-                const chkBarcode = (r.Barcod || r.NN || cleanBarcode || '').trim().toUpperCase();
+                const chkBarcode = (cleanBarcode || '').trim().toUpperCase();
 
                 const chkReq = pool.request();
                 let chkQuery = `SELECT TOP 1 id, A, B, C, R, DD, EE, FF, GG, HH, KK FROM T1 WHERE 1=0 `;
@@ -3620,33 +3609,33 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
 
                 return res.json({
                     source: 'Taqega',
-                    id: r.id,
+                    id: null,
                     alreadyRegistered: isAlreadyInT1,
                     t1Id: dupT1 ? dupT1.id : null,
                     date: dupT1 ? (dupT1.DD ? new Date(dupT1.DD).toISOString().slice(0, 10) : (dupT1.EE ? new Date(dupT1.EE).toISOString().slice(0, 10) : 'نەزانراو')) : undefined,
                     user: dupT1 ? (dupT1.GG || dupT1.FF) : undefined,
                     isToday: dupT1 ? (dupT1.DD && new Date(dupT1.DD).toDateString() === new Date().toDateString()) : false,
-                    A: r.auto_no || cleanPlate,
-                    B: r.plet ? r.plet.replace(/ى/g, 'ی') : (cleanTablo || 'سلێمانی'),
-                    C: r.bash || (cleanBash || 'تایبەت'),
-                    D: r.CC || '',
+                    A: (r.Auto_no || cleanPlate || '').trim(),
+                    B: r.plet ? String(r.plet).trim().replace(/ى/g, 'ی') : (cleanTablo || 'سلێمانی'),
+                    C: (r.bash || cleanBash || 'تایبەت').trim(),
+                    D: '',
                     E: '',
                     F: '*',
-                    G: '',
+                    G: (r.Name_ || '').trim(),
                     H: '',
                     I: (r.car_type || '').trim(),
-                    J: (r.Car_group || '').trim() || 'صالون',
-                    K: (r.Feull || '').trim() || 'بەنزین',
-                    L: (r.color || '').trim(),
-                    M: (r.Gear || '').trim() === 'عادی' ? 'عادی' : 'ئۆتۆماتیک',
+                    J: (r.Group || '').trim() || 'صالون',
+                    K: (r.Feul || '').trim() || 'بەنزین',
+                    L: (r.Color || '').trim(),
+                    M: (r.Gear || '').trim() || 'ئۆتۆماتیک',
                     N: 4,
-                    O: r.celender || 0,
-                    P: r.Model || 0,
+                    O: r.Celender || 0,
+                    P: r.model || 0,
                     Q: 5,
                     R: foundChassis,
-                    S: 0,
-                    T: (r.mobile || '').trim() || 0,
-                    U: '', // تێبینی نابێت لە تەیبڵی ڤی ئەی بهێنرێتەوە
+                    S: (r.qamara !== null && r.qamara !== undefined && String(r.qamara).trim() !== '') ? String(r.qamara).trim() : 0,
+                    T: '',
+                    U: '',
                     V: '',
                     W: '*',
                     X: '',
@@ -3655,11 +3644,11 @@ app.get('/api/register/find', requireAuth, async (req, res) => {
                     AA: '*',
                     BB: '',
                     CC: 0,
-                    II: 0, // اجور كشف نابێت لە تەیبڵی ڤی ئەی بهێنرێتەوە
+                    II: 0,
                     JJ: 0,
-                    DD: r.Date_ ? new Date(r.Date_).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
-                    resulat: r.resulat || '',
-                    Psulla: r.Psulla || '',
+                    DD: new Date().toISOString().slice(0, 10),
+                    resulat: '',
+                    Psulla: '',
                     Barcod: '',
                     HH: '',
                     KK: ''
